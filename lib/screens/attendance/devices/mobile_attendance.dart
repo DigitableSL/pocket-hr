@@ -433,7 +433,7 @@ class _MobileAttendanceState extends State<MobileAttendance>
 
   Widget _topActions() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(_g16, _g12, _g16, 0),
+      padding: const EdgeInsets.fromLTRB(_g12, _g12, _g12, 0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -1517,7 +1517,7 @@ class _MobileAttendanceState extends State<MobileAttendance>
             children: [
               _topActions(),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Column(
                   children: [
                     _monthTabs(),

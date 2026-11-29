@@ -43,3 +43,9 @@
 ## 4. Learning & Industry Terminology Preference (ALWAYS FOLLOW)
 - When proposing designs, explaining architecture, or making code changes, **explicitly name and briefly explain the standard industry terms** for the UI elements, Flutter widgets/patterns, and Android/iOS platform concepts involved (e.g. *Modal Bottom Sheet*, *Progressive Disclosure / Expandable Card*, *BFF (Backend-for-Frontend) endpoint*, *Single-Flight Token Refresh*, *HTTP Interceptor*, *SafeArea / Edge-to-Edge Insets*, *MethodChannel*, *Provisioning Profile*, *Staged Rollout*, *Schema Migration*).
 - Keep explanations concise (1–2 lines per concept) so the user steadily builds practical **Flutter, Android, and iOS** engineering vocabulary alongside every change.
+
+## 5. UI & Layout Standards (Consistent Across All Screens)
+- **Unified `12px` Horizontal Screen Gutter**: Use `12px` outer horizontal padding/margin on all screens (`Home`, `Leave`, `Attendance`, `Team`, `Profile`, `Todos`) so body sections align cleanly with top hero cards and the floating bottom navigation bar.
+- **No Box-in-a-Box Nesting**: Avoid wrapping white bordered cards inside other white containers on white backgrounds (`2×` wasted side padding). Prefer **full-bleed flat sections** separated by `1px` hairline dividers (`Color(0xFFF0ECEE)`) or a single clean card layer on a tinted background.
+- **Floating Nav Clearance**: Screens with `Scaffold(extendBody: true)` must include bottom scroll clearance above the floating nav bar, and nested non-scrollable grids/lists should avoid `GridView`/`ListView` default `MediaQuery` bottom padding (use `Column` of `Row`s or `padding: EdgeInsets.zero`).
+- **Clear, Scannable Visual Hierarchy**: Target less IT-literate users with obvious color-coded tiles, semantic icons, dynamic legends/keys for color dots, and luminance-aware borders for light indicators.

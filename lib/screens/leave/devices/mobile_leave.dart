@@ -509,7 +509,7 @@ class MobileLeaveState extends State<MobileLeave>
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 20.0),
+            padding: const EdgeInsets.fromLTRB(12.0, 8.0, 12.0, 20.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

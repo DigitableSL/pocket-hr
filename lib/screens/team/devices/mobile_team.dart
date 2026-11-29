@@ -1309,7 +1309,7 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
     final bool isExpanded = _expandedLeaveId == leaveId;
 
     Widget card = Container(
-      margin: const EdgeInsets.symmetric(horizontal: _g16, vertical: _g8),
+      margin: const EdgeInsets.symmetric(horizontal: _g12, vertical: _g8),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius),
@@ -2110,7 +2110,7 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(_g16, _g12, _g16, 0),
+              padding: const EdgeInsets.fromLTRB(_g12, _g12, _g12, 0),
               child: Row(
                 children: [
                   InkWell(
@@ -2143,7 +2143,7 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
             ),
             const SizedBox(height: _g16),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: _g16),
+              padding: const EdgeInsets.symmetric(horizontal: _g12),
               child: Container(
                 padding: const EdgeInsets.all(_g12),
                 decoration: BoxDecoration(
