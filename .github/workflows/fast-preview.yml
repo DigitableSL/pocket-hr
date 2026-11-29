@@ -1,0 +1,184 @@
+name: Fast Preview (Android APK)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tenant:
+        description: 'Tenant/flavor to preview'
+        required: true
+        default: 'domex'
+        type: choice
+        options:
+          - domex
+          - malkey
+          - mahajana
+          - digitable
+      firebase_groups:
+        description: 'Firebase tester group alias(es), comma-separated'
+        required: false
+        default: 'digitable'
+        type: string
+      upload_to_appetize:
+        description: 'Also upload to Appetize.io for instant browser preview (requires APPETIZE_API_TOKEN secret)'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  preview:
+    name: Fast Preview (${{ github.event.inputs.tenant || 'domex' }})
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.tenant || 'domex' }}
+    env:
+      NODE_OPTIONS: "--no-deprecation"
+      GRADLE_OPTS: "-Dorg.gradle.vfs.watch=false"
+      TENANT: ${{ github.event.inputs.tenant || 'domex' }}
+      FIREBASE_GROUPS: ${{ github.event.inputs.firebase_groups || 'digitable' }}
+      UPLOAD_APPETIZE: ${{ github.event.inputs.upload_to_appetize || 'false' }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java 17 (with Gradle cache)
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Set up Flutter (cached)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: 'stable'
+          cache: true
+
+      - name: Configure Release Signing (if keystore secret exists)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+            cat <<EOF > android/key.properties
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+          else
+            echo "No release keystore secret — using debug signing for preview."
+          fi
+
+      - name: Resolve Version & Firebase App ID
+        id: meta
+        env:
+          FIREBASE_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          PUBSPEC_LINE=$(grep -E '^version:' pubspec.yaml | head -n1)
+          BUILD_NAME=$(echo "$PUBSPEC_LINE" | sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p')
+          BUILD_NAME="${BUILD_NAME:-1.0.0}"
+          BUILD_NUMBER="${{ github.run_number }}"
+
+          GS_FILE="android/app/src/${TENANT}/google-services.json"
+          APP_ID=$(jq -r '.client[0].client_info.mobilesdk_app_id' "$GS_FILE")
+          COMMIT_SHORT=$(git rev-parse --short HEAD)
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+          HAS_FIREBASE="false"
+          if [ -n "$FIREBASE_JSON" ]; then
+            HAS_FIREBASE="true"
+          fi
+
+          echo "build_name=$BUILD_NAME" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "app_id=$APP_ID" >> "$GITHUB_OUTPUT"
+          echo "has_firebase=$HAS_FIREBASE" >> "$GITHUB_OUTPUT"
+          echo "commit_short=$COMMIT_SHORT" >> "$GITHUB_OUTPUT"
+          echo "notes=[PREVIEW] ${TENANT} v${BUILD_NAME}+${BUILD_NUMBER} (${COMMIT_SHORT}) - ${COMMIT_MSG}" >> "$GITHUB_OUTPUT"
+
+      - name: Install Flutter Dependencies
+        run: flutter pub get
+
+      - name: Build Fast Single-ABI Preview APK
+        id: build
+        run: |
+          if [ "$UPLOAD_APPETIZE" = "true" ]; then
+            PLATFORMS="android-arm64,android-x64"
+          else
+            PLATFORMS="android-arm64"
+          fi
+
+          flutter build apk --release \
+            --target-platform "$PLATFORMS" \
+            --tree-shake-icons \
+            --android-skip-build-dependency-validation \
+            --flavor "$TENANT" \
+            -t "lib/main_${TENANT}.dart" \
+            --dart-define=tenant="$TENANT" \
+            --build-name="${{ steps.meta.outputs.build_name }}" \
+            --build-number="${{ steps.meta.outputs.build_number }}"
+
+          APK_PATH="build/app/outputs/flutter-apk/app-${TENANT}-release.apk"
+          if [ ! -f "$APK_PATH" ]; then
+            echo "::error::Expected APK not found at $APK_PATH"
+            ls -la build/app/outputs/flutter-apk/
+            exit 1
+          fi
+          echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Preview APK Artifact (3-day retention)
+        uses: actions/upload-artifact@v7
+        with:
+          name: preview-${{ env.TENANT }}-${{ steps.meta.outputs.commit_short }}-b${{ github.run_number }}
+          path: ${{ steps.build.outputs.apk_path }}
+          retention-days: 3
+          if-no-files-found: error
+
+      - name: Push Preview to Firebase App Distribution
+        if: steps.meta.outputs.has_firebase == 'true'
+        uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{ steps.meta.outputs.app_id }}
+          serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          groups: ${{ env.FIREBASE_GROUPS }}
+          releaseNotes: ${{ steps.meta.outputs.notes }}
+          file: ${{ steps.build.outputs.apk_path }}
+
+      - name: Upload to Appetize.io (Optional Browser Preview)
+        id: appetize
+        if: env.UPLOAD_APPETIZE == 'true'
+        env:
+          APPETIZE_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+        run: |
+          if [ -z "$APPETIZE_TOKEN" ]; then
+            echo "::warning::APPETIZE_API_TOKEN secret is not set — skipping browser preview upload."
+            exit 0
+          fi
+          RESP=$(curl -sS -u "${APPETIZE_TOKEN}:" \
+            https://api.appetize.io/v1/apps \
+            -F "file=@${{ steps.build.outputs.apk_path }}" \
+            -F "platform=android" \
+            -F "note=${{ steps.meta.outputs.notes }}")
+          PUBLIC_URL=$(echo "$RESP" | jq -r '.publicURL // empty')
+          if [ -z "$PUBLIC_URL" ]; then
+            echo "::error::Appetize upload failed: $RESP"
+            exit 1
+          fi
+          echo "url=$PUBLIC_URL" >> "$GITHUB_OUTPUT"
+          echo "Live Browser Preview: $PUBLIC_URL"
+
+      - name: Write Preview Summary
+        run: |
+          {
+            echo "### Fast Preview Ready (${TENANT})"
+            echo ""
+            echo "- **Branch / Commit**: \`${GITHUB_REF_NAME}\` (\`${{ steps.meta.outputs.commit_short }}\`)"
+            echo "- **Build**: \`v${{ steps.meta.outputs.build_name }}+${{ steps.meta.outputs.build_number }}\`"
+            echo "- **Firebase Group(s)**: \`${FIREBASE_GROUPS}\` (pushed automatically when \`FIREBASE_SERVICE_ACCOUNT_JSON\` is configured)"
+            if [ -n "${{ steps.appetize.outputs.url }}" ]; then
+              echo "- **Live Browser Preview (Appetize.io)**: [Open Interactive Phone Preview](${{ steps.appetize.outputs.url }})"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
