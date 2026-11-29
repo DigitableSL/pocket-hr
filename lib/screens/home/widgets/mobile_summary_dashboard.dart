@@ -48,7 +48,7 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -56,25 +56,33 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
           if (summary.alerts.isNotEmpty) ...[
             for (int i = 0; i < summary.alerts.length; i++) ...[
               _buildAlertCard(summary.alerts[i], brandPrimary),
-              SizedBox(height: i == summary.alerts.length - 1 ? 12 : 8),
+              SizedBox(height: i == summary.alerts.length - 1 ? 14 : 8),
             ],
           ],
 
-          // 2. Today's Status Card
+          // 2. Today's Status Section (flat, edge-aligned)
           _buildTodayStatusCard(summary, brandPrimary),
-          const SizedBox(height: 12),
+          _sectionDivider(),
 
-          // 3. Monthly Summary Card (Present / Absent / Leave Left + OT & Short Leave)
+          // 3. Monthly Summary Section (Present / Absent / Leave Left + OT & Short Leave)
           _buildMonthlySummaryCard(
               summary.quickMetrics, brandPrimary, brandLight),
-          const SizedBox(height: 12),
 
           // 4. Expandable My Roster Calendar (Current Week <-> Full Month)
-          if (summary.calendar.days.isNotEmpty)
+          if (summary.calendar.days.isNotEmpty) ...[
+            _sectionDivider(),
             _buildRosterCard(
                 context, summary.calendar, brandPrimary, brandLight),
+          ],
         ],
       ),
+    );
+  }
+
+  Widget _sectionDivider() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 14),
+      child: Divider(height: 1, thickness: 1, color: Color(0xFFF0ECEE)),
     );
   }
 
@@ -84,19 +92,19 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
           width: double.infinity,
           decoration: BoxDecoration(
             color: const Color(0xFFF3F0F1),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(14),
           ),
         );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
       child: Column(
         children: [
-          box(128),
+          box(120),
           const SizedBox(height: 12),
-          box(96),
+          box(90),
           const SizedBox(height: 12),
-          box(118),
+          box(110),
         ],
       ),
     );
@@ -115,10 +123,10 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
         isDanger ? const Color(0xFF991B1B) : const Color(0xFF92400E);
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: borderColor),
       ),
       child: Row(
@@ -299,224 +307,209 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
     final punctualityIcon =
         _punctualityIcon(punctuality.faceIcon, punctuality.mood);
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.black.withOpacity(0.06)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Today's Status",
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: HRColors.brandDarkText,
+                    ),
+                  ),
+                  if (shiftRange.isNotEmpty)
                     Text(
-                      "Today's Status",
+                      shiftRange,
                       style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: HRColors.brandDarkText,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: HRColors.brandGreyText,
                       ),
                     ),
-                    if (shiftRange.isNotEmpty)
-                      Text(
-                        shiftRange,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: HRColors.brandGreyText,
-                        ),
+                ],
+              ),
+            ),
+            if (punctuality.title.isNotEmpty)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: badgeColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (punctualityIcon != null) ...[
+                      Icon(punctualityIcon, size: 13, color: badgeColor),
+                      const SizedBox(width: 4),
+                    ],
+                    Text(
+                      punctuality.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: badgeColor,
                       ),
+                    ),
                   ],
                 ),
               ),
-              if (punctuality.title.isNotEmpty)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: badgeColor.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (punctualityIcon != null) ...[
-                        Icon(punctualityIcon, size: 13, color: badgeColor),
-                        const SizedBox(width: 4),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Obvious Color-Coded Check-In / Check-Out Time Tiles
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0FDF4),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFDCFCE7)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(Icons.login_rounded,
+                            size: 13, color: Color(0xFF15803D)),
+                        SizedBox(width: 4),
+                        Text(
+                          'CHECK IN',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF15803D),
+                            letterSpacing: 0.4,
+                          ),
+                        ),
                       ],
-                      Text(
-                        punctuality.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: badgeColor,
-                        ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      inText,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF14532D),
+                        fontFeatures: [FontFeature.tabularFigures()],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // Obvious Color-Coded Check-In / Check-Out Time Tiles
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF0FDF4),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFDCFCE7)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.login_rounded,
-                              size: 13, color: Color(0xFF15803D)),
-                          SizedBox(width: 4),
-                          Text(
-                            'CHECK IN',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF15803D),
-                              letterSpacing: 0.4,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        inText,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF14532D),
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF7ED),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFFEDD5)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.logout_rounded,
-                              size: 13, color: Color(0xFFC2410C)),
-                          SizedBox(width: 4),
-                          Text(
-                            'CHECK OUT',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFFC2410C),
-                              letterSpacing: 0.4,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        outText,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF7C2D12),
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 12),
-
-          // Progress Bar + Worked / Countdown Footer
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Worked: ${progress.workedFormatted}',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: brandPrimary,
-                ),
-              ),
-              Text(
-                '${progress.progressPercentage.toStringAsFixed(0)}%',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: HRColors.brandGreyText,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          if (progress.segments.length > 1)
-            _buildSegmentedTimeline(progress.segments, brandPrimary)
-          else
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                value: (progress.progressPercentage / 100.0).clamp(0.0, 1.0),
-                minHeight: 8,
-                backgroundColor: const Color(0xFFF1ECEE),
-                valueColor: AlwaysStoppedAnimation<Color>(singleBarColor),
               ),
             ),
-          if (footerText.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              footerText,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: countdown.isEarlyDeparture || countdown.isOvertime
-                    ? FontWeight.w700
-                    : FontWeight.w600,
-                color: footerColor,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF7ED),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFFEDD5)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(Icons.logout_rounded,
+                            size: 13, color: Color(0xFFC2410C)),
+                        SizedBox(width: 4),
+                        Text(
+                          'CHECK OUT',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFFC2410C),
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      outText,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF7C2D12),
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
+        ),
+
+        const SizedBox(height: 12),
+
+        // Progress Bar + Worked / Countdown Footer
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Worked: ${progress.workedFormatted}',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: brandPrimary,
+              ),
+            ),
+            Text(
+              '${progress.progressPercentage.toStringAsFixed(0)}%',
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: HRColors.brandGreyText,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        if (progress.segments.length > 1)
+          _buildSegmentedTimeline(progress.segments, brandPrimary)
+        else
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: (progress.progressPercentage / 100.0).clamp(0.0, 1.0),
+              minHeight: 8,
+              backgroundColor: const Color(0xFFF1ECEE),
+              valueColor: AlwaysStoppedAnimation<Color>(singleBarColor),
+            ),
+          ),
+        if (footerText.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            footerText,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: countdown.isEarlyDeparture || countdown.isOvertime
+                  ? FontWeight.w700
+                  : FontWeight.w600,
+              color: footerColor,
+            ),
+          ),
         ],
-      ),
+      ],
     );
   }
 
@@ -633,102 +626,87 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
         ? metrics.totalLeaveAvailable.toInt().toString()
         : metrics.totalLeaveAvailable.toStringAsFixed(1);
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.black.withOpacity(0.06)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _statTile(
-                  value: '${metrics.presentDays}',
-                  label: 'Present',
-                  bg: const Color(0xFFF0FDF4),
-                  valueColor: const Color(0xFF15803D),
-                  labelColor: const Color(0xFF166534),
-                ),
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _statTile(
+                value: '${metrics.presentDays}',
+                label: 'Present',
+                bg: const Color(0xFFF0FDF4),
+                valueColor: const Color(0xFF15803D),
+                labelColor: const Color(0xFF166534),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _statTile(
-                  value: '${metrics.absentDays}',
-                  label: 'Absent',
-                  bg: const Color(0xFFFEF2F2),
-                  valueColor: const Color(0xFFDC2626),
-                  labelColor: const Color(0xFF991B1B),
-                ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _statTile(
+                value: '${metrics.absentDays}',
+                label: 'Absent',
+                bg: const Color(0xFFFEF2F2),
+                valueColor: const Color(0xFFDC2626),
+                labelColor: const Color(0xFF991B1B),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _statTile(
-                  value: leaveFormatted,
-                  label: 'Leave Left',
-                  bg: brandLight,
-                  valueColor: brandPrimary,
-                  labelColor: brandPrimary,
-                ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _statTile(
+                value: leaveFormatted,
+                label: 'Leave Left',
+                bg: brandLight,
+                valueColor: brandPrimary,
+                labelColor: brandPrimary,
               ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text.rich(
-                TextSpan(
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: HRColors.brandGreyText,
-                  ),
-                  children: [
-                    const TextSpan(text: 'OT: '),
-                    TextSpan(
-                      text: metrics.overtimeHours,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: HRColors.brandDarkText,
-                      ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text.rich(
+              TextSpan(
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: HRColors.brandGreyText,
+                ),
+                children: [
+                  const TextSpan(text: 'OT: '),
+                  TextSpan(
+                    text: metrics.overtimeHours,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: HRColors.brandDarkText,
                     ),
-                  ],
-                ),
-              ),
-              Text.rich(
-                TextSpan(
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: HRColors.brandGreyText,
                   ),
-                  children: [
-                    const TextSpan(text: 'Short Leave: '),
-                    TextSpan(
-                      text:
-                          '${metrics.shortLeavesUsed} / ${metrics.shortLeaveTotal} used',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF0369A1),
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ),
-            ],
-          ),
-        ],
-      ),
+            ),
+            Text.rich(
+              TextSpan(
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: HRColors.brandGreyText,
+                ),
+                children: [
+                  const TextSpan(text: 'Short Leave: '),
+                  TextSpan(
+                    text:
+                        '${metrics.shortLeavesUsed} / ${metrics.shortLeaveTotal} used',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF0369A1),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -823,223 +801,207 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
     final monthRowCount = (totalSlots + 6) ~/ 7;
     final legendItems = _buildLegendItems(allDays, brandPrimary);
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.black.withOpacity(0.06)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header with Expandable Full Calendar / Week View link button
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context)!.rosterText,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: HRColors.brandDarkText,
-                      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Header with Expandable Full Calendar / Week View link button
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppLocalizations.of(context)!.rosterText,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: HRColors.brandDarkText,
                     ),
-                    if (calendar.monthName.isNotEmpty)
-                      Text(
-                        calendar.monthName,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: HRColors.brandGreyText,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: () {
-                  setState(() => _showFullCalendar = !_showFullCalendar);
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: brandLight,
-                    borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _showFullCalendar ? 'Week View' : 'Full Calendar',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                          color: brandPrimary,
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                      Icon(
-                        _showFullCalendar
-                            ? Icons.keyboard_arrow_up_rounded
-                            : Icons.keyboard_arrow_down_rounded,
-                        size: 16,
-                        color: brandPrimary,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // Smooth AnimatedSize switch between Current Week (7 days) & Full Month Grid
-          AnimatedSize(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeInOut,
-            alignment: Alignment.topCenter,
-            clipBehavior: Clip.hardEdge,
-            child: _showFullCalendar
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: dowHeaders
-                            .map(
-                              (h) => Expanded(
-                                child: Center(
-                                  child: Text(
-                                    h.substring(0, 1),
-                                    style: TextStyle(
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: HRColors.brandGreyText,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            )
-                            .toList(),
-                      ),
-                      const SizedBox(height: 6),
-                      for (int r = 0; r < monthRowCount; r++)
-                        Padding(
-                          padding: EdgeInsets.only(
-                            bottom: r == monthRowCount - 1 ? 0 : 4,
-                          ),
-                          child: Row(
-                            children: List.generate(7, (c) {
-                              final dayIdx = r * 7 + c - leadingBlanks;
-                              if (dayIdx < 0 || dayIdx >= allDays.length) {
-                                return const Expanded(child: SizedBox.shrink());
-                              }
-                              final day = allDays[dayIdx];
-                              return Expanded(
-                                child: Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 2),
-                                  child: _buildDayCell(
-                                    day: day,
-                                    showDow: false,
-                                    isSelected: selectedDay?.day == day.day,
-                                    brandPrimary: brandPrimary,
-                                    brandLight: brandLight,
-                                  ),
-                                ),
-                              );
-                            }),
-                          ),
-                        ),
-                    ],
-                  )
-                : Row(
-                    children: weekDays
-                        .map(
-                          (day) => Expanded(
-                            child: Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 2),
-                              child: _buildDayCell(
-                                day: day,
-                                showDow: true,
-                                isSelected: selectedDay?.day == day.day,
-                                brandPrimary: brandPrimary,
-                                brandLight: brandLight,
-                              ),
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  ),
-          ),
-
-          // Color-Dot Legend / Key
-          if (legendItems.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 12,
-              runSpacing: 6,
-              children: legendItems.map((item) {
-                final isLight = item.color.computeLuminance() > 0.78;
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: item.color,
-                        shape: BoxShape.circle,
-                        border: isLight
-                            ? Border.all(
-                                color: Colors.black.withOpacity(0.18),
-                                width: 0.6,
-                              )
-                            : null,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
+                  if (calendar.monthName.isNotEmpty)
                     Text(
-                      item.label,
+                      calendar.monthName,
                       style: TextStyle(
-                        fontSize: 10.5,
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                         color: HRColors.brandGreyText,
                       ),
                     ),
+                ],
+              ),
+            ),
+            InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () {
+                setState(() => _showFullCalendar = !_showFullCalendar);
+              },
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: brandLight,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _showFullCalendar ? 'Week View' : 'Full Calendar',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: brandPrimary,
+                      ),
+                    ),
+                    const SizedBox(width: 3),
+                    Icon(
+                      _showFullCalendar
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      size: 16,
+                      color: brandPrimary,
+                    ),
                   ],
-                );
-              }).toList(),
+                ),
+              ),
             ),
           ],
+        ),
+        const SizedBox(height: 12),
 
-          // Selected Day Detail Footer
+        // Smooth AnimatedSize switch between Current Week (7 days) & Full Month Grid
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeInOut,
+          alignment: Alignment.topCenter,
+          clipBehavior: Clip.hardEdge,
+          child: _showFullCalendar
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: dowHeaders
+                          .map(
+                            (h) => Expanded(
+                              child: Center(
+                                child: Text(
+                                  h.substring(0, 1),
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: HRColors.brandGreyText,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const SizedBox(height: 6),
+                    for (int r = 0; r < monthRowCount; r++)
+                      Padding(
+                        padding: EdgeInsets.only(
+                          bottom: r == monthRowCount - 1 ? 0 : 4,
+                        ),
+                        child: Row(
+                          children: List.generate(7, (c) {
+                            final dayIdx = r * 7 + c - leadingBlanks;
+                            if (dayIdx < 0 || dayIdx >= allDays.length) {
+                              return const Expanded(child: SizedBox.shrink());
+                            }
+                            final day = allDays[dayIdx];
+                            return Expanded(
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 2),
+                                child: _buildDayCell(
+                                  day: day,
+                                  showDow: false,
+                                  isSelected: selectedDay?.day == day.day,
+                                  brandPrimary: brandPrimary,
+                                  brandLight: brandLight,
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                      ),
+                  ],
+                )
+              : Row(
+                  children: weekDays
+                      .map(
+                        (day) => Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: _buildDayCell(
+                              day: day,
+                              showDow: true,
+                              isSelected: selectedDay?.day == day.day,
+                              brandPrimary: brandPrimary,
+                              brandLight: brandLight,
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+        ),
+
+        // Color-Dot Legend / Key
+        if (legendItems.isNotEmpty) ...[
           const SizedBox(height: 10),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFAF8F9),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.black.withOpacity(0.05)),
-            ),
-            child: _buildDayDetailFooter(selectedDay, brandPrimary),
+          Wrap(
+            spacing: 12,
+            runSpacing: 6,
+            children: legendItems.map((item) {
+              final isLight = item.color.computeLuminance() > 0.78;
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: item.color,
+                      shape: BoxShape.circle,
+                      border: isLight
+                          ? Border.all(
+                              color: Colors.black.withOpacity(0.18),
+                              width: 0.6,
+                            )
+                          : null,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    item.label,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: HRColors.brandGreyText,
+                    ),
+                  ),
+                ],
+              );
+            }).toList(),
           ),
         ],
-      ),
+
+        // Selected Day Detail Footer
+        const SizedBox(height: 10),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFAF8F9),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.black.withOpacity(0.05)),
+          ),
+          child: _buildDayDetailFooter(selectedDay, brandPrimary),
+        ),
+      ],
     );
   }
 
