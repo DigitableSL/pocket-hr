@@ -20,6 +20,11 @@ class SecurityService {
   static const MethodChannel _channel =
       MethodChannel('asia.ceynet.pocket/security');
 
+  /// Compile-time flag enabled ONLY for cloud emulator preview builds (e.g. Appetize.io).
+  /// Never set in Play Store / TestFlight / production builds — Dart strips this branch out.
+  static const bool _isPreviewBuild =
+      bool.fromEnvironment('PREVIEW_MODE', defaultValue: false);
+
   static bool _isEnforcing = false;
   static bool _isChecking = false;
   static Timer? _monitoringTimer;
@@ -45,6 +50,7 @@ class SecurityService {
   static void startContinuousMonitoring({
     Duration interval = const Duration(seconds: 10),
   }) {
+    if (_isPreviewBuild) return;
     _monitoringTimer?.cancel();
     _monitoringTimer = Timer.periodic(interval, (_) {
       if (!_isEnforcing && !_isChecking) {
@@ -60,7 +66,8 @@ class SecurityService {
   }
 
   /// Resumes continuous monitoring and performs an immediate check when the app returns to foreground.
-  static Future<bool> resumeContinuousMonitoring({BuildContext? context}) async {
+  static Future<bool> resumeContinuousMonitoring(
+      {BuildContext? context}) async {
     final isClean = await verifyDeviceSecurity(
       currentPosition: _lastKnownPosition,
       context: context,
@@ -87,6 +94,7 @@ class SecurityService {
     BuildContext? context,
     bool navigateToLogin = true,
   }) async {
+    if (_isPreviewBuild) return true;
     if (_isEnforcing) return false;
     if (currentPosition != null) {
       _lastKnownPosition = currentPosition;
@@ -186,6 +194,7 @@ class SecurityService {
     Position position, {
     BuildContext? context,
   }) async {
+    if (_isPreviewBuild) return true;
     if (_isEnforcing) return false;
     _lastKnownPosition = position;
 

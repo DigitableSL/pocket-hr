@@ -105,8 +105,10 @@ jobs:
       - name: Build Fast Single-ABI Preview APK
         id: build
         run: |
+          EXTRA_DEFINES=""
           if [ "$UPLOAD_APPETIZE" = "true" ]; then
             PLATFORMS="android-arm64,android-x64"
+            EXTRA_DEFINES="--dart-define=PREVIEW_MODE=true"
           else
             PLATFORMS="android-arm64"
           fi
@@ -118,6 +120,7 @@ jobs:
             --flavor "$TENANT" \
             -t "lib/main_${TENANT}.dart" \
             --dart-define=tenant="$TENANT" \
+            $EXTRA_DEFINES \
             --build-name="${{ steps.meta.outputs.build_name }}" \
             --build-number="${{ steps.meta.outputs.build_number }}"
 

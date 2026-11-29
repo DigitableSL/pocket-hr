@@ -258,6 +258,11 @@ jobs:
       - name: Build Release APK (Split per ABI)
         if: needs.prepare.outputs.format == 'apk' || needs.prepare.outputs.format == 'both'
         run: |
+          EXTRA_DEFINES=""
+          if [ "${{ needs.prepare.outputs.upload_appetize }}" = "true" ] && [ "${{ needs.prepare.outputs.deploy }}" != "true" ]; then
+            echo "Enabling PREVIEW_MODE=true for Appetize cloud emulator preview (non-Play-Store build)."
+            EXTRA_DEFINES="--dart-define=PREVIEW_MODE=true"
+          fi
           flutter build apk --release \
             --split-per-abi \
             --tree-shake-icons \
@@ -265,6 +270,7 @@ jobs:
             --flavor ${{ needs.prepare.outputs.tenant }} \
             -t ${{ needs.prepare.outputs.target }} \
             --dart-define=tenant=${{ needs.prepare.outputs.tenant }} \
+            $EXTRA_DEFINES \
             --build-name=${{ needs.prepare.outputs.build_name }} \
             --build-number=${{ needs.prepare.outputs.build_number }}
 
