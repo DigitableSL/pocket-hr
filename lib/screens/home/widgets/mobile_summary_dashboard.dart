@@ -52,10 +52,12 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. Contextual Alert Card (only if backend returned alerts)
+          // 1. Contextual Alert Card(s) (only if backend returned alerts)
           if (summary.alerts.isNotEmpty) ...[
-            _buildAlertCard(summary.alerts.first, brandPrimary),
-            const SizedBox(height: 12),
+            for (int i = 0; i < summary.alerts.length; i++) ...[
+              _buildAlertCard(summary.alerts[i], brandPrimary),
+              SizedBox(height: i == summary.alerts.length - 1 ? 12 : 8),
+            ],
           ],
 
           // 2. Today's Status Card
@@ -246,19 +248,56 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
         ? punches.lastCheckOutFormatted!
         : '-- : --';
 
-    final shiftRange = (shift.startTime.isNotEmpty && shift.endTime.isNotEmpty)
+    final timeRange = (shift.startTime.isNotEmpty && shift.endTime.isNotEmpty)
         ? '${shift.startTime} – ${shift.endTime}'
-        : (shift.isHoliday && shift.holidayName.isNotEmpty
-            ? shift.holidayName
-            : (shift.isOffDay ? 'Off Day' : ''));
+        : '';
+    final String shiftRange;
+    if (shift.isHoliday && shift.holidayName.isNotEmpty) {
+      shiftRange = shift.holidayName;
+    } else if (shift.isOffDay && !shift.isScheduledWorkDay) {
+      shiftRange = 'Off Day';
+    } else if (shift.label.isNotEmpty && timeRange.isNotEmpty) {
+      shiftRange = '${shift.label}  •  $timeRange';
+    } else {
+      shiftRange = timeRange.isNotEmpty ? timeRange : shift.label;
+    }
 
-    final footerText = countdown.isOvertime && countdown.overtimeMinutes > 0
-        ? 'Overtime: +${countdown.overtimeMinutes} mins'
-        : (countdown.timeLeftFormatted.isNotEmpty
-            ? (countdown.targetCheckoutTime.isNotEmpty
-                ? '${countdown.timeLeftFormatted}  •  Ends ${countdown.targetCheckoutTime}'
-                : countdown.timeLeftFormatted)
-            : punctuality.message);
+    final rawTimeLeft = countdown.timeLeftFormatted.trim();
+    final hasMeaningfulCountdown =
+        rawTimeLeft.isNotEmpty && rawTimeLeft != '--';
+
+    final String footerText;
+    Color footerColor = HRColors.brandGreyText;
+    if (countdown.isEarlyDeparture && hasMeaningfulCountdown) {
+      footerText = rawTimeLeft;
+      footerColor = const Color(0xFFD97706);
+    } else if (countdown.isOvertime) {
+      footerText = hasMeaningfulCountdown
+          ? rawTimeLeft
+          : 'Overtime: +${countdown.overtimeMinutes} mins';
+      footerColor = const Color(0xFF059669);
+    } else if (hasMeaningfulCountdown) {
+      footerText =
+          (punches.isWorking && countdown.targetCheckoutTime.isNotEmpty)
+              ? '$rawTimeLeft  •  Ends ${countdown.targetCheckoutTime}'
+              : rawTimeLeft;
+    } else {
+      footerText = punctuality.message;
+    }
+
+    final primarySegment =
+        progress.segments.isNotEmpty ? progress.segments.first : null;
+    final singleBarColor = primarySegment != null &&
+            primarySegment.colorHex.isNotEmpty
+        ? MobileSummaryModel.parseHexColor(
+            primarySegment.colorHex,
+            brandPrimary,
+          )
+        : (punches.isWorking
+            ? const Color(0xFF16A34A)
+            : (progress.progressPercentage > 0 ? brandPrimary : badgeColor));
+    final punctualityIcon =
+        _punctualityIcon(punctuality.faceIcon, punctuality.mood);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -311,15 +350,24 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
                     color: badgeColor.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Text(
-                    punctuality.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: badgeColor,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (punctualityIcon != null) ...[
+                        Icon(punctualityIcon, size: 13, color: badgeColor),
+                        const SizedBox(width: 4),
+                      ],
+                      Text(
+                        punctuality.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: badgeColor,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
             ],
@@ -442,34 +490,137 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
             ],
           ),
           const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: (progress.progressPercentage / 100.0).clamp(0.0, 1.0),
-              minHeight: 8,
-              backgroundColor: const Color(0xFFF1ECEE),
-              valueColor: AlwaysStoppedAnimation<Color>(
-                punches.isWorking
-                    ? const Color(0xFF16A34A)
-                    : (progress.progressPercentage > 0
-                        ? brandPrimary
-                        : badgeColor),
+          if (progress.segments.length > 1)
+            _buildSegmentedTimeline(progress.segments, brandPrimary)
+          else
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: (progress.progressPercentage / 100.0).clamp(0.0, 1.0),
+                minHeight: 8,
+                backgroundColor: const Color(0xFFF1ECEE),
+                valueColor: AlwaysStoppedAnimation<Color>(singleBarColor),
               ),
             ),
-          ),
           if (footerText.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
               footerText,
               style: TextStyle(
                 fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                color: HRColors.brandGreyText,
+                fontWeight: countdown.isEarlyDeparture || countdown.isOvertime
+                    ? FontWeight.w700
+                    : FontWeight.w600,
+                color: footerColor,
               ),
             ),
           ],
         ],
       ),
+    );
+  }
+
+  IconData? _punctualityIcon(String faceIcon, String mood) {
+    final key = faceIcon.trim().isNotEmpty
+        ? faceIcon.trim().toLowerCase()
+        : mood.trim().toLowerCase();
+    switch (key) {
+      case 'frown':
+      case 'sad':
+        return Icons.sentiment_dissatisfied_rounded;
+      case 'smile':
+      case 'happy':
+        return Icons.sentiment_satisfied_alt_rounded;
+      case 'star':
+        return Icons.star_rounded;
+      case 'coffee':
+      case 'rest':
+        return Icons.coffee_rounded;
+      case 'umbrella':
+      case 'leave':
+        return Icons.beach_access_rounded;
+      case 'alert-triangle':
+      case 'concerned':
+        return Icons.warning_amber_rounded;
+      case 'neutral':
+        return Icons.schedule_rounded;
+      default:
+        return null;
+    }
+  }
+
+  Widget _buildSegmentedTimeline(
+    List<MobileTimelineSegment> segments,
+    Color fallbackColor,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: SizedBox(
+            height: 8,
+            child: Row(
+              children: [
+                for (int i = 0; i < segments.length; i++) ...[
+                  Expanded(
+                    flex: segments[i].percentageOfDay.clamp(1, 100),
+                    child: Container(
+                      color: MobileSummaryModel.parseHexColor(
+                        segments[i].colorHex,
+                        fallbackColor,
+                      ),
+                    ),
+                  ),
+                  if (i < segments.length - 1)
+                    const SizedBox(
+                        width: 2, child: ColoredBox(color: Colors.white)),
+                ],
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 5),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: segments.map((seg) {
+            final segColor = MobileSummaryModel.parseHexColor(
+              seg.colorHex,
+              fallbackColor,
+            );
+            final caption =
+                seg.statusText.isNotEmpty ? seg.statusText : seg.title;
+            return Flexible(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: segColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      caption,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: HRColors.brandGreyText,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+        ),
+      ],
     );
   }
 

@@ -81,6 +81,9 @@ class MobileShiftInfo {
   final bool isOffDay;
   final bool isHoliday;
   final String holidayName;
+  final String label;
+  final bool isRosterShift;
+  final String rosterName;
   final String startTime;
   final String endTime;
 
@@ -89,6 +92,9 @@ class MobileShiftInfo {
     required this.isOffDay,
     required this.isHoliday,
     required this.holidayName,
+    required this.label,
+    required this.isRosterShift,
+    required this.rosterName,
     required this.startTime,
     required this.endTime,
   });
@@ -98,6 +104,9 @@ class MobileShiftInfo {
         isOffDay: m['is_off_day'] == true,
         isHoliday: m['is_holiday'] == true,
         holidayName: (m['holiday_name'] ?? '').toString(),
+        label: (m['label'] ?? '').toString(),
+        isRosterShift: m['is_roster_shift'] == true,
+        rosterName: (m['roster_name'] ?? '').toString(),
         startTime:
             (m['effective_start_time'] ?? m['scheduled_start_time'] ?? '')
                 .toString(),
@@ -134,72 +143,151 @@ class MobileTodayPunches {
       );
 }
 
+class MobileTimelineSegment {
+  final String segmentId;
+  final String title;
+  final String type;
+  final String startTime;
+  final String endTime;
+  final int percentageOfDay;
+  final String colorHex;
+  final String statusText;
+
+  const MobileTimelineSegment({
+    required this.segmentId,
+    required this.title,
+    required this.type,
+    required this.startTime,
+    required this.endTime,
+    required this.percentageOfDay,
+    required this.colorHex,
+    required this.statusText,
+  });
+
+  factory MobileTimelineSegment.fromJson(Map<String, dynamic> m) =>
+      MobileTimelineSegment(
+        segmentId: (m['segment_id'] ?? '').toString(),
+        title: (m['title'] ?? '').toString(),
+        type: (m['type'] ?? '').toString(),
+        startTime: (m['start_time'] ?? '').toString(),
+        endTime: (m['end_time'] ?? '').toString(),
+        percentageOfDay: (m['percentage_of_day'] is num)
+            ? (m['percentage_of_day'] as num).round()
+            : int.tryParse(m['percentage_of_day']?.toString() ?? '') ?? 100,
+        colorHex: (m['color'] ?? '').toString(),
+        statusText: (m['status_text'] ?? '').toString(),
+      );
+}
+
 class MobileTimelineProgress {
+  final String mode;
   final double progressPercentage;
+  final int workedMinutes;
   final String workedFormatted;
+  final List<MobileTimelineSegment> segments;
 
   const MobileTimelineProgress({
+    required this.mode,
     required this.progressPercentage,
+    required this.workedMinutes,
     required this.workedFormatted,
+    required this.segments,
   });
 
   factory MobileTimelineProgress.fromJson(Map<String, dynamic> m) {
     final pct = (m['progress_percentage'] is num)
         ? (m['progress_percentage'] as num).toDouble()
         : double.tryParse(m['progress_percentage']?.toString() ?? '') ?? 0.0;
+    final workedMin = (m['worked_minutes'] is num)
+        ? (m['worked_minutes'] as num).toInt()
+        : int.tryParse(m['worked_minutes']?.toString() ?? '') ?? 0;
+    final segs = <MobileTimelineSegment>[];
+    if (m['segments'] is List) {
+      for (final item in m['segments'] as List) {
+        if (item is Map) {
+          segs.add(
+            MobileTimelineSegment.fromJson(Map<String, dynamic>.from(item)),
+          );
+        }
+      }
+    }
     return MobileTimelineProgress(
+      mode: (m['mode'] ?? '').toString(),
       progressPercentage: pct.clamp(0.0, 100.0),
+      workedMinutes: workedMin,
       workedFormatted: (m['worked_formatted'] ?? '0h 0m').toString(),
+      segments: segs,
     );
   }
 }
 
 class MobileCheckoutCountdown {
   final bool canCheckOut;
+  final int timeLeftMinutes;
   final String timeLeftFormatted;
+  final bool isEarlyDeparture;
+  final int earlyDepartureMinutes;
   final bool isOvertime;
   final int overtimeMinutes;
   final String targetCheckoutTime;
 
   const MobileCheckoutCountdown({
     required this.canCheckOut,
+    required this.timeLeftMinutes,
     required this.timeLeftFormatted,
+    required this.isEarlyDeparture,
+    required this.earlyDepartureMinutes,
     required this.isOvertime,
     required this.overtimeMinutes,
     required this.targetCheckoutTime,
   });
 
-  factory MobileCheckoutCountdown.fromJson(Map<String, dynamic> m) =>
-      MobileCheckoutCountdown(
-        canCheckOut: m['can_check_out'] == true,
-        timeLeftFormatted: (m['time_left_formatted'] ?? '').toString(),
-        isOvertime: m['is_overtime'] == true,
-        overtimeMinutes: (m['overtime_minutes'] is num)
-            ? (m['overtime_minutes'] as num).toInt()
-            : int.tryParse(m['overtime_minutes']?.toString() ?? '') ?? 0,
-        targetCheckoutTime: (m['target_checkout_time'] ?? '').toString(),
-      );
+  factory MobileCheckoutCountdown.fromJson(Map<String, dynamic> m) {
+    int toInt(dynamic v) =>
+        (v is num) ? v.toInt() : int.tryParse(v?.toString() ?? '') ?? 0;
+    return MobileCheckoutCountdown(
+      canCheckOut: m['can_check_out'] == true,
+      timeLeftMinutes: toInt(m['time_left_minutes']),
+      timeLeftFormatted: (m['time_left_formatted'] ?? '').toString(),
+      isEarlyDeparture: m['is_early_departure'] == true,
+      earlyDepartureMinutes: toInt(m['early_departure_minutes']),
+      isOvertime: m['is_overtime'] == true,
+      overtimeMinutes: toInt(m['overtime_minutes']),
+      targetCheckoutTime: (m['target_checkout_time'] ?? '').toString(),
+    );
+  }
 }
 
 class MobilePunctuality {
+  final String mood;
+  final String faceIcon;
   final String status;
   final String badgeColorHex;
   final String title;
   final String message;
+  final int lateByMinutes;
 
   const MobilePunctuality({
+    required this.mood,
+    required this.faceIcon,
     required this.status,
     required this.badgeColorHex,
     required this.title,
     required this.message,
+    required this.lateByMinutes,
   });
 
   factory MobilePunctuality.fromJson(Map<String, dynamic> m) =>
       MobilePunctuality(
+        mood: (m['mood'] ?? '').toString(),
+        faceIcon: (m['face_icon'] ?? '').toString(),
         status: (m['status'] ?? '').toString(),
         badgeColorHex: (m['badge_color'] ?? '').toString(),
         title: (m['title'] ?? '').toString(),
         message: (m['message'] ?? '').toString(),
+        lateByMinutes: (m['late_by_minutes'] is num)
+            ? (m['late_by_minutes'] as num).toInt()
+            : int.tryParse(m['late_by_minutes']?.toString() ?? '') ?? 0,
       );
 }
 

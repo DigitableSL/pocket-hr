@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated_at_utc": "2026-11-20T12:05:58.574002+00:00",
+    "generated_at_utc": "2026-11-29T07:16:31.967789+00:00",
     "base_url": "https://api.human.go.digitable.io/human/v2/api",
     "tenant": "domex",
     "note": "Auto-generated PII-free structural schemas from read-only GET endpoints."
@@ -14,6 +14,7 @@
           "access_scopes": [
             "string"
           ],
+          "appVersion": "string",
           "auth": {
             "changed_by": "string",
             "last_login": {
@@ -21,6 +22,7 @@
               "usec": "integer"
             }
           },
+          "buildNumber": "string",
           "check_remote": "boolean",
           "cts": "integer",
           "customfields": [
@@ -29,7 +31,24 @@
               "input_value": "string"
             }
           ],
+          "deviceHistory": [
+            {
+              "batteryLevel": "string",
+              "brand": "null",
+              "details": "string",
+              "deviceId": "string",
+              "event": "string",
+              "model": "string",
+              "platform": "string",
+              "timestamp": {
+                "sec": "integer",
+                "usec": "integer"
+              },
+              "version": "string"
+            }
+          ],
           "direct_reportee": "null",
+          "dob": "string",
           "documents": [
             {
               "file_size": "integer",
@@ -40,6 +59,7 @@
             }
           ],
           "email": "string",
+          "emp_no": "string",
           "employment": [
             {
               "approvedBy": "string",
@@ -140,6 +160,10 @@
           "fcm_token": "string",
           "is_impersonating": "boolean",
           "joined_date": "integer",
+          "lastAppActiveAt": {
+            "sec": "integer",
+            "usec": "integer"
+          },
           "lastLoginAt": {
             "sec": "integer",
             "usec": "integer"
@@ -172,7 +196,7 @@
             ],
             "leave": {
               "annual": "integer",
-              "casual": "number",
+              "casual": "integer",
               "medical": "integer"
             },
             "name": "string",
@@ -236,8 +260,10 @@
           ],
           "registeredDevices": [
             {
+              "appVersion": "string|null",
               "batteryLevel": "string",
-              "brand": "string",
+              "brand": "string|null",
+              "buildNumber": "string",
               "deviceId": "string",
               "deviceTime": "string",
               "lastLoginAt": {
@@ -279,6 +305,139 @@
           },
           "username": "string",
           "uts": "integer"
+        },
+        "message": "string",
+        "success": "boolean",
+        "timestamp": "string"
+      }
+    },
+    "GET /attendance/mobile-summary": {
+      "status": 200,
+      "schema": {
+        "data": {
+          "alerts": [
+            "empty"
+          ],
+          "calendar": {
+            "days": [
+              {
+                "badge_color": "string",
+                "date": "string",
+                "day": "integer",
+                "day_of_week": "string",
+                "first_check_in": "null",
+                "half_period": "null",
+                "holiday_name": "null",
+                "is_future": "boolean",
+                "is_past": "boolean",
+                "is_today": "boolean",
+                "last_check_out": "null",
+                "leave_type": "null",
+                "short_period": "null",
+                "status": "string",
+                "status_label": "string",
+                "worked_hrs": "integer"
+              }
+            ],
+            "days_count": "integer",
+            "month": "integer",
+            "month_name": "string",
+            "year": "integer"
+          },
+          "checkout_countdown": {
+            "can_check_out": "boolean",
+            "early_departure_minutes": "integer",
+            "is_early_departure": "boolean",
+            "is_overtime": "boolean",
+            "overtime_minutes": "integer",
+            "target_checkout_time": "string",
+            "time_left_formatted": "string",
+            "time_left_minutes": "integer"
+          },
+          "date_info": {
+            "active_date": "string",
+            "day_name": "string",
+            "day_short": "string",
+            "display_date": "string",
+            "server_time_iso": "string",
+            "server_time_sec": "integer",
+            "timezone": "string"
+          },
+          "punctuality": {
+            "badge_color": "string",
+            "face_icon": "string",
+            "late_by_minutes": "integer",
+            "message": "string",
+            "mood": "string",
+            "status": "string",
+            "title": "string"
+          },
+          "quick_metrics": {
+            "absent_days": "integer",
+            "leave_balances": {
+              "annual": "integer",
+              "casual": "integer",
+              "medical": "integer",
+              "total_available": "integer"
+            },
+            "overtime_hours": "string",
+            "present_days": "integer",
+            "short_leaves_remaining": "integer",
+            "short_leaves_used": "integer"
+          },
+          "shift": {
+            "effective_duration_minutes": "integer",
+            "effective_end_time": "string",
+            "effective_start_time": "string",
+            "holiday_name": "null",
+            "is_holiday": "boolean",
+            "is_off_day": "boolean",
+            "is_package_half_day": "boolean",
+            "is_roster_shift": "boolean",
+            "is_scheduled_work_day": "boolean",
+            "label": "string",
+            "roster_name": "null",
+            "scheduled_duration_minutes": "integer",
+            "scheduled_end_time": "string",
+            "scheduled_start_time": "string"
+          },
+          "timeline_progress": {
+            "mode": "string",
+            "progress_percentage": "integer",
+            "segments": [
+              {
+                "color": "string",
+                "end_time": "string",
+                "percentage_of_day": "integer",
+                "segment_id": "string",
+                "start_time": "string",
+                "status_text": "string",
+                "title": "string",
+                "type": "string"
+              }
+            ],
+            "worked_formatted": "string",
+            "worked_minutes": "integer"
+          },
+          "today_punches": {
+            "first_check_in_formatted": "null",
+            "first_check_in_sec": "null",
+            "is_checked_in": "boolean",
+            "is_checked_out": "boolean",
+            "is_working": "boolean",
+            "last_check_out_formatted": "null",
+            "last_check_out_sec": "null",
+            "status": "string"
+          },
+          "user_profile": {
+            "avatar_url": "string",
+            "calling_name": "string",
+            "department": "string",
+            "designation": "string",
+            "epf_no": "string",
+            "full_name": "string",
+            "id": "string"
+          }
         },
         "message": "string",
         "success": "boolean",
@@ -409,12 +568,12 @@
         "data": {
           "available": {
             "annual": "integer",
-            "casual": "number",
+            "casual": "integer",
             "medical": "integer"
           },
           "balance": {
             "annual": "integer",
-            "casual": "number",
+            "casual": "integer",
             "medical": "integer"
           },
           "pending": {
@@ -424,13 +583,13 @@
           },
           "quota": {
             "annual": "integer",
-            "casual": "number",
+            "casual": "integer",
             "medical": "integer",
             "short": "integer"
           },
-          "totalAvailable": "number",
-          "totalBalance": "number",
-          "totalEntitled": "number",
+          "totalAvailable": "integer",
+          "totalBalance": "integer",
+          "totalEntitled": "integer",
           "totalPending": "integer",
           "totalUsed": "integer",
           "used": {
@@ -505,6 +664,7 @@
                 ]
               },
               "payload": {
+                "address": "string",
                 "approve": "boolean",
                 "battery_level": "string",
                 "bypass_remote_todo": "boolean",
@@ -513,7 +673,7 @@
                 "job": "boolean",
                 "lat": "number",
                 "lng": "number",
-                "location_accuracy": "string|null|null|null",
+                "location_accuracy": "string",
                 "remote": "boolean",
                 "requested_by": "string",
                 "tenant": "string",
@@ -541,7 +701,171 @@
             }
           ],
           "records": [
-            "empty"
+            {
+              "_id": "string",
+              "approve": "boolean",
+              "attendance": [
+                {
+                  "meta": {
+                    "address": "string",
+                    "api_version": "string",
+                    "battery_level": "string",
+                    "closest_site": "string",
+                    "device_id": "string",
+                    "distance": "integer",
+                    "lat": "number",
+                    "lng": "number",
+                    "location_accuracy": "string",
+                    "remote": "boolean",
+                    "site_name": "string",
+                    "within_range": "boolean"
+                  },
+                  "remote": "boolean",
+                  "time": "integer",
+                  "type": "string",
+                  "user_photo": "null"
+                }
+              ],
+              "createdAt": "integer",
+              "cts": "integer",
+              "dbCreatedAt": "integer",
+              "dbCreatedDate": "string",
+              "delayDays": "integer",
+              "departMinutes": "integer",
+              "earlyMinutes": "integer",
+              "epf": "string",
+              "firstCheckIn": "integer",
+              "firstCheckInAccuracy": "string",
+              "holiday": {
+                "date": "integer",
+                "description": "string",
+                "id": "string",
+                "type": "string"
+              },
+              "id": "string",
+              "isAbnormal": "boolean",
+              "isManuallyEdited": "boolean",
+              "isPartial": "boolean",
+              "job": "boolean",
+              "lastCheckOut": "integer",
+              "lastCheckOutAccuracy": "string",
+              "lateMinutes": "integer",
+              "locked": "boolean",
+              "manual_protected": "boolean",
+              "manual_rates": [
+                "empty"
+              ],
+              "manuallyReviewed": "boolean",
+              "off_days": [
+                "string"
+              ],
+              "overMinutes": "integer",
+              "package": {
+                "_id": "string",
+                "activated": "boolean",
+                "al_name": [
+                  "empty"
+                ],
+                "cadre": "string",
+                "cts": "integer",
+                "epf_enabled": "boolean",
+                "id": "string",
+                "job_description": [
+                  "empty"
+                ],
+                "leave": {
+                  "annual": "integer",
+                  "casual": "integer|number",
+                  "medical": "integer"
+                },
+                "name": "string",
+                "notes": "string",
+                "other": [
+                  "empty"
+                ],
+                "package_basic": "integer",
+                "probation": "string",
+                "rates": {
+                  "early": "boolean",
+                  "holiday": "boolean",
+                  "late": "boolean",
+                  "night_shift": "boolean",
+                  "ot": "boolean",
+                  "rest_day": "boolean"
+                },
+                "salary_transfer": "boolean",
+                "tags": {
+                  "cost_center": "string",
+                  "department": "string",
+                  "designation": "string",
+                  "primary": "string",
+                  "secondary": "string"
+                },
+                "tax_enabled": "boolean",
+                "terms": {
+                  "attendance_excempted": "boolean",
+                  "days": {
+                    "friday": "boolean",
+                    "monday": "boolean",
+                    "saturday": "boolean",
+                    "sunday": "boolean",
+                    "thursday": "boolean",
+                    "tuesday": "boolean",
+                    "wednesday": "boolean"
+                  },
+                  "end_time": "string",
+                  "half": {
+                    "day": "string",
+                    "end": "string",
+                    "start": "string"
+                  },
+                  "start_time": "string",
+                  "working_days_month": "integer",
+                  "working_hours": "integer"
+                },
+                "uts": "integer",
+                "wages": {
+                  "basic_salary": "integer",
+                  "bra": "integer",
+                  "bra2": "integer",
+                  "updated_at": {
+                    "sec": "integer",
+                    "usec": "integer"
+                  }
+                }
+              },
+              "punchDate": "string",
+              "rates": [
+                "empty"
+              ],
+              "remote": "boolean",
+              "required_hrs": "integer",
+              "sensitivity": "string",
+              "tenant": "string",
+              "totalCheckIns": "integer",
+              "totalCheckOuts": "integer",
+              "updated": [
+                "empty"
+              ],
+              "updatedAt": "integer",
+              "user": "string",
+              "uts": "integer",
+              "work_ends": "string",
+              "work_starts": "string",
+              "work_week": {
+                "friday": "boolean",
+                "monday": "boolean",
+                "saturday": "boolean",
+                "sunday": "boolean",
+                "thursday": "boolean",
+                "tuesday": "boolean",
+                "wednesday": "boolean"
+              },
+              "workedHours": "string",
+              "workedSeconds": "integer",
+              "worked_hours": "number",
+              "worked_hrs": "integer"
+            }
           ]
         },
         "message": "string",

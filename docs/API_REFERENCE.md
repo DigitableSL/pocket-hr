@@ -54,7 +54,7 @@ All requests routed through `lib/api/custom_http.dart` automatically attach:
 | `POST` | `/attendance/check-out` | Same as check-in (`checkout_at` instead of `checked_at`) | Same SQLite FIFO queue (`lib/api/api_service.dart#L196`) |
 | `GET` | `/attendance/user/{tenant}/{uid}/` | `?tenant=<tenant>&month=<MM>&year=<YYYY>` (falls back to `/attendance/user/{uid}/`) | Monthly attendance records (`lib/api/api_service.dart#L1332`) |
 | `POST` | `/attendance/mark` | `?tenant=<tenant>`, JSON body | Manager/team attendance mark (`lib/api/api_service.dart#L2315`) |
-| `GET` | `/attendance/mobile-summary` | `?date=YYYY-MM-DD&tenant=<tenant>` | BFF Home summary: `user_profile`, `date_info`, `shift`, `today_punches`, `timeline_progress`, `checkout_countdown`, `punctuality`, `alerts[]`, `quick_metrics`, `calendar` (`lib/api/api_service.dart#L2390`, `lib/models/hr/mobile_summary_model.dart`) |
+| `GET` | `/attendance/mobile-summary` | `?date=YYYY-MM-DD&tenant=<tenant>` | BFF Home summary: `user_profile`, `date_info`, `shift`, `today_punches`, `timeline_progress` (incl. `worked_minutes`, `segments[]`), `checkout_countdown` (incl. `is_early_departure`, `early_departure_minutes`, `time_left_minutes`, `is_overtime`, `overtime_minutes`), `punctuality` (incl. `mood`, `face_icon`, `late_by_minutes`), `alerts[]` (`early_departure`, missing check-in, forgot check-out), `quick_metrics`, `calendar`. Full scenario matrix & formulas in [`docs/MOBILE_SUMMARY_SPEC.md`](MOBILE_SUMMARY_SPEC.md) (`lib/api/api_service.dart#L2390`, `lib/models/hr/mobile_summary_model.dart`) |
 
 ### Leave Management
 | Method | Path | Query / Body | Notes & Source |

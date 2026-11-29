@@ -22,7 +22,7 @@
 4. **Concise responses**: Keep explanations brief and link directly to modified symbols/lines.
 
 ## 3. Architecture Quick Map (Avoid Broad Searches)
-- **API Reference (`docs/API_REFERENCE.md`)**: Complete endpoint, header (`X-App-Version`, `X-Platform`, update headers), auth, and payload map (read this first instead of scanning `lib/api/api_service.dart`; live PII-free schemas in `docs/api_schemas_live.json`, refreshed via `tooling/probe_apis.py`).
+- **API Reference (`docs/API_REFERENCE.md` & `docs/MOBILE_SUMMARY_SPEC.md`)**: Complete endpoint, header (`X-App-Version`, `X-Platform`, update headers), auth, payload map, and `/attendance/mobile-summary` scenario matrix (read these first instead of scanning `lib/api/api_service.dart`; live PII-free schemas in `docs/api_schemas_live.json`, refreshed via `tooling/probe_apis.py`).
 - **Native MethodChannel (`asia.ceynet.pocket/security`)**:
   - Android: `android/app/src/main/kotlin/asia/ceynet/human/pocket/MainActivity.kt` (`isDevModeEnabled`, `isMockLocation`, `isAutoTimeEnabled`, `playScanTone`, `getAndroidId`)
   - iOS: `ios/Runner/AppDelegate.swift`
