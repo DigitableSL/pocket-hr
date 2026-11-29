@@ -197,6 +197,24 @@ class _MobileHomeState extends State<MobileHome>
 
   MobileSummaryModel? _mobileSummary;
   bool _loadingSummary = true;
+  ({String time, String badge})? _localTodayCheckIn;
+  ({String time, String badge})? _localTodayCheckOut;
+
+  Future<void> _refreshLocalTodayPunches([String? activeDateYmd]) async {
+    final uid = storage.getItem('uid')?.toString() ?? '';
+    if (uid.isEmpty) return;
+    final now = DateTime.now();
+    final todayYmd = (activeDateYmd != null && activeDateYmd.isNotEmpty)
+        ? activeDateYmd
+        : '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final local = await OfflineAttendanceService.instance
+        .getTodayLocalPunches(uid, todayYmd);
+    if (!mounted) return;
+    setState(() {
+      _localTodayCheckIn = local.checkIn;
+      _localTodayCheckOut = local.checkOut;
+    });
+  }
 
   Future<void> _loadMobileSummary({bool silent = false}) async {
     if (!silent && mounted && _mobileSummary == null) {
@@ -209,8 +227,10 @@ class _MobileHomeState extends State<MobileHome>
         if (result != null) _mobileSummary = result;
         _loadingSummary = false;
       });
+      await _refreshLocalTodayPunches(result?.activeDate);
     } catch (_) {
       if (mounted) setState(() => _loadingSummary = false);
+      await _refreshLocalTodayPunches();
     }
   }
 
@@ -348,6 +368,7 @@ class _MobileHomeState extends State<MobileHome>
     try {
       await OfflineAttendanceService.instance.insertPunch(model);
       debugPrint('[PUNCH STEP 1] 💾 Queued punch in Drift SQLite DB (ID: $attendanceId, isSynced: 0)');
+      unawaited(_refreshLocalTodayPunches(_mobileSummary?.activeDate));
     } catch (e) {
       debugPrint('[DB ERROR] Failed inserting punch to Drift DB: $e');
     }
@@ -1611,6 +1632,8 @@ class _MobileHomeState extends State<MobileHome>
                     MobileSummaryDashboard(
                       summary: _mobileSummary,
                       isLoading: _loadingSummary,
+                      localCheckIn: _localTodayCheckIn,
+                      localCheckOut: _localTodayCheckOut,
                       onScanCheckIn: _onScanTap,
                       onApplyLeave: () async {
                         await Navigator.pushNamed(

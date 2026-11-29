@@ -6,7 +6,8 @@ import 'package:cn_pocket_hr/models/hr/check_in_check_out_model.dart';
 import 'package:cn_pocket_hr/api/api_service.dart';
 
 class OfflineAttendanceService {
-  static final OfflineAttendanceService _instance = OfflineAttendanceService._internal();
+  static final OfflineAttendanceService _instance =
+      OfflineAttendanceService._internal();
   factory OfflineAttendanceService() => _instance;
   static OfflineAttendanceService get instance => _instance;
 
@@ -117,29 +118,35 @@ class OfflineAttendanceService {
   }
 
   Future<void> markSynced(String attendanceId) async {
-    await (_db.update(_db.punches)..where((tbl) => tbl.attendanceId.equals(attendanceId)))
+    await (_db.update(_db.punches)
+          ..where((tbl) => tbl.attendanceId.equals(attendanceId)))
         .write(const PunchesCompanion(isSynced: Value(1)));
     await refreshPendingCount();
   }
 
   Future<void> incrementRetry(String attendanceId) async {
-    final query = _db.select(_db.punches)..where((tbl) => tbl.attendanceId.equals(attendanceId));
+    final query = _db.select(_db.punches)
+      ..where((tbl) => tbl.attendanceId.equals(attendanceId));
     final row = await query.getSingleOrNull();
     if (row != null) {
-      await (_db.update(_db.punches)..where((tbl) => tbl.attendanceId.equals(attendanceId)))
+      await (_db.update(_db.punches)
+            ..where((tbl) => tbl.attendanceId.equals(attendanceId)))
           .write(PunchesCompanion(retryCount: Value(row.retryCount + 1)));
     }
     await refreshPendingCount();
   }
 
   Future<void> deletePunch(String attendanceId) async {
-    await (_db.delete(_db.punches)..where((tbl) => tbl.attendanceId.equals(attendanceId))).go();
+    await (_db.delete(_db.punches)
+          ..where((tbl) => tbl.attendanceId.equals(attendanceId)))
+        .go();
     await refreshPendingCount();
   }
 
   Future<int> getPendingCount() async {
     try {
-      final query = _db.select(_db.punches)..where((tbl) => tbl.isSynced.equals(0));
+      final query = _db.select(_db.punches)
+        ..where((tbl) => tbl.isSynced.equals(0));
       final rows = await query.get();
       if (pendingCountNotifier.value != rows.length) {
         pendingCountNotifier.value = rows.length;
@@ -149,9 +156,66 @@ class OfflineAttendanceService {
     return 0;
   }
 
+  /// Returns today's earliest local check-in and latest local check-out from Drift SQLite
+  /// for optimistic dashboard display (e.g. Remote punches pending manager approval, or
+  /// offline punches still queued for sync).
+  Future<
+      ({
+        ({String time, String badge})? checkIn,
+        ({String time, String badge})? checkOut
+      })> getTodayLocalPunches(String uid, String activeDateYmd) async {
+    if (uid.trim().isEmpty) return (checkIn: null, checkOut: null);
+    try {
+      final query = _db.select(_db.punches)
+        ..where((tbl) => tbl.uid.equals(uid))
+        ..orderBy([(tbl) => OrderingTerm.asc(tbl.time)]);
+      final rows = await query.get();
+
+      ({String time, String badge})? firstIn;
+      ({String time, String badge})? lastOut;
+
+      for (final row in rows) {
+        final parsed = DateTime.tryParse(row.time);
+        if (parsed == null) continue;
+        final local = parsed.toLocal();
+        final ymd =
+            '${local.year.toString().padLeft(4, '0')}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')}';
+        if (ymd != activeDateYmd) continue;
+
+        final formatted = _formatTime12h(local);
+        final isQueued = row.isSynced == 0;
+        final isRemote = row.isRemote == 1;
+        // Only surface an optimistic badge when unsynced (Queued) or Remote (Pending Approval).
+        // Synced QR punches are confirmed by the server immediately.
+        if (!isQueued && !isRemote) continue;
+
+        final badge = isQueued ? 'Queued' : 'Pending';
+        final type = row.type.toLowerCase();
+        if (type == 'checkin') {
+          firstIn ??= (time: formatted, badge: badge);
+        } else if (type == 'checkout') {
+          lastOut = (time: formatted, badge: badge);
+        }
+      }
+      return (checkIn: firstIn, checkOut: lastOut);
+    } catch (e) {
+      debugPrint('[DB ERROR] getTodayLocalPunches failed: $e');
+      return (checkIn: null, checkOut: null);
+    }
+  }
+
+  static String _formatTime12h(DateTime dt) {
+    final hour24 = dt.hour;
+    final period = hour24 >= 12 ? 'PM' : 'AM';
+    final hour12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
+    final min = dt.minute.toString().padLeft(2, '0');
+    return '$hour12:$min $period';
+  }
+
   /// Attempt to sync all pending punches from SQLite in strict FIFO order.
   /// Returns a Map with 'success', 'failed', and 'lastStatus'.
-  Future<Map<String, int>> syncPending({int maxAttempts = 10, bool ignoreMaxAttempts = false}) async {
+  Future<Map<String, int>> syncPending(
+      {int maxAttempts = 10, bool ignoreMaxAttempts = false}) async {
     if (_isSyncing) {
       _needsResync = true;
       if (_activeSyncCompleter != null) {
@@ -174,7 +238,8 @@ class OfflineAttendanceService {
         final pending = await getPendingPunches();
         for (final p in pending) {
           try {
-            debugPrint('[SQLITE QUEUE SYNC] 📤 Syncing queued punch ${p.attendanceId} (${p.type} at ${p.time})...');
+            debugPrint(
+                '[SQLITE QUEUE SYNC] 📤 Syncing queued punch ${p.attendanceId} (${p.type} at ${p.time})...');
             final res = await _api
                 .checkInCheckout(
                   p.time,
@@ -200,7 +265,10 @@ class OfflineAttendanceService {
                 lastStatus = code;
                 if (code >= 200 && code < 300) {
                   apiSuccess = true;
-                } else if (code == 400 || code == 401 || code == 403 || code == 422) {
+                } else if (code == 400 ||
+                    code == 401 ||
+                    code == 403 ||
+                    code == 422) {
                   isPermanentFailure = true;
                 }
               } else if (res['success'] == true) {
@@ -212,17 +280,20 @@ class OfflineAttendanceService {
             if (apiSuccess) {
               await markSynced(p.attendanceId);
               success++;
-              debugPrint('[SQLITE QUEUE SYNC] ✅ Synced punch ${p.attendanceId} (HTTP $lastStatus)');
+              debugPrint(
+                  '[SQLITE QUEUE SYNC] ✅ Synced punch ${p.attendanceId} (HTTP $lastStatus)');
             } else if (isPermanentFailure) {
               await markSynced(p.attendanceId);
               failed++;
-              debugPrint('[SQLITE QUEUE SYNC] ⚠️ Permanent rejection for punch ${p.attendanceId} (HTTP $lastStatus)');
+              debugPrint(
+                  '[SQLITE QUEUE SYNC] ⚠️ Permanent rejection for punch ${p.attendanceId} (HTTP $lastStatus)');
             } else {
               // Strict Head-of-Line FIFO: stop processing later punches if the earliest punch fails on 5xx
               await incrementRetry(p.attendanceId);
               failed++;
               _needsResync = false;
-              debugPrint('[SQLITE QUEUE SYNC] ❌ Server error for head punch ${p.attendanceId} (HTTP $lastStatus). Stopping queue to preserve FIFO order.');
+              debugPrint(
+                  '[SQLITE QUEUE SYNC] ❌ Server error for head punch ${p.attendanceId} (HTTP $lastStatus). Stopping queue to preserve FIFO order.');
               break;
             }
           } catch (e) {
@@ -231,7 +302,8 @@ class OfflineAttendanceService {
             await incrementRetry(p.attendanceId);
             failed++;
             _needsResync = false;
-            debugPrint('[SQLITE QUEUE SYNC] ⏳ Network/timeout syncing head punch ${p.attendanceId}: $e. Stopping queue to preserve FIFO order.');
+            debugPrint(
+                '[SQLITE QUEUE SYNC] ⏳ Network/timeout syncing head punch ${p.attendanceId}: $e. Stopping queue to preserve FIFO order.');
             break;
           }
         }
@@ -242,7 +314,11 @@ class OfflineAttendanceService {
       await refreshPendingCount();
     }
 
-    final result = {'success': success, 'failed': failed, 'lastStatus': lastStatus};
+    final result = {
+      'success': success,
+      'failed': failed,
+      'lastStatus': lastStatus
+    };
     if (!completer.isCompleted) {
       completer.complete(result);
     }
@@ -256,7 +332,8 @@ class OfflineAttendanceService {
   }
 
   Future<void> clearSyncedPunches() async {
-    await (_db.delete(_db.punches)..where((tbl) => tbl.isSynced.equals(1))).go();
+    await (_db.delete(_db.punches)..where((tbl) => tbl.isSynced.equals(1)))
+        .go();
     await refreshPendingCount();
   }
 }

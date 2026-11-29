@@ -16,6 +16,8 @@ class MobileSummaryDashboard extends StatefulWidget {
   final bool isLoading;
   final VoidCallback onScanCheckIn;
   final VoidCallback onApplyLeave;
+  final ({String time, String badge})? localCheckIn;
+  final ({String time, String badge})? localCheckOut;
 
   const MobileSummaryDashboard({
     super.key,
@@ -23,6 +25,8 @@ class MobileSummaryDashboard extends StatefulWidget {
     required this.isLoading,
     required this.onScanCheckIn,
     required this.onApplyLeave,
+    this.localCheckIn,
+    this.localCheckOut,
   });
 
   @override
@@ -247,14 +251,26 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
       brandPrimary,
     );
 
-    final inText = (punches.firstCheckInFormatted != null &&
-            punches.firstCheckInFormatted!.trim().isNotEmpty)
+    final hasServerIn = punches.firstCheckInFormatted != null &&
+        punches.firstCheckInFormatted!.trim().isNotEmpty;
+    final hasServerOut = punches.lastCheckOutFormatted != null &&
+        punches.lastCheckOutFormatted!.trim().isNotEmpty;
+
+    final inText = hasServerIn
         ? punches.firstCheckInFormatted!
-        : '-- : --';
-    final outText = (punches.lastCheckOutFormatted != null &&
-            punches.lastCheckOutFormatted!.trim().isNotEmpty)
+        : (widget.localCheckIn != null ? widget.localCheckIn!.time : '-- : --');
+    final inPendingBadge = (!hasServerIn && widget.localCheckIn != null)
+        ? widget.localCheckIn!.badge
+        : null;
+
+    final outText = hasServerOut
         ? punches.lastCheckOutFormatted!
-        : '-- : --';
+        : (widget.localCheckOut != null
+            ? widget.localCheckOut!.time
+            : '-- : --');
+    final outPendingBadge = (!hasServerOut && widget.localCheckOut != null)
+        ? widget.localCheckOut!.badge
+        : null;
 
     final timeRange = (shift.startTime.isNotEmpty && shift.endTime.isNotEmpty)
         ? '${shift.startTime} – ${shift.endTime}'
@@ -400,14 +416,26 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      inText,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF14532D),
-                        fontFeatures: [FontFeature.tabularFigures()],
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            inText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF14532D),
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ),
+                        if (inPendingBadge != null) ...[
+                          const SizedBox(width: 6),
+                          _pendingPunchIndicator(inPendingBadge),
+                        ],
+                      ],
                     ),
                   ],
                 ),
@@ -443,14 +471,26 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      outText,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF7C2D12),
-                        fontFeatures: [FontFeature.tabularFigures()],
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            outText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF7C2D12),
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ),
+                        if (outPendingBadge != null) ...[
+                          const SizedBox(width: 6),
+                          _pendingPunchIndicator(outPendingBadge),
+                        ],
+                      ],
                     ),
                   ],
                 ),
@@ -510,6 +550,43 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
           ),
         ],
       ],
+    );
+  }
+
+  Widget _pendingPunchIndicator(String label) {
+    final isQueued = label.toLowerCase() == 'queued';
+    final dotColor =
+        isQueued ? const Color(0xFFEA580C) : const Color(0xFFD97706);
+    final bgColor =
+        isQueued ? const Color(0xFFFFEDD5) : const Color(0xFFFEF3C7);
+    final textColor =
+        isQueued ? const Color(0xFF9A3412) : const Color(0xFF92400E);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.w800,
+              color: textColor,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
