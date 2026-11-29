@@ -63,6 +63,11 @@ on:
         required: false
         default: ''
         type: string
+      upload_to_appetize:
+        description: 'Upload APK to Appetize.io for instant browser preview (requires APPETIZE_API_TOKEN secret)'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   prepare:
@@ -75,6 +80,7 @@ jobs:
       deploy: ${{ steps.config.outputs.deploy }}
       track: ${{ steps.config.outputs.track }}
       upload_firebase: ${{ steps.config.outputs.upload_firebase }}
+      upload_appetize: ${{ steps.config.outputs.upload_appetize }}
       firebase_groups: ${{ steps.config.outputs.firebase_groups }}
       firebase_release_notes: ${{ steps.config.outputs.firebase_release_notes }}
       package_name: ${{ steps.config.outputs.package_name }}
@@ -95,6 +101,7 @@ jobs:
             DEPLOY="${{ github.event.inputs.deploy_to_play_store }}"
             TRACK="${{ github.event.inputs.play_store_track }}"
             UPLOAD_FIREBASE="${{ github.event.inputs.upload_to_firebase }}"
+            UPLOAD_APPETIZE="${{ github.event.inputs.upload_to_appetize }}"
             FIREBASE_GROUPS="${{ github.event.inputs.firebase_groups }}"
             FIREBASE_NOTES="${{ github.event.inputs.firebase_release_notes }}"
             TAG_BUILD_NUM="${{ github.event.inputs.build_number }}"
@@ -144,8 +151,8 @@ jobs:
             FORMAT="both"
           fi
 
-          # If uploading to Firebase App Distribution, ensure APK is built
-          if [ "$UPLOAD_FIREBASE" = "true" ] && [ "$FORMAT" = "appbundle" ]; then
+          # If uploading to Firebase or Appetize, ensure APK is built
+          if { [ "$UPLOAD_FIREBASE" = "true" ] || [ "$UPLOAD_APPETIZE" = "true" ]; } && [ "$FORMAT" = "appbundle" ]; then
             FORMAT="both"
           fi
 
@@ -191,6 +198,7 @@ jobs:
           echo "deploy=$DEPLOY" >> $GITHUB_OUTPUT
           echo "track=$TRACK" >> $GITHUB_OUTPUT
           echo "upload_firebase=$UPLOAD_FIREBASE" >> $GITHUB_OUTPUT
+          echo "upload_appetize=${UPLOAD_APPETIZE:-false}" >> $GITHUB_OUTPUT
           echo "firebase_groups=${FIREBASE_GROUPS:-digitable}" >> $GITHUB_OUTPUT
           echo "firebase_release_notes=$FIREBASE_NOTES" >> $GITHUB_OUTPUT
           echo "package_name=$PACKAGE_NAME" >> $GITHUB_OUTPUT
@@ -307,6 +315,41 @@ jobs:
           groups: ${{ needs.prepare.outputs.firebase_groups }}
           releaseNotes: ${{ steps.firebase_cfg.outputs.release_notes }}
           file: build/app/outputs/flutter-apk/app-arm64-v8a-${{ needs.prepare.outputs.tenant }}-release.apk
+
+      - name: Upload APK to Appetize.io (Browser Preview)
+        id: appetize
+        if: needs.prepare.outputs.upload_appetize == 'true'
+        env:
+          APPETIZE_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+        run: |
+          if [ -z "$APPETIZE_TOKEN" ]; then
+            echo "::error::APPETIZE_API_TOKEN secret is missing. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          APK_FILE="build/app/outputs/flutter-apk/app-x86_64-${{ needs.prepare.outputs.tenant }}-release.apk"
+          if [ ! -f "$APK_FILE" ]; then
+            APK_FILE="build/app/outputs/flutter-apk/app-arm64-v8a-${{ needs.prepare.outputs.tenant }}-release.apk"
+          fi
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+          NOTE="${{ needs.prepare.outputs.tenant }} v${{ needs.prepare.outputs.build_name }}+${{ needs.prepare.outputs.build_number }} - $COMMIT_MSG"
+          RESP=$(curl -sS -u "${APPETIZE_TOKEN}:" \
+            https://api.appetize.io/v1/apps \
+            -F "file=@${APK_FILE}" \
+            -F "platform=android" \
+            -F "note=${NOTE}")
+          PUBLIC_URL=$(echo "$RESP" | jq -r '.publicURL // empty')
+          if [ -z "$PUBLIC_URL" ]; then
+            echo "::error::Appetize upload failed: $RESP"
+            exit 1
+          fi
+          echo "url=$PUBLIC_URL" >> "$GITHUB_OUTPUT"
+          echo "Live Browser Preview: $PUBLIC_URL"
+          {
+            echo "### Live Browser Preview (${{ needs.prepare.outputs.tenant }})"
+            echo ""
+            echo "- **Interactive Phone Preview (Appetize.io)**: [Open App in Browser](${PUBLIC_URL})"
+            echo "- **Build**: \`v${{ needs.prepare.outputs.build_name }}+${{ needs.prepare.outputs.build_number }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build Release App Bundle (AAB) for Play Store
         if: needs.prepare.outputs.format == 'appbundle' || needs.prepare.outputs.format == 'both'
