@@ -35,12 +35,9 @@ class _MobileSplashState extends State<MobileSplash>
   )..forward();
 
   late final Animation<double> _scaleAnimation = Tween<double>(
-    begin: 0.1,
+    begin: 1.0,
     end: 1.0,
-  ).animate(CurvedAnimation(
-    parent: _controller,
-    curve: Curves.elasticOut,
-  ));
+  ).animate(_controller);
 
   late final Animation<double> _fadeAnimation = Tween<double>(
     begin: 0.0,
@@ -192,7 +189,8 @@ class _MobileSplashState extends State<MobileSplash>
                         scale: _scaleAnimation,
                         child: Image.asset(
                           FlavorConfig.instance.splashLogoAsset,
-                          width: 192.0,
+                          width: 160.0,
+                          height: 160.0,
                           fit: BoxFit.contain,
                         ),
                       ),
@@ -202,7 +200,7 @@ class _MobileSplashState extends State<MobileSplash>
                       Text(
                         _statusText,
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.85),
+                          color: Colors.white.withValues(alpha: 0.85),
                           fontSize: 12.5,
                           fontWeight: FontWeight.w500,
                         ),

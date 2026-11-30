@@ -220,20 +220,23 @@ class _MobileLoginState extends State<MobileLogin>
 
   Widget langPicker() {
     final provider = Provider.of<LocaleProvider>(context);
+    final currentLang = provider.locale?.languageCode ?? 'en';
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: 14),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _langButton('EN', () {
+          _langButton('EN', 'en', currentLang == 'en', () {
             provider.setLocale(const Locale('en'));
             storage.setItem('lang', 'en');
           }),
-          _langButton('සිං', () {
+          const SizedBox(width: 12),
+          _langButton('සිං', 'si', currentLang == 'si', () {
             provider.setLocale(const Locale('si'));
             storage.setItem('lang', 'si');
           }),
-          _langButton('தமிழ்', () {
+          const SizedBox(width: 12),
+          _langButton('தமிழ்', 'ta', currentLang == 'ta', () {
             provider.setLocale(const Locale('ta'));
             storage.setItem('lang', 'ta');
           }),
@@ -242,20 +245,49 @@ class _MobileLoginState extends State<MobileLogin>
     );
   }
 
-  Widget _langButton(String label, VoidCallback onTap) {
+  Widget _langButton(String label, String code, bool isSelected, VoidCallback onTap) {
+    final isGaea = FlavorConfig.isGaea;
+    final primary = FlavorConfig.instance.primaryColor;
+
+    final bg = isSelected
+        ? (isGaea ? const Color(0xFFFFD700) : primary)
+        : (isGaea
+            ? Colors.white.withValues(alpha: 0.12)
+            : _surface);
+    final fg = isSelected
+        ? (isGaea ? const Color(0xFF002F6C) : Colors.white)
+        : (isGaea ? Colors.white : Colors.black87);
+    final border = isGaea
+        ? BorderSide(
+            color: isSelected
+                ? const Color(0xFFFFD700)
+                : Colors.white.withValues(alpha: 0.28),
+            width: 1.2,
+          )
+        : BorderSide.none;
+
     return SizedBox(
-      height: 36,
+      height: 38,
       child: ElevatedButton(
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: _surface,
-          foregroundColor: Colors.black87,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          elevation: isSelected ? 3 : 0,
+          backgroundColor: bg,
+          foregroundColor: fg,
+          side: border,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(19),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
         ),
-        child: AutoSizeText(label,
-            style: const TextStyle(fontWeight: FontWeight.w800)),
+        child: AutoSizeText(
+          label,
+          style: TextStyle(
+            fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
+            fontSize: 13,
+            color: fg,
+          ),
+        ),
       ),
     );
   }
@@ -587,7 +619,8 @@ class _MobileLoginState extends State<MobileLogin>
                     ),
                     child: Image.asset(
                       FlavorConfig.instance.splashLogoAsset,
-                      width: 192.0,
+                      width: 160.0,
+                      height: 160.0,
                       fit: BoxFit.contain,
                     ),
                   ),
@@ -609,62 +642,89 @@ class _MobileLoginState extends State<MobileLogin>
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           // SSO Login button — centered, wide
-                          SizedBox(
-                            width: size.width * 0.90,
-                            height: 52,
-                            child: ElevatedButton(
-                              onPressed: buttonDisable ? null : _ssoLogin,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: primary == HRColors.splashbackgroundColor
-                                    ? const Color(0xFF486A85)
-                                    : primary,
-                                side: primary == HRColors.splashbackgroundColor
-                                    ? BorderSide(color: Colors.white.withOpacity(0.25), width: 1.2)
-                                    : null,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                elevation: 4, // 👈 small shadow
-                                shadowColor: Colors.black
-                                    .withOpacity(0.9), // 👈 soft shadow
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 28,
-                                  vertical: 14,
-                                ),
-                              ),
-                              child: isLoading
-                                  ? SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.5,
-                                        valueColor:
-                                            AlwaysStoppedAnimation<Color>(
-                                          HRColors.splashred,
-                                        ),
-                                      ),
-                                    )
-                                  : Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        AutoSizeText(
-                                          AppLocalizations.of(context)!
-                                              .continueText,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w900,
-                                            color: Colors.white,
-                                            fontSize: 16,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        const Icon(
-                                          Icons.arrow_forward_rounded,
-                                          color: Colors.white,
-                                          size: 22,
-                                        ),
-                                      ],
+                          Builder(
+                            builder: (context) {
+                              final isGaea = FlavorConfig.isGaea;
+                              final buttonBg = isGaea
+                                  ? const Color(0xFFFFD700)
+                                  : (primary == HRColors.splashbackgroundColor
+                                      ? const Color(0xFF486A85)
+                                      : primary);
+                              final buttonFg = isGaea
+                                  ? const Color(0xFF002F6C)
+                                  : Colors.white;
+
+                              return SizedBox(
+                                width: size.width * 0.90,
+                                height: 52,
+                                child: ElevatedButton(
+                                  onPressed: buttonDisable ? null : _ssoLogin,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: buttonBg,
+                                    foregroundColor: buttonFg,
+                                    side: isGaea
+                                        ? const BorderSide(
+                                            color: Color(0xFFFFE066),
+                                            width: 1.2,
+                                          )
+                                        : (primary == HRColors.splashbackgroundColor
+                                            ? BorderSide(
+                                                color: Colors.white
+                                                    .withValues(alpha: 0.25),
+                                                width: 1.2,
+                                              )
+                                            : null),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
                                     ),
-                            ),
+                                    elevation: isGaea ? 6 : 4,
+                                    shadowColor: isGaea
+                                        ? const Color(0xFFFFD700)
+                                            .withValues(alpha: 0.35)
+                                        : Colors.black.withValues(alpha: 0.9),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 28,
+                                      vertical: 14,
+                                    ),
+                                  ),
+                                  child: isLoading
+                                      ? SizedBox(
+                                          width: 22,
+                                          height: 22,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2.5,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                              isGaea
+                                                  ? const Color(0xFF002F6C)
+                                                  : HRColors.splashred,
+                                            ),
+                                          ),
+                                        )
+                                      : Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            AutoSizeText(
+                                              AppLocalizations.of(context)!
+                                                  .continueText,
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.w900,
+                                                color: buttonFg,
+                                                fontSize: 16,
+                                                letterSpacing: 0.5,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Icon(
+                                              Icons.arrow_forward_rounded,
+                                              color: buttonFg,
+                                              size: 22,
+                                            ),
+                                          ],
+                                        ),
+                                ),
+                              );
+                            },
                           ),
 
                           const SizedBox(height: 18),
@@ -682,7 +742,9 @@ class _MobileLoginState extends State<MobileLogin>
                                   .join('  •  '),
                               style: TextStyle(
                                 fontSize: 14,
-                                color: HRColors.textYellow,
+                                color: FlavorConfig.isGaea
+                                    ? const Color(0xFFFFD700)
+                                    : HRColors.textYellow,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.4,
                               ),
