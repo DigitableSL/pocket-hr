@@ -248,7 +248,7 @@ Future<void> main() async {
         appName: 'GAEA HR',
         apiBaseUrl: 'https://api.human.go.digitable.io/human/v2/api',
         packageName: packageName,
-        splashLogoAsset: 'assets/images/gaea_logo.png',
+        splashLogoAsset: 'assets/images/gaea_crown_icon.png',
         primaryColor: primary,
         secondaryColor: secondary,
         morningBg: 'assets/images/malkey-banner.jpg',

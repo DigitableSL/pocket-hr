@@ -81,6 +81,8 @@ flutter:
     - assets/images/malkey-banner.jpg
     - assets/images/malkey_app_logo.png
     - assets/images/gaea_logo.png
+    - assets/images/gaea_crown_icon.png
+    - assets/images/GAEA HR Crown Team Icon.png
     - assets/svg/
 
   fonts:

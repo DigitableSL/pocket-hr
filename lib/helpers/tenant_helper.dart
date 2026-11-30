@@ -29,7 +29,7 @@ class TenantHelper {
       logoFillColor: Color(0xFF1D64E2),
     ),
     'gaea': _TenantConfig(
-      logoPath: 'assets/images/gaea_logo.png',
+      logoPath: 'assets/images/gaea_crown_icon.png',
       logoBorderColor: Color(0xFF002F6C),
       logoFillColor: Color(0xFF002F6C),
     ),

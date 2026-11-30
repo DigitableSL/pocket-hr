@@ -49,7 +49,7 @@ Future<void> main() async {
     packageName: defaultTargetPlatform == TargetPlatform.iOS
         ? 'io.digitable.go.gaea.human'
         : 'io.digitable.go.gaea.human',
-    splashLogoAsset: 'assets/images/gaea_logo.png',
+    splashLogoAsset: 'assets/images/gaea_crown_icon.png',
     primaryColor: primary,
     secondaryColor: secondary,
     morningBg: 'assets/images/malkey-banner.jpg',
