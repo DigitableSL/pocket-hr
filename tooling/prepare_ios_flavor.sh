@@ -96,6 +96,10 @@ case "$FLAVOR" in
     DISPLAY_NAME="Malkey HR"
     BUNDLE_ID="io.digitable.go.malkey.human"
     ;;
+  gaea)
+    DISPLAY_NAME="GAEA HR"
+    BUNDLE_ID="io.digitable.go.gaea.human"
+    ;;
   digitable|*)
     DISPLAY_NAME="Pocket HR"
     BUNDLE_ID="asia.ceynet.human.pocket"

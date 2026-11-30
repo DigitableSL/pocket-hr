@@ -7,6 +7,7 @@ on:
       - 'ios-malkey-v*'
       - 'ios-mahajana-v*'
       - 'ios-digitable-v*'
+      - 'ios-gaea-v*'
   workflow_dispatch:
     inputs:
       tenant:
@@ -19,6 +20,7 @@ on:
           - malkey
           - digitable
           - mahajana
+          - gaea
       export_method:
         description: 'IPA Export Method'
         required: true
