@@ -48,12 +48,18 @@ Future<void> main() async {
     options = MahajanaFirebaseOptions.currentPlatform;
   } else if (packageName == 'io.digitable.go.malkey.human') {
     options = MalkeyFirebaseOptions.currentPlatform;
+  } else if (packageName == 'io.digitable.go.gaea.human') {
+    options = null; // GAEA has no Firebase project configured yet
   } else {
     options = DigitableFirebaseOptions.currentPlatform;
   }
 
-  if (Firebase.apps.isEmpty) {
-    await Firebase.initializeApp(options: options);
+  if (options != null && Firebase.apps.isEmpty) {
+    try {
+      await Firebase.initializeApp(options: options);
+    } catch (e) {
+      debugPrint('Firebase.initializeApp skipped or failed: $e');
+    }
   }
 
   // Default flavor — used when running `flutter run` without -t flag
@@ -192,6 +198,83 @@ Future<void> main() async {
         brandGreyText: const Color(0xFF64748B),
         brandBorder: const Color(0xFFD5DFE6),
         brandAccent: const Color(0xFF4F708B),
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: primary,
+            primary: primary,
+            secondary: secondary,
+            surface: cardColor,
+          ),
+          primaryColor: primary,
+          cardColor: cardColor,
+          scaffoldBackgroundColor: backgroundColor,
+          elevatedButtonTheme: ElevatedButtonThemeData(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: primary,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+          textButtonTheme: TextButtonThemeData(
+            style: TextButton.styleFrom(foregroundColor: primary),
+          ),
+          outlinedButtonTheme: OutlinedButtonThemeData(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: primary,
+              side: const BorderSide(color: primary),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+          floatingActionButtonTheme: const FloatingActionButtonThemeData(
+            backgroundColor: primary,
+            foregroundColor: Colors.white,
+          ),
+          cardTheme: const CardThemeData(
+            color: cardColor,
+            elevation: 1,
+          ),
+          textSelectionTheme: const TextSelectionThemeData(cursorColor: primary),
+          fontFamily: 'Poppins',
+        ),
+      );
+    } else if (packageName == 'io.digitable.go.gaea.human') {
+      const Color primary = Color(0xFF002F6C); // GAEA Deep Navy
+      const Color secondary = Color(0xFF004AAD); // GAEA Vibrant Blue
+      const Color accentGold = Color(0xFFFFD700); // GAEA Gold
+      const Color backgroundColor = Color(0xFFE9F4FB); // GAEA Soft Ice Blue
+      const Color cardColor = Colors.white;
+      FlavorConfig.init(
+        flavor: Flavor.gaea,
+        appName: 'GAEA HR',
+        apiBaseUrl: 'https://api.human.go.digitable.io/human/v2/api',
+        packageName: packageName,
+        splashLogoAsset: 'assets/images/gaea_logo.png',
+        primaryColor: primary,
+        secondaryColor: secondary,
+        morningBg: 'assets/images/malkey-banner.jpg',
+        afternoonBg: 'assets/images/malkey-banner.jpg',
+        eveningBg: 'assets/images/malkey-banner.jpg',
+        nightBg: 'assets/images/malkey-banner.jpg',
+        backgroundColor: backgroundColor,
+        containerShadowColor: const Color(0xFFD4E6F4),
+        lightWhiteColor: backgroundColor,
+        splashBackgroundColor: primary,
+        cardColor: cardColor,
+        iconColor: primary,
+        iconBackgroundColor: const Color(0xFFD9EAF7),
+        tenant: 'gaea',
+        tabColor: primary,
+        tabLabelColor: accentGold,
+        bottomNavIconColor: accentGold,
+        bottomNavIconBgColor: primary,
+        bottomNavBarBgColor: primary.withValues(alpha: 0.92),
+        buttonColor: primary,
+        brandPrimary: primary,
+        brandLight: backgroundColor,
+        brandDarkText: const Color(0xFF0A192F),
+        brandGreyText: const Color(0xFF5A6E82),
+        brandBorder: const Color(0xFFD0E1F0),
+        brandAccent: accentGold,
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(
             seedColor: primary,

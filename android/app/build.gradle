@@ -95,6 +95,11 @@ android {
             applicationId "io.digitable.go.malkey.human"
             resValue "string", "app_name", "Malkey HR"
         }
+        gaea {
+            dimension "tenant"
+            applicationId "io.digitable.go.gaea.human"
+            resValue "string", "app_name", "GAEA HR"
+        }
     }
 
     buildTypes {

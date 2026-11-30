@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum Flavor { digitable, domex, mahajana, malkey }
+enum Flavor { digitable, domex, mahajana, malkey, gaea }
 
 class FlavorConfig {
   final Flavor flavor;
@@ -117,15 +117,15 @@ class FlavorConfig {
     Color? brandAccent,
   }) : this.tabColor = tabColor ?? primaryColor,
        this.tabLabelColor = tabLabelColor ?? secondaryColor,
-       this.bottomNavIconColor = bottomNavIconColor ?? (flavor == Flavor.domex ? secondaryColor : Colors.white),
+       this.bottomNavIconColor = bottomNavIconColor ?? ((flavor == Flavor.domex || flavor == Flavor.gaea) ? secondaryColor : Colors.white),
        this.bottomNavIconBgColor = bottomNavIconBgColor ?? (flavor == Flavor.domex ? const Color(0xFF791b27) : primaryColor),
        this.bottomNavBarBgColor = bottomNavBarBgColor ?? Colors.grey.withOpacity(0.6),
        this.buttonColor = buttonColor ?? primaryColor,
        this.brandPrimary = brandPrimary ?? (flavor == Flavor.domex ? const Color(0xFF701A27) : primaryColor),
-       this.brandLight = brandLight ?? (flavor == Flavor.domex ? const Color(0xFFFAF2EB) : (flavor == Flavor.malkey ? const Color(0xFFEAEEF1) : lightWhiteColor)),
-       this.brandDarkText = brandDarkText ?? (flavor == Flavor.domex ? const Color(0xFF4A1521) : (flavor == Flavor.malkey ? const Color(0xFF334C5F) : const Color(0xFF1F2A36))),
-       this.brandGreyText = brandGreyText ?? (flavor == Flavor.domex ? const Color(0xFF7D6C6F) : const Color(0xFF6B7280)),
-       this.brandBorder = brandBorder ?? (flavor == Flavor.domex ? const Color(0xFFF0E5D9) : const Color(0xFFD5DFE6)),
+       this.brandLight = brandLight ?? (flavor == Flavor.domex ? const Color(0xFFFAF2EB) : (flavor == Flavor.malkey ? const Color(0xFFEAEEF1) : (flavor == Flavor.gaea ? const Color(0xFFE9F4FB) : lightWhiteColor))),
+       this.brandDarkText = brandDarkText ?? (flavor == Flavor.domex ? const Color(0xFF4A1521) : (flavor == Flavor.malkey ? const Color(0xFF334C5F) : (flavor == Flavor.gaea ? const Color(0xFF0A192F) : const Color(0xFF1F2A36)))),
+       this.brandGreyText = brandGreyText ?? (flavor == Flavor.domex ? const Color(0xFF7D6C6F) : (flavor == Flavor.gaea ? const Color(0xFF5A6E82) : const Color(0xFF6B7280))),
+       this.brandBorder = brandBorder ?? (flavor == Flavor.domex ? const Color(0xFFF0E5D9) : (flavor == Flavor.gaea ? const Color(0xFFD0E1F0) : const Color(0xFFD5DFE6))),
        this.brandAccent = brandAccent ?? (flavor == Flavor.domex ? const Color(0xFFC59B27) : (flavor == Flavor.malkey ? const Color(0xFF4F708B) : secondaryColor));
 
   static void init({
@@ -208,4 +208,5 @@ class FlavorConfig {
   static bool get isDomex => instance.flavor == Flavor.domex;
   static bool get isMahajana => instance.flavor == Flavor.mahajana;
   static bool get isMalkey => instance.flavor == Flavor.malkey;
+  static bool get isGaea => instance.flavor == Flavor.gaea;
 }

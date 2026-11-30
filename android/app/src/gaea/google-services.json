@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "759243690029",
+    "project_id": "malkeyfront-8c8c3",
+    "storage_bucket": "malkeyfront-8c8c3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:759243690029:android:9cf12031827149734628a4",
+        "android_client_info": {
+          "package_name": "io.digitable.go.gaea.human"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCc1Tv5JfvS4b2DU2YL1DY27_9uyBpwRBc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

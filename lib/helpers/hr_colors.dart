@@ -10,7 +10,7 @@ class HRColors {
   static const Color iconColor = Color(0xFF88959d);
   static Color get bottomColor => FlavorConfig.isDomex
       ? const Color(0xFFFED130)
-      : FlavorConfig.instance.primaryColor;
+      : (FlavorConfig.isGaea ? const Color(0xFFFFD700) : FlavorConfig.instance.primaryColor);
   static const Color lableColor = Color(0xFF29D2C8);
   static const Color blueColor = Color(0xFF2D67CC);
   static Color get yellow => FlavorConfig.instance.secondaryColor;
@@ -116,10 +116,10 @@ class HRColors {
   // orangeColor is defined as a getter above; this duplicate is removed.
   static Color get continueShoppingGradient1Color => FlavorConfig.isDomex
       ? const Color(0xfffec230)
-      : FlavorConfig.instance.primaryColor;
+      : (FlavorConfig.isGaea ? const Color(0xFF004AAD) : FlavorConfig.instance.primaryColor);
   static Color get continueShoppingGradient2Color => FlavorConfig.isDomex
       ? const Color(0xfff9a825)
-      : FlavorConfig.instance.primaryColor.withOpacity(0.8);
+      : (FlavorConfig.isGaea ? const Color(0xFF002F6C) : FlavorConfig.instance.primaryColor.withOpacity(0.8));
   static const Color backButtonBoxColor = Color(0x80000000);
   static Color get containerShadowColor => FlavorConfig.instance.containerShadowColor;
   static Color get lightWhiteColor => FlavorConfig.instance.lightWhiteColor;

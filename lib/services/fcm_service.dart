@@ -76,6 +76,9 @@ Future<void> _firebaseBackgroundMessageHandler(RemoteMessage message) async {
         options = MahajanaFirebaseOptions.currentPlatform;
       } else if (packageName == 'io.digitable.go.malkey.human') {
         options = MalkeyFirebaseOptions.currentPlatform;
+      } else if (packageName == 'io.digitable.go.gaea.human') {
+        // GAEA does not have a Firebase project yet
+        return;
       } else {
         options = DigitableFirebaseOptions.currentPlatform;
       }
@@ -286,6 +289,10 @@ class FCMService {
   /// Call once after successful login.
   static Future<void> initialize() async {
     if (_initialized) return;
+    if (Firebase.apps.isEmpty) {
+      debugPrint('FCMService: Firebase is not initialized, skipping FCM setup.');
+      return;
+    }
     _initialized = true;
 
     // Register background handler
@@ -380,6 +387,7 @@ class FCMService {
   }
 
   static Future<void> _requestPermission() async {
+    if (Firebase.apps.isEmpty) return;
     await FirebaseMessaging.instance.requestPermission(
       alert: true,
       badge: true,
@@ -475,6 +483,10 @@ class FCMService {
   /// Returns the FCM device token (useful for sending targeted pushes from backend).
   static Future<String?> getToken() async {
     try {
+      if (Firebase.apps.isEmpty) {
+        debugPrint('FCMService: Firebase not initialized, getToken returning null');
+        return null;
+      }
       if (defaultTargetPlatform == TargetPlatform.iOS) {
         // Ensure notification permissions are requested first
         final settings = await FirebaseMessaging.instance.requestPermission(

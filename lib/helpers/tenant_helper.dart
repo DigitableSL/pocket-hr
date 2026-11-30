@@ -28,6 +28,11 @@ class TenantHelper {
       logoBorderColor: Color(0xFF1D64E2),
       logoFillColor: Color(0xFF1D64E2),
     ),
+    'gaea': _TenantConfig(
+      logoPath: 'assets/images/gaea_logo.png',
+      logoBorderColor: Color(0xFF002F6C),
+      logoFillColor: Color(0xFF002F6C),
+    ),
   };
 
   /// Fallback logo when no tenant match is found.
