@@ -65,7 +65,7 @@ Future<void> main() async {
     iconBackgroundColor: const Color(0xFFD9EAF7), // Soft blue circular badge behind dashboard icons
     tenant: 'gaea',
     tabColor: primary,
-    tabLabelColor: accentGold,
+    tabLabelColor: Colors.white,
     bottomNavIconColor: accentGold,
     bottomNavIconBgColor: primary,
     bottomNavBarBgColor: primary.withValues(alpha: 0.92),

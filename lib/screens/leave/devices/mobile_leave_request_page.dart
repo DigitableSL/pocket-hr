@@ -511,7 +511,7 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
                 Icon(
                   icon,
                   size: 14,
-                  color: isSelected ? HRColors.tabLabelColor : _accent,
+                  color: isSelected ? Colors.white : _accent,
                 ),
                 const SizedBox(height: 3),
                 AutoSizeText(
@@ -519,7 +519,7 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   style: TextStyle(
-                    color: isSelected ? HRColors.tabLabelColor : _textDark,
+                    color: isSelected ? Colors.white : _textDark,
                     fontWeight: FontWeight.w700,
                     fontSize: 10,
                   ),
@@ -2116,7 +2116,7 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
             style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 12,
-              color: isSelected ? HRColors.tabLabelColor : _textDark,
+              color: isSelected ? Colors.white : _textDark,
             ),
           ),
         ),
