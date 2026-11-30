@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:ui';
 import 'dart:math' as math;
-import 'package:cached_network_image/cached_network_image.dart';
+
 import 'package:cn_pocket_hr/Screens/qr/qr_scanner_page.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -700,20 +700,30 @@ class _MobileHomeState extends State<MobileHome>
               double? qlng;
               try {
                 String normalized = raw.trim();
-                if (normalized.contains("'") && !normalized.contains('"')) {
-                  normalized = normalized.replaceAll("'", '"');
-                }
-                final parsed = jsonDecode(normalized);
-                if (parsed is Map) {
-                  final latAny = parsed['lat'] ?? parsed['latitude'];
-                  final lngAny = parsed['lng'] ?? parsed['longitude'];
+                if (normalized.startsWith('http://') || normalized.startsWith('https://')) {
+                  final uri = Uri.parse(normalized);
+                  final latAny = uri.queryParameters['lat'] ?? uri.queryParameters['latitude'];
+                  final lngAny = uri.queryParameters['lng'] ?? uri.queryParameters['longitude'];
                   if (latAny != null && lngAny != null) {
-                    qlat = latAny is num
-                        ? latAny.toDouble()
-                        : double.tryParse(latAny.toString());
-                    qlng = lngAny is num
-                        ? lngAny.toDouble()
-                        : double.tryParse(lngAny.toString());
+                    qlat = double.tryParse(latAny);
+                    qlng = double.tryParse(lngAny);
+                  }
+                } else {
+                  if (normalized.contains("'") && !normalized.contains('"')) {
+                    normalized = normalized.replaceAll("'", '"');
+                  }
+                  final parsed = jsonDecode(normalized);
+                  if (parsed is Map) {
+                    final latAny = parsed['lat'] ?? parsed['latitude'];
+                    final lngAny = parsed['lng'] ?? parsed['longitude'];
+                    if (latAny != null && lngAny != null) {
+                      qlat = latAny is num
+                          ? latAny.toDouble()
+                          : double.tryParse(latAny.toString());
+                      qlng = lngAny is num
+                          ? lngAny.toDouble()
+                          : double.tryParse(lngAny.toString());
+                    }
                   }
                 }
               } catch (_) {}

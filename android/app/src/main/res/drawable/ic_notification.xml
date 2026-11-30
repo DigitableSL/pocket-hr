@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Monochrome notification small-icon for DomEx.
+  Monochrome notification small-icon for Pocket HR.
   Must be white paths on transparent background — Android 5+ masks all
   small notification icons to white silhouette automatically.
   Design: clean hollow "D" lettermark.

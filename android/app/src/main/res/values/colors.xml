@@ -2,4 +2,6 @@
 <resources>
     <!-- Accent colour shown in notification tray for FCM messages -->
     <color name="notification_color">#1976D2</color>
+    <color name="splash_background">#060B13</color>
+    <color name="splashColor">#060B13</color>
 </resources>

@@ -35,6 +35,14 @@ class AppUpdateHelper {
     dynamic responseBody,
     Map<String, String>? headers,
   ]) {
+    // Decouple Common / Digitable HR from third-party tenant backend update prompts
+    if (FlavorConfig.isInitialized &&
+        (FlavorConfig.instance.tenant == 'common' ||
+            FlavorConfig.instance.appName.toLowerCase().contains('common') ||
+            FlavorConfig.instance.appName.toLowerCase().contains('digitable'))) {
+      return false;
+    }
+
     final updateAvailable =
         _readHeader(headers, 'x-app-update-available').toLowerCase() == 'true';
     final forceHeader =

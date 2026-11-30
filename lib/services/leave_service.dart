@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:cn_pocket_hr/api/api_client.dart';
-import 'package:cn_pocket_hr/config/flavor_config.dart';
+import 'package:cn_pocket_hr/api/config.dart';
 import 'package:cn_pocket_hr/models/hr/leave_model.dart';
 import 'package:flutter/foundation.dart';
 
@@ -10,7 +10,7 @@ class LeaveService {
       final uid = await ApiClient.getResolvedUserId();
       if (uid == null || uid.isEmpty) throw Exception('Missing user id');
 
-      final url = '${FlavorConfig.instance.apiBaseUrl}/leave';
+      final url = '${AppConfig.baseUrl}/leave';
       final res = await ApiClient.get(url,
           queryParams: {'userIds': uid, 'mobile': 'true'});
 

@@ -71,30 +71,7 @@ android {
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
         multiDexEnabled true
-    }
-
-    flavorDimensions "tenant"
-    productFlavors {
-        digitable {
-            dimension "tenant"
-            applicationId "asia.ceynet.human.pocket"
-            resValue "string", "app_name", "Pocket HR"
-        }
-        domex {
-            dimension "tenant"
-            applicationId "io.digitable.go.domex.human"
-            resValue "string", "app_name", "My Domex"
-        }
-        mahajana {
-            dimension "tenant"
-            applicationId "io.digitable.go.mahajana.human"
-            resValue "string", "app_name", "Mahajana Hr"
-        }
-        malkey {
-            dimension "tenant"
-            applicationId "io.digitable.go.malkey.human"
-            resValue "string", "app_name", "Malkey HR"
-        }
+        resValue "string", "app_name", "Pocket HR"
     }
 
     buildTypes {

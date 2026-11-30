@@ -1,10 +1,14 @@
-import 'package:auto_size_text/auto_size_text.dart';
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
-import 'package:cn_pocket_hr/screens/login/login_screen.dart';
+import 'package:localstorage/localstorage.dart';
+import 'package:provider/provider.dart';
+import 'package:cn_pocket_hr/providers/tenant_theme_provider.dart';
+import 'package:cn_pocket_hr/models/tenant_profile.dart';
+import 'package:cn_pocket_hr/ui/widgets/common_hr_logo.dart';
+import 'package:cn_pocket_hr/screens/onboarding/onboarding_screen.dart';
+import 'package:cn_pocket_hr/screens/owner/dashboard/owner_dashboard_screen.dart';
+import 'package:cn_pocket_hr/screens/main/main_screen.dart';
 
 class MobileIntro extends StatefulWidget {
   const MobileIntro({Key? key}) : super(key: key);
@@ -13,9 +17,11 @@ class MobileIntro extends StatefulWidget {
   State<MobileIntro> createState() => _MobileIntroState();
 }
 
-class _MobileIntroState extends State<MobileIntro> with SingleTickerProviderStateMixin {
+class _MobileIntroState extends State<MobileIntro>
+    with SingleTickerProviderStateMixin {
   Timer? _timer;
   late final AnimationController _anim;
+  final LocalStorage storage = LocalStorage('pocketHR');
 
   @override
   void initState() {
@@ -23,11 +29,28 @@ class _MobileIntroState extends State<MobileIntro> with SingleTickerProviderStat
 
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
-    _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat();
+    _anim = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    )..repeat();
 
-    _timer = Timer(const Duration(milliseconds: 1800), () {
+    _timer = Timer(const Duration(milliseconds: 2400), () async {
       if (!mounted) return;
-      Navigator.pushReplacementNamed(context, HRLogin.routeName);
+      await storage.ready;
+      final bool isLoggedIn = storage.getItem('login') == true ||
+          storage.getItem('login') == 'true';
+
+      final tenant = context.read<TenantThemeProvider>();
+
+      if (isLoggedIn) {
+        if (tenant.role == UserRole.owner) {
+          Navigator.pushReplacementNamed(context, OwnerDashboardScreen.routeName);
+        } else {
+          Navigator.pushReplacementNamed(context, HRMain.routeName);
+        }
+      } else {
+        Navigator.pushReplacementNamed(context, OnboardingScreen.routeName);
+      }
     });
   }
 
@@ -56,91 +79,86 @@ class _MobileIntroState extends State<MobileIntro> with SingleTickerProviderStat
           height: double.infinity,
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
               colors: [
-                Color(0xFF1D4ED8),
-                Color(0xFF3B82F6),
-                Color(0xFF60A5FA),
+                Color(0xFF060B13),
+                Color(0xFF0B1426),
+                Color(0xFF060B13),
               ],
             ),
           ),
           child: Stack(
             children: [
-              // subtle curves
+              // Ambient soft glow orbs
               Positioned(
-                left: -120,
-                bottom: -200,
+                top: -80,
+                right: -80,
                 child: Container(
-                  width: 420,
-                  height: 420,
+                  width: 320,
+                  height: 320,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.10),
-                    borderRadius: BorderRadius.circular(260),
+                    shape: BoxShape.circle,
+                    color: const Color(0xFF00D2FF).withOpacity(0.12),
                   ),
                 ),
               ),
               Positioned(
-                right: -140,
-                bottom: -240,
+                bottom: -100,
+                left: -60,
                 child: Container(
-                  width: 520,
-                  height: 520,
+                  width: 360,
+                  height: 360,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.06),
-                    borderRadius: BorderRadius.circular(320),
+                    shape: BoxShape.circle,
+                    color: const Color(0xFF0066FE).withOpacity(0.15),
                   ),
                 ),
               ),
 
-              // content
+              // Animated Common HR Logo and Smooth Transition
               SafeArea(
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Logo
-                      Container(
-                        width: 120,
-                        height: 120,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.94),
-                          borderRadius: BorderRadius.circular(28),
-                          boxShadow: const [
-                            BoxShadow(color: Color(0x33000000), blurRadius: 28, offset: Offset(0, 14)),
-                          ],
-                        ),
-                        child: const Center(
-                          child: Icon(Icons.shield_outlined, size: 64, color: Color(0xFF2563EB)),
-                        ),
-                      ),
-                      const SizedBox(height: 22),
+                      const CommonHrLogo(size: 110, animate: true),
+                      const SizedBox(height: 24),
 
-                      AutoSizeText(
-                        'HR Connect',
+                      const Text(
+                        'DIGITABLE HR',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 34,
+                          fontSize: 28,
                           fontWeight: FontWeight.w900,
-                          letterSpacing: 0.2,
+                          letterSpacing: 2.0,
                         ),
                       ),
-                      const SizedBox(height: 26),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Workforce & Enterprise Platform',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.75),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 48),
 
-                      // Animated loader
+                      // Smooth Loading Animation Indicator
                       AnimatedBuilder(
                         animation: _anim,
                         builder: (context, _) {
-                          return Transform.rotate(
-                            angle: _anim.value * 6.283185307179586,
-                            child: SizedBox(
-                              width: 36,
-                              height: 36,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 3,
-                                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
-                                backgroundColor: Colors.white.withOpacity(0.25),
+                          return SizedBox(
+                            width: 34,
+                            height: 34,
+                            child: CircularProgressIndicator(
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                Colors.white,
                               ),
+                              backgroundColor: Colors.white.withOpacity(0.2),
+                              strokeWidth: 2.8,
                             ),
                           );
                         },

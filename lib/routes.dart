@@ -1,7 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:cn_pocket_hr/contact_us.dart/contact_us.dart';
 import 'package:cn_pocket_hr/screens/allowances_deductions/allowance.dart';
 import 'package:cn_pocket_hr/screens/team/team.dart';
-import 'package:flutter/widgets.dart';
 import 'package:cn_pocket_hr/screens/attendance/attendance_screen.dart';
 import 'package:cn_pocket_hr/screens/home/home_screen.dart';
 import 'package:cn_pocket_hr/screens/leave/leave_screen.dart';
@@ -16,13 +16,24 @@ import 'package:cn_pocket_hr/screens/splash_screen/hr_introduction.dart';
 import 'package:cn_pocket_hr/screens/splash_screen/splashscreen.dart';
 import 'package:cn_pocket_hr/screens/debts_and_loans/debts_and_loans_screen.dart';
 import 'package:cn_pocket_hr/screens/todos/todos_screen.dart';
-
 import 'package:cn_pocket_hr/screens/organization/organization_screen.dart';
+
+// Common HR Multi-Company SaaS Routes
+import 'package:cn_pocket_hr/screens/onboarding/onboarding_screen.dart';
+import 'package:cn_pocket_hr/screens/auth/owner_register_screen.dart';
+import 'package:cn_pocket_hr/screens/auth/otp_verification_screen.dart';
+import 'package:cn_pocket_hr/screens/owner/company_setup/company_setup_screen.dart';
+import 'package:cn_pocket_hr/screens/owner/dashboard/owner_dashboard_screen.dart';
+import 'package:cn_pocket_hr/screens/owner/qr_center/company_qr_screen.dart';
+import 'package:cn_pocket_hr/screens/owner/approvals/join_requests_screen.dart';
+import 'package:cn_pocket_hr/screens/owner/employees/employee_management_screen.dart';
+import 'package:cn_pocket_hr/screens/owner/subscription/subscription_screen.dart';
+
 
 final Map<String, WidgetBuilder> routes = {
   SplashScreen.routeName: (context) => SplashScreen(),
   HRIntroduction.routeName: (context) => HRIntroduction(),
-  HRLogin.routeName: (context) => HRLogin(),
+  HRLogin.routeName: (context) => const OnboardingScreen(), // Prevent navigating to SSO
   LocationPermissionGate.routeName: (context) => const LocationPermissionGate(),
   HRMain.routeName: (context) => HRMain(),
   HRHome.routeName: (context) => HRHome(),
@@ -38,4 +49,15 @@ final Map<String, WidgetBuilder> routes = {
   HRTeam.routeName: (context) => HRTeam(),
   HROrganization.routeName: (context) => const HROrganization(),
   HRContactUs.routeName: (context) => HRContactUs(),
+
+  // SaaS Multi-Company Additions (Owner & Employee Flows)
+  OnboardingScreen.routeName: (context) => const OnboardingScreen(),
+  OwnerRegisterScreen.routeName: (context) => const OwnerRegisterScreen(),
+  OtpVerificationScreen.routeName: (context) => const OtpVerificationScreen(),
+  CompanySetupScreen.routeName: (context) => const CompanySetupScreen(),
+  OwnerDashboardScreen.routeName: (context) => const OwnerDashboardScreen(),
+  CompanyQrScreen.routeName: (context) => const CompanyQrScreen(),
+  JoinRequestsScreen.routeName: (context) => const JoinRequestsScreen(),
+  EmployeeManagementScreen.routeName: (context) => const EmployeeManagementScreen(),
+  SubscriptionScreen.routeName: (context) => const SubscriptionScreen(),
 };

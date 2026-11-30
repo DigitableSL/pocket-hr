@@ -3,22 +3,9 @@ name: Build Android APK / Play Store
 on:
   push:
     tags:
-      - 'android-domex-v*'
-      - 'android-malkey-v*'
-      - 'android-mahajana-v*'
-      - 'android-digitable-v*'
+      - 'android-v*'
   workflow_dispatch:
     inputs:
-      tenant:
-        description: 'Select tenant/flavor to build'
-        required: true
-        default: 'domex'
-        type: choice
-        options:
-          - domex
-          - malkey
-          - mahajana
-          - digitable
       build_format:
         description: 'Build format (apk for direct install, appbundle for Play Store, or both)'
         required: true
@@ -49,7 +36,6 @@ jobs:
     name: Resolve Build Configuration
     runs-on: ubuntu-latest
     outputs:
-      tenant: ${{ steps.config.outputs.tenant }}
       target: ${{ steps.config.outputs.target }}
       format: ${{ steps.config.outputs.format }}
       deploy: ${{ steps.config.outputs.deploy }}
@@ -63,22 +49,15 @@ jobs:
         with:
           sparse-checkout: pubspec.yaml
 
-      - name: Determine Tenant, Package Name, and Build Options
+      - name: Determine Package Name and Build Options
         id: config
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TENANT="${{ github.event.inputs.tenant }}"
             FORMAT="${{ github.event.inputs.build_format }}"
             DEPLOY="${{ github.event.inputs.deploy_to_play_store }}"
             TRACK="${{ github.event.inputs.play_store_track }}"
-          elif [[ "${{ github.ref }}" == refs/tags/android-* ]]; then
+          elif [[ "${{ github.ref }}" == refs/tags/android-v* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
-            # Supported tag formats:
-            #   android-<tenant>-v<version>                  (auto build_number = pubspec + run_number, internal track)
-            #   android-<tenant>-v<version>+<buildNumber>    (explicit build_number, internal track)
-            #   android-<tenant>-v<version>-b<buildNumber>   (explicit build_number, internal track)
-            #   Append -prod to any of the above for production track.
-            TENANT=$(echo "$TAG" | sed -E 's/^android-([a-z]+)-v.*/\1/')
             FORMAT="appbundle"
             DEPLOY="true"
             if [[ "$TAG" == *-prod ]]; then
@@ -88,7 +67,7 @@ jobs:
               TRACK="internal"
               TAG_CORE="$TAG"
             fi
-            VER_PART="${TAG_CORE#android-${TENANT}-v}"
+            VER_PART="${TAG_CORE#android-v}"
             if [[ "$VER_PART" =~ ^([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)$ ]]; then
               BUILD_NAME="${BASH_REMATCH[1]}"
               TAG_BUILD_NUM="${BASH_REMATCH[2]}"
@@ -100,18 +79,15 @@ jobs:
               TAG_BUILD_NUM=""
             fi
           else
-            TENANT="domex"
             FORMAT="apk"
             DEPLOY="false"
             TRACK="internal"
           fi
 
-          # If deploying to Play Store, ensure appbundle is built
           if [ "$DEPLOY" = "true" ] && [ "$FORMAT" = "apk" ]; then
             FORMAT="both"
           fi
 
-          # Resolve build_name (fallback to pubspec.yaml) and build_number
           PUBSPEC_LINE=$(grep -E '^version:' pubspec.yaml | head -n1)
           PUBSPEC_NAME=$(echo "$PUBSPEC_LINE" | sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p')
           PUBSPEC_BUILD=$(echo "$PUBSPEC_LINE" | sed -n 's/.*+\([0-9][0-9]*\).*/\1/p')
@@ -129,26 +105,9 @@ jobs:
             BUILD_NUMBER="${{ github.run_number }}"
           fi
 
-          case "$TENANT" in
-            domex)
-              PACKAGE_NAME="io.digitable.go.domex.human"
-              ;;
-            malkey)
-              PACKAGE_NAME="io.digitable.go.malkey.human"
-              ;;
-            mahajana)
-              PACKAGE_NAME="io.digitable.go.mahajana.human"
-              ;;
-            digitable)
-              PACKAGE_NAME="asia.ceynet.human.pocket"
-              ;;
-            *)
-              PACKAGE_NAME="io.digitable.go.domex.human"
-              ;;
-          esac
+          PACKAGE_NAME="asia.ceynet.human.pocket"
 
-          echo "tenant=$TENANT" >> $GITHUB_OUTPUT
-          echo "target=lib/main_${TENANT}.dart" >> $GITHUB_OUTPUT
+          echo "target=lib/main.dart" >> $GITHUB_OUTPUT
           echo "format=$FORMAT" >> $GITHUB_OUTPUT
           echo "deploy=$DEPLOY" >> $GITHUB_OUTPUT
           echo "track=$TRACK" >> $GITHUB_OUTPUT
@@ -157,9 +116,8 @@ jobs:
           echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
 
   build-android:
-    name: Build Android (${{ needs.prepare.outputs.tenant }})
+    name: Build Android
     needs: prepare
-    environment: ${{ needs.prepare.outputs.tenant }}
     runs-on: ubuntu-latest
     env:
       NODE_OPTIONS: "--no-deprecation"
@@ -213,9 +171,7 @@ jobs:
             --split-per-abi \
             --tree-shake-icons \
             --android-skip-build-dependency-validation \
-            --flavor ${{ needs.prepare.outputs.tenant }} \
             -t ${{ needs.prepare.outputs.target }} \
-            --dart-define=tenant=${{ needs.prepare.outputs.tenant }} \
             --build-name=${{ needs.prepare.outputs.build_name }} \
             --build-number=${{ needs.prepare.outputs.build_number }}
 
@@ -223,8 +179,8 @@ jobs:
         if: needs.prepare.outputs.format == 'apk' || needs.prepare.outputs.format == 'both'
         uses: actions/upload-artifact@v7
         with:
-          name: apk-${{ needs.prepare.outputs.tenant }}-arm64-v8a-release-b${{ github.run_number }}
-          path: build/app/outputs/flutter-apk/app-arm64-v8a-${{ needs.prepare.outputs.tenant }}-release.apk
+          name: apk-pocket-hr-arm64-v8a-release-b${{ github.run_number }}
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           if-no-files-found: error
 
       - name: Build Release App Bundle (AAB) for Play Store
@@ -233,9 +189,7 @@ jobs:
           flutter build appbundle --release \
             --tree-shake-icons \
             --android-skip-build-dependency-validation \
-            --flavor ${{ needs.prepare.outputs.tenant }} \
             -t ${{ needs.prepare.outputs.target }} \
-            --dart-define=tenant=${{ needs.prepare.outputs.tenant }} \
             --build-name=${{ needs.prepare.outputs.build_name }} \
             --build-number=${{ needs.prepare.outputs.build_number }}
 
@@ -243,8 +197,8 @@ jobs:
         if: needs.prepare.outputs.format == 'appbundle' || needs.prepare.outputs.format == 'both'
         uses: actions/upload-artifact@v7
         with:
-          name: aab-${{ needs.prepare.outputs.tenant }}-release-b${{ github.run_number }}
-          path: build/app/outputs/bundle/${{ needs.prepare.outputs.tenant }}Release/app-${{ needs.prepare.outputs.tenant }}-release.aab
+          name: aab-pocket-hr-release-b${{ github.run_number }}
+          path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
       - name: Verify Play Store Release Secrets
@@ -268,7 +222,6 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ needs.prepare.outputs.package_name }}
-          releaseFiles: build/app/outputs/bundle/${{ needs.prepare.outputs.tenant }}Release/app-${{ needs.prepare.outputs.tenant }}-release.aab
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
           tracks: ${{ needs.prepare.outputs.track }}
           status: completed
-

@@ -1,10 +1,8 @@
 import 'dart:convert';
 
 import 'package:cn_pocket_hr/api/api_client.dart';
-import 'package:cn_pocket_hr/config/firebase_options_digitable.dart';
-import 'package:cn_pocket_hr/config/firebase_options_domex.dart';
-import 'package:cn_pocket_hr/config/firebase_options_mahajana.dart';
-import 'package:cn_pocket_hr/config/firebase_options_malkey.dart';
+import 'package:cn_pocket_hr/api/config.dart';
+import 'package:cn_pocket_hr/config/firebase_options.dart';
 import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -67,22 +65,12 @@ Future<void> _firebaseBackgroundMessageHandler(RemoteMessage message) async {
   // Initialize only if not already initialized (safe to call multiple times)
   if (Firebase.apps.isEmpty) {
     try {
-      final info = await PackageInfo.fromPlatform();
-      final packageName = info.packageName;
-      FirebaseOptions? options;
-      if (packageName == 'io.digitable.go.domex.human' || packageName == 'io.digitable.go.mydomex.human') {
-        options = DomexFirebaseOptions.currentPlatform;
-      } else if (packageName == 'io.digitable.go.mahajana.human') {
-        options = MahajanaFirebaseOptions.currentPlatform;
-      } else if (packageName == 'io.digitable.go.malkey.human') {
-        options = MalkeyFirebaseOptions.currentPlatform;
-      } else {
-        options = DigitableFirebaseOptions.currentPlatform;
-      }
-      await Firebase.initializeApp(options: options);
-      debugPrint('FCMService: Background Firebase initialized with options for package: $packageName');
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      debugPrint('FCMService: Background Firebase initialized');
     } catch (e) {
-      debugPrint('FCMService: Failed to initialize Firebase with package-specific options, falling back to default: $e');
+      debugPrint('FCMService: Failed to initialize Firebase with options, falling back to default: $e');
       await Firebase.initializeApp();
     }
   }
@@ -566,7 +554,7 @@ class FCMService {
         return;
       }
 
-      final baseUrl = FlavorConfig.instance.apiBaseUrl;
+      final baseUrl = AppConfig.baseUrl;
       final url = '$baseUrl/teams/$userId/fcm-token';
       debugPrint('FCMService: sending token=$token');
       final response = await ApiClient.post(url, body: {'fcm_token': token});

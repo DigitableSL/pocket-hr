@@ -1,15 +1,11 @@
-import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:localstorage/localstorage.dart';
 
 class APIConfig {
+  static const String defaultApiBaseUrl =
+      'https://api.human.go.digitable.io/human/v2/api';
   final LocalStorage storage = LocalStorage('pocketHR');
 
-  api() {
-    return '${FlavorConfig.instance.apiBaseUrl}/';
+  String api() {
+    return '$defaultApiBaseUrl/';
   }
 }
-
-
-
-//mahajana@digitable.io
-// sWax5ra$Ha&2

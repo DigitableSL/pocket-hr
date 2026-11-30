@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:cn_pocket_hr/services/offline_attendance_service.dart';
-import 'package:cn_pocket_hr/config/flavor_config.dart';
+import 'package:cn_pocket_hr/api/config.dart';
 
 class ConnectionProvider extends ChangeNotifier {
   bool _isOnline = true;
@@ -133,7 +133,7 @@ class ConnectionProvider extends ChangeNotifier {
 
     String? apiHost;
     try {
-      apiHost = Uri.parse(FlavorConfig.instance.apiBaseUrl).host;
+      apiHost = Uri.parse(AppConfig.baseUrl).host;
     } catch (_) {}
 
     final hostsToCheck = [

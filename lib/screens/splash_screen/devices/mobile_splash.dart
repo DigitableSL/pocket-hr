@@ -140,12 +140,12 @@ class _MobileSplashState extends State<MobileSplash>
       debugPrint('[SPLASH] navigationPage error: $e');
     }
 
-    // Default -> login screen
+    // Default -> Onboarding screen (Common HR)
     try {
       await SecureTokenService.clearTokens();
     } catch (_) {}
     if (!mounted) return;
-    Navigator.pushNamed(context, HRLogin.routeName);
+    Navigator.pushReplacementNamed(context, '/onboarding');
   }
 
   setLanguage(saveLang) async {
@@ -177,11 +177,61 @@ class _MobileSplashState extends State<MobileSplash>
     return WillPopScope(
       onWillPop: () async => true,
       child: Scaffold(
-        backgroundColor: HRColors.splashred,
+        backgroundColor: const Color(0xFF060B13),
         body: Container(
-          color: HRColors.splashred,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFF060B13),
+                Color(0xFF0B1426),
+                Color(0xFF060B13),
+              ],
+            ),
+          ),
           child: Stack(
             children: [
+              // Ambient soft cyan glow orb
+              Positioned(
+                top: MediaQuery.of(context).size.height * 0.25,
+                left: MediaQuery.of(context).size.width * 0.15,
+                child: Container(
+                  width: MediaQuery.of(context).size.width * 0.7,
+                  height: MediaQuery.of(context).size.width * 0.7,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF00D2FF).withOpacity(0.12),
+                        blurRadius: 90,
+                        spreadRadius: 20,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Ambient wavy lines at bottom
+              Positioned(
+                bottom: -50,
+                left: -100,
+                right: -100,
+                height: 250,
+                child: Opacity(
+                  opacity: 0.25,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: const Color(0xFF00D2FF),
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
               Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -190,20 +240,71 @@ class _MobileSplashState extends State<MobileSplash>
                       opacity: _fadeAnimation,
                       child: ScaleTransition(
                         scale: _scaleAnimation,
-                        child: Image.asset(
-                          FlavorConfig.instance.splashLogoAsset,
-                          width: 192.0,
-                          fit: BoxFit.contain,
+                        child: Container(
+                          width: 130,
+                          height: 130,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF00D2FF).withOpacity(0.35),
+                                blurRadius: 36,
+                                spreadRadius: 4,
+                              ),
+                            ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(30),
+                            child: Image.asset(
+                              'assets/images/app_logo_rounded.png',
+                              width: 130.0,
+                              height: 130.0,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
                         ),
                       ),
                     ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      'Digitable HR',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Smart HR Solution for Your Business',
+                      style: TextStyle(
+                        color: const Color(0xFF8FA3BF),
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 44),
+                    // Cyan glowing circular spinner
+                    SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.8,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          Color(0xFF00D2FF),
+                        ),
+                        backgroundColor: const Color(0xFF00D2FF).withOpacity(0.15),
+                      ),
+                    ),
                     if (_statusText.isNotEmpty) ...[
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 20),
                       Text(
                         _statusText,
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.85),
-                          fontSize: 12.5,
+                          color: const Color(0xFF8FA3BF),
+                          fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -221,16 +322,16 @@ class _MobileSplashState extends State<MobileSplash>
                     if (!snapshot.hasData) return const SizedBox.shrink();
                     final info = snapshot.data!;
                     final label = info.buildNumber.isNotEmpty
-                        ? 'v${info.version} (Build ${info.buildNumber})'
-                        : 'v${info.version}';
+                        ? 'Digitable HR v${info.version}'
+                        : 'Digitable HR v${info.version}';
                     return Center(
                       child: Text(
                         label,
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.75),
-                          fontSize: 12,
+                          color: const Color(0xFF64748B),
+                          fontSize: 11.5,
                           fontWeight: FontWeight.w500,
-                          letterSpacing: 0.3,
+                          letterSpacing: 0.5,
                         ),
                       ),
                     );

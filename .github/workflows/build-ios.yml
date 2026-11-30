@@ -3,22 +3,9 @@ name: Build iOS IPA
 on:
   push:
     tags:
-      - 'ios-domex-v*'
-      - 'ios-malkey-v*'
-      - 'ios-mahajana-v*'
-      - 'ios-digitable-v*'
+      - 'ios-v*'
   workflow_dispatch:
     inputs:
-      tenant:
-        description: 'Select tenant/flavor to build'
-        required: true
-        default: 'domex'
-        type: choice
-        options:
-          - domex
-          - malkey
-          - digitable
-          - mahajana
       export_method:
         description: 'IPA Export Method'
         required: true
@@ -29,13 +16,12 @@ on:
           - ad-hoc
           - development
       runner:
-        description: 'macOS Runner (use macos-26 or macos-15-intel with Xcode 26+)'
+        description: 'macOS Runner (use macos-15-intel or macos-15)'
         required: false
         default: 'macos-15-intel'
         type: choice
         options:
           - macos-15-intel
-          - macos-26
           - macos-15
       deploy_to_testflight:
         description: 'Upload IPA to TestFlight / App Store Connect (requires App Store Connect API secrets)'
@@ -48,7 +34,6 @@ jobs:
     name: Resolve iOS Build Configuration
     runs-on: ubuntu-latest
     outputs:
-      tenant: ${{ steps.config.outputs.tenant }}
       target: ${{ steps.config.outputs.target }}
       export_method: ${{ steps.config.outputs.export_method }}
       build_name: ${{ steps.config.outputs.build_name }}
@@ -61,24 +46,20 @@ jobs:
         with:
           sparse-checkout: pubspec.yaml
 
-      - name: Determine Tenant, Target, and Version
+      - name: Determine Version and Build Options
         id: config
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TENANT="${{ github.event.inputs.tenant }}"
             EXPORT_METHOD="${{ github.event.inputs.export_method }}"
+            RUNNER="${{ github.event.inputs.runner }}"
             DEPLOY="${{ github.event.inputs.deploy_to_testflight }}"
-          elif [[ "${{ github.ref }}" == refs/tags/ios-* ]]; then
+          elif [[ "${{ github.ref }}" == refs/tags/ios-v* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
-            TENANT=$(echo "$TAG" | sed -E 's/^ios-([a-z]+)-v.*/\1/')
             EXPORT_METHOD="app-store"
+            RUNNER="macos-15-intel"
             DEPLOY="true"
-            if [[ "$TAG" == *-prod ]]; then
-              TAG_CORE="${TAG%-prod}"
-            else
-              TAG_CORE="$TAG"
-            fi
-            VER_PART="${TAG_CORE#ios-${TENANT}-v}"
+            TAG_CORE="${TAG%-prod}"
+            VER_PART="${TAG_CORE#ios-v}"
             if [[ "$VER_PART" =~ ^([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)$ ]]; then
               BUILD_NAME="${BASH_REMATCH[1]}"
               TAG_BUILD_NUM="${BASH_REMATCH[2]}"
@@ -90,8 +71,8 @@ jobs:
               TAG_BUILD_NUM=""
             fi
           else
-            TENANT="domex"
-            EXPORT_METHOD="development"
+            EXPORT_METHOD="ad-hoc"
+            RUNNER="macos-15-intel"
             DEPLOY="false"
           fi
 
@@ -102,57 +83,33 @@ jobs:
           if [ -z "${BUILD_NAME:-}" ]; then
             BUILD_NAME="${PUBSPEC_NAME:-1.0.0}"
           fi
+
           if [ -n "${TAG_BUILD_NUM:-}" ]; then
             BUILD_NUMBER="$TAG_BUILD_NUM"
-          elif [[ "${{ github.ref }}" == refs/tags/ios-* ]]; then
+          elif [ "$DEPLOY" = "true" ]; then
             BASE_BUILD="${PUBSPEC_BUILD:-0}"
             BUILD_NUMBER=$((BASE_BUILD + ${{ github.run_number }}))
           else
             BUILD_NUMBER="${{ github.run_number }}"
           fi
 
-          RUNNER="macos-15-intel"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.runner }}" ]; then
-            RUNNER="${{ github.event.inputs.runner }}"
-          fi
-
-          echo "tenant=$TENANT" >> $GITHUB_OUTPUT
-          echo "target=lib/main_${TENANT}.dart" >> $GITHUB_OUTPUT
+          echo "target=lib/main.dart" >> $GITHUB_OUTPUT
           echo "export_method=$EXPORT_METHOD" >> $GITHUB_OUTPUT
           echo "build_name=$BUILD_NAME" >> $GITHUB_OUTPUT
           echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
           echo "runner=$RUNNER" >> $GITHUB_OUTPUT
-          echo "deploy=${DEPLOY:-false}" >> $GITHUB_OUTPUT
+          echo "deploy=$DEPLOY" >> $GITHUB_OUTPUT
 
-  build:
-    name: Build iOS IPA (${{ needs.prepare.outputs.tenant }})
+  build-ios:
+    name: Build iOS IPA
     needs: prepare
-    environment: ${{ needs.prepare.outputs.tenant }}
     runs-on: ${{ needs.prepare.outputs.runner }}
-    timeout-minutes: 35
     env:
       NODE_OPTIONS: "--no-deprecation"
-    
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
-
-      - name: Select Xcode 26+ (Required by App Store Connect)
-        run: |
-          echo "Installed Xcode versions:"
-          ls -d /Applications/Xcode*.app || true
-          XCODE_26=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n1)
-          if [ -n "$XCODE_26" ]; then
-            echo "Selecting $XCODE_26..."
-            sudo xcode-select -s "$XCODE_26/Contents/Developer"
-          else
-            LATEST_XCODE=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -n1)
-            if [ -n "$LATEST_XCODE" ]; then
-              echo "Selecting $LATEST_XCODE..."
-              sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
-            fi
-          fi
-          xcodebuild -version
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -161,42 +118,48 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Install Apple Certificate and Provisioning Profile
+      - name: Select Xcode
+        run: |
+          echo "Available Xcode installations:"
+          ls -d /Applications/Xcode* || true
+          if [ -d "/Applications/Xcode_16.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_16.app/Contents/Developer
+          elif [ -d "/Applications/Xcode_15.4.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer
+          fi
+          xcodebuild -version
+
+      - name: Set up iOS Signing Certificate and Provisioning Profile (if secrets provided)
         env:
-          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
-          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
-          BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.BUILD_PROVISION_PROFILE_BASE64 }}
-          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.IOS_BUILD_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
+          BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD || 'pocket-hr-ci-keychain' }}
         run: |
           if [ -z "$BUILD_CERTIFICATE_BASE64" ] || [ -z "$BUILD_PROVISION_PROFILE_BASE64" ]; then
-            echo "::error::Missing iOS signing secrets (BUILD_CERTIFICATE_BASE64 or BUILD_PROVISION_PROFILE_BASE64) in environment '${{ needs.prepare.outputs.tenant }}' or repository secrets."
-            exit 1
+            echo "Skipping signing setup — certificates not provided. Flutter will attempt unsigned/simulator build."
+            exit 0
           fi
 
-          # Define path variables
-          CERTIFICATE_PATH=$RUNNER_TEMP/build_certificate.p12
-          PP_PATH=$RUNNER_TEMP/build_pp.mobileprovision
-          KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db
+          CERT_PATH="$RUNNER_TEMP/build_certificate.p12"
+          PP_PATH="$RUNNER_TEMP/build_profile.mobileprovision"
+          PP_PLIST="$RUNNER_TEMP/profile.plist"
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
 
-          # 1. Strip whitespace and decode base64 strings into files
-          echo "$BUILD_CERTIFICATE_BASE64" | tr -d '[:space:]' | base64 --decode > $CERTIFICATE_PATH
-          echo "$BUILD_PROVISION_PROFILE_BASE64" | tr -d '[:space:]' | base64 --decode > $PP_PATH
+          echo "$BUILD_CERTIFICATE_BASE64" | base64 --decode > "$CERT_PATH"
+          echo "$BUILD_PROVISION_PROFILE_BASE64" | base64 --decode > "$PP_PATH"
 
-          # 2. Create a temporary keychain (disable 5-min auto-lock so codesign never prompts)
           security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
-          security default-keychain -s "$KEYCHAIN_PATH"
           security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
 
-          # 3. Import certificate to keychain and allow codesign without GUI prompt
-          security import "$CERTIFICATE_PATH" -k "$KEYCHAIN_PATH" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security -A -t cert -f pkcs12
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | tr -d '"')
 
-          # 4. Inspect provisioning profile, install by UUID, and configure Manual signing for CI
-          PP_PLIST=$RUNNER_TEMP/profile.plist
           security cms -D -i "$PP_PATH" > "$PP_PLIST"
-          PP_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$PP_PLIST")
           PP_NAME=$(/usr/libexec/PlistBuddy -c "Print :Name" "$PP_PLIST")
+          PP_UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" "$PP_PLIST")
           TEAM_ID=$(/usr/libexec/PlistBuddy -c "Print :TeamIdentifier:0" "$PP_PLIST")
           APP_ID_FULL=$(/usr/libexec/PlistBuddy -c "Print :Entitlements:application-identifier" "$PP_PLIST")
           PROFILE_BUNDLE_ID="${APP_ID_FULL#${TEAM_ID}.}"
@@ -214,16 +177,9 @@ jobs:
             EXPORT_METHOD_PLIST="app-store-connect"
           fi
 
-          echo "Profile Name: $PP_NAME"
-          echo "Profile UUID: $PP_UUID"
-          echo "Team ID: $TEAM_ID"
-          echo "Profile Bundle ID: $PROFILE_BUNDLE_ID"
-          echo "Detected Export Method: $EXPORT_METHOD_PLIST ($CERT_IDENTITY)"
-
           mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
           cp "$PP_PATH" ~/Library/MobileDevice/Provisioning\ Profiles/"${PP_UUID}.mobileprovision"
 
-          # Switch Runner target from Automatic to Manual signing on the CI runner
           sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/g' ios/Runner.xcodeproj/project.pbxproj
           sed -i '' "s/PROVISIONING_PROFILE_SPECIFIER = \"\";/PROVISIONING_PROFILE_SPECIFIER = \"${PP_NAME}\";/g" ios/Runner.xcodeproj/project.pbxproj
           sed -i '' "s/DEVELOPMENT_TEAM = [A-Z0-9]*;/DEVELOPMENT_TEAM = ${TEAM_ID};/g" ios/Runner.xcodeproj/project.pbxproj
@@ -257,11 +213,6 @@ jobs:
           </plist>
           EOF
 
-      - name: Prepare Tenant iOS Assets and Config
-        run: |
-          chmod +x tooling/prepare_ios_flavor.sh
-          ./tooling/prepare_ios_flavor.sh ${{ needs.prepare.outputs.tenant }}
-
       - name: Install Dependencies
         run: |
           flutter pub get
@@ -288,7 +239,6 @@ jobs:
           flutter build ipa --release \
             --tree-shake-icons \
             -t ${{ needs.prepare.outputs.target }} \
-            --dart-define=tenant=${{ needs.prepare.outputs.tenant }} \
             --export-options-plist="$RUNNER_TEMP/ExportOptions.plist" \
             --build-name=${{ needs.prepare.outputs.build_name }} \
             --build-number=${{ needs.prepare.outputs.build_number }}
@@ -296,7 +246,7 @@ jobs:
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: app-${{ needs.prepare.outputs.tenant }}-${{ needs.prepare.outputs.export_method }}
+          name: app-pocket-hr-${{ needs.prepare.outputs.export_method }}
           path: build/ios/ipa/*.ipa
           if-no-files-found: error
 
@@ -319,24 +269,19 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
         run: |
-          ASC_KEY_ID=$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]')
-          ASC_ISSUER_ID=$(printf '%s' "$ASC_ISSUER_ID" | tr -d '[:space:]')
+          echo "Setting up App Store Connect API key..."
+          AUTH_DIR="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$AUTH_DIR"
+          echo "$ASC_PRIVATE_KEY" > "$AUTH_DIR/AuthKey_${ASC_KEY_ID}.p8"
 
-          mkdir -p ~/.appstoreconnect/private_keys
-          KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
-          if printf '%s' "$ASC_PRIVATE_KEY" | grep -q "BEGIN PRIVATE KEY"; then
-            printf '%s\n' "$ASC_PRIVATE_KEY" | tr -d '\r' > "$KEY_PATH"
-          else
-            printf '%s' "$ASC_PRIVATE_KEY" | tr -d '[:space:]' | base64 --decode | tr -d '\r' > "$KEY_PATH"
+          IPA_FILE=$(find build/ios/ipa -name "*.ipa" | head -n 1)
+          if [ -z "$IPA_FILE" ]; then
+            echo "::error::No .ipa file found in build/ios/ipa/"
+            exit 1
           fi
-          chmod 600 "$KEY_PATH"
 
-          IPA_FILE=$(ls build/ios/ipa/*.ipa | head -n1)
-          echo "Uploading $IPA_FILE to App Store Connect / TestFlight (Key ID: ${ASC_KEY_ID})..."
           xcrun altool --upload-app \
-            -t ios \
             -f "$IPA_FILE" \
+            -t ios \
             --apiKey "$ASC_KEY_ID" \
             --apiIssuer "$ASC_ISSUER_ID"
-
-          rm -f "$KEY_PATH"

@@ -1,5 +1,6 @@
-import 'package:cn_pocket_hr/config/flavor_config.dart';
-
 class AppConfig {
-  static String get baseUrl => FlavorConfig.instance.apiBaseUrl;
+  static const String defaultApiBaseUrl =
+      'https://api.human.go.digitable.io/human/v2/api';
+
+  static String get baseUrl => defaultApiBaseUrl;
 }

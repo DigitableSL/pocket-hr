@@ -83,12 +83,7 @@
                 <data android:scheme="r3human" />
             </intent-filter>
 
-            <intent-filter android:label="sso_callback_humanmahajana">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="humanmahajana" />
-            </intent-filter>
+
 
         </activity>
 

@@ -1,5 +1,6 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
+import 'package:cn_pocket_hr/helpers/common_hr_theme.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 
 class OtpPage extends StatefulWidget {
@@ -12,8 +13,8 @@ class OtpPage extends StatefulWidget {
 class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
   final List<TextEditingController> _controllers = List.generate(6, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
-  static const Color _accent = Color(0xFFF59E0B); // Your original amber color
-  static const Color _backgroundAccent = Color(0xFFFEF3C7); // Light amber background
+  static const Color _accent = Color(0xFF00D2FF); // Neon cyan
+  static const Color _backgroundAccent = Color(0xFF0F1B2F); // Dark cyber surface
   
   late AnimationController _mainAnimationController;
   late Animation<double> _scaleAnimation;
@@ -35,7 +36,7 @@ class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
     // Main animation controller
     _mainAnimationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: const Duration(milliseconds: 1000),
     );
     
     // Different animations
@@ -52,19 +53,19 @@ class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
       end: Offset.zero,
     ).animate(CurvedAnimation(
       parent: _mainAnimationController,
-      curve: Curves.bounceOut,
+      curve: Curves.easeOutCubic,
     ));
     
     _fadeAnimation = CurvedAnimation(
       parent: _mainAnimationController,
-      curve: const Interval(0.3, 1.0, curve: Curves.easeIn),
+      curve: const Interval(0.2, 1.0, curve: Curves.easeIn),
     );
     
     // Create animations for each field (6 fields)
     for (int i = 0; i < 6; i++) {
       final controller = AnimationController(
         vsync: this,
-        duration: Duration(milliseconds: 400 + (i * 100)),
+        duration: Duration(milliseconds: 350 + (i * 80)),
       );
       _fieldControllers.add(controller);
       
@@ -75,7 +76,7 @@ class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
       _fieldAnimations.add(animation);
       
       // Start field animation after main animation
-      Future.delayed(Duration(milliseconds: 300 + (i * 100)), () {
+      Future.delayed(Duration(milliseconds: 250 + (i * 80)), () {
         if (mounted) {
           controller.forward();
         }
@@ -121,13 +122,11 @@ class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
     if (value.length == 1) {
       if (index < 5) {
         FocusScope.of(context).requestFocus(_focusNodes[index + 1]);
-        // Animate next field
         if (mounted) {
           _fieldControllers[index + 1].forward(from: 0.0);
         }
       } else {
         _focusNodes[index].unfocus();
-        // Pulse animation on last field before submit
         Future.delayed(const Duration(milliseconds: 100), () {
           if (mounted) {
             _fieldControllers[index].reverse().then((_) {
@@ -144,7 +143,7 @@ class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
     }
   }
 
-  Widget _pinField(int index, {double width = 55}) {
+  Widget _pinField(int index, {double width = 50}) {
     return AnimatedBuilder(
       animation: _fieldAnimations[index],
       builder: (context, child) {
@@ -158,11 +157,12 @@ class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
         height: 60,
         margin: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: _accent.withOpacity(0.2 * _fieldAnimations[index].value),
-              blurRadius: 10 * _fieldAnimations[index].value,
-              spreadRadius: 2 * _fieldAnimations[index].value,
+              color: _accent.withOpacity(0.18 * _fieldAnimations[index].value),
+              blurRadius: 12 * _fieldAnimations[index].value,
+              spreadRadius: 1 * _fieldAnimations[index].value,
             ),
           ],
         ),
@@ -175,27 +175,28 @@ class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
             if (index == 5) _submitOtp();
           },
           style: const TextStyle(
-            color: Colors.black87, 
-            fontSize: 24, 
-            fontWeight: FontWeight.w700
+            color: Colors.white, 
+            fontSize: 22, 
+            fontWeight: FontWeight.w800,
           ),
           textAlign: TextAlign.center,
           cursorColor: _accent,
           decoration: InputDecoration(
             counterText: '',
             filled: true,
-            fillColor: Colors.grey[50],
+            fillColor: const Color(0xFF0D172A),
+            contentPadding: EdgeInsets.zero,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16), 
-              borderSide: BorderSide.none,
+              borderRadius: BorderRadius.circular(14), 
+              borderSide: BorderSide(color: _accent.withOpacity(0.25)),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16), 
-              borderSide: BorderSide.none,
+              borderRadius: BorderRadius.circular(14), 
+              borderSide: BorderSide(color: _accent.withOpacity(0.25)),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16), 
-              borderSide: BorderSide(color: _accent, width: 2),
+              borderRadius: BorderRadius.circular(14), 
+              borderSide: const BorderSide(color: _accent, width: 2),
             ),
           ),
           keyboardType: TextInputType.number,
@@ -208,7 +209,6 @@ class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
   void _submitOtp() {
     final otp = _controllers.map((c) => c.text.trim()).join();
     if (otp.length == 6) {
-      // Success animation
       for (var controller in _fieldControllers) {
         controller.repeat(reverse: true, period: const Duration(milliseconds: 200));
       }
@@ -219,7 +219,6 @@ class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
         }
       });
     } else {
-      // Error animation - shake fields
       for (var controller in _fieldControllers) {
         controller.repeat(reverse: true, period: const Duration(milliseconds: 100));
       }
@@ -229,11 +228,10 @@ class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
           content: AutoSizeText(AppLocalizations.of(context)!.enterSixDigitOtp),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          backgroundColor: Colors.red.shade400,
+          backgroundColor: const Color(0xFFEF4444),
         ),
       );
       
-      // Stop shake after 1 second
       Future.delayed(const Duration(seconds: 1), () {
         if (mounted) {
           for (int i = 0; i < _fieldControllers.length; i++) {
@@ -245,7 +243,6 @@ class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
   }
 
   void _resendOtp() {
-    // Clear all fields with animation
     for (int i = 0; i < _controllers.length; i++) {
       _controllers[i].clear();
       if (mounted) {
@@ -253,10 +250,8 @@ class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
       }
     }
     
-    // Focus first field
     _focusNodes[0].requestFocus();
     
-    // Show success message with animation
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -270,7 +265,7 @@ class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
         ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        backgroundColor: Colors.green.shade400,
+        backgroundColor: const Color(0xFF00E676),
       ),
     );
   }
@@ -278,256 +273,237 @@ class _OtpPageState extends State<OtpPage> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: CommonHrTheme.bgDark,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
-        iconTheme: const IconThemeData(color: Colors.black87),
-        title: AnimatedBuilder(
-          animation: _mainAnimationController,
-          builder: (context, child) {
-            return Transform.translate(
-              offset: Offset(0, 20 * (1 - _mainAnimationController.value)),
-              child: Opacity(
-                opacity: _mainAnimationController.value,
-                child: child,
-              ),
-            );
-          },
-          child: AutoSizeText('', style: TextStyle(color: Colors.black87)),
+        backgroundColor: Colors.transparent,
+        iconTheme: const IconThemeData(color: Colors.white),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_rounded, color: Colors.white, size: 20),
+          onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const SizedBox(height: 10),
-              
-              // Animated icon with your theme color
-              AnimatedBuilder(
-                animation: _mainAnimationController,
-                builder: (context, child) {
-                  return Transform.scale(
-                    scale: _scaleAnimation.value,
-                    child: Transform.rotate(
-                      angle: _rotateAnimation.value,
-                      child: FadeTransition(
-                        opacity: _fadeAnimation,
-                        child: child,
-                      ),
-                    ),
-                  );
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: _backgroundAccent,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: _accent.withOpacity(0.3),
-                        blurRadius: 20,
-                        spreadRadius: 5,
-                      ),
-                    ],
-                  ),
-                  child: Icon(
-                    Icons.mark_email_unread_outlined, 
-                    size: 50, 
-                    color: _accent,
-                  ),
-                ),
-              ),
-              
-              const SizedBox(height: 24),
-              
-              // Animated title
-              AnimatedBuilder(
-                animation: _mainAnimationController,
-                builder: (context, child) {
-                  return Transform.translate(
-                    offset: Offset(0, 20 * (1 - _mainAnimationController.value)),
-                    child: Opacity(
-                      opacity: _mainAnimationController.value,
-                      child: child,
-                    ),
-                  );
-                },
-                child: AutoSizeText(
-                  'Enter OTP Code',
-                  style: TextStyle(
-                    fontSize: 26, 
-                    fontWeight: FontWeight.w700, 
-                    color: Colors.black87,
-                  ),
-                ),
-              ),
-              
-              const SizedBox(height: 12),
-              
-              // Animated subtitle with phone number
-              SlideTransition(
-                position: _slideAnimation,
-                child: FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: Column(
-                    children: [
-                      AutoSizeText(
-                        'We have sent a 6-digit code to:',
-                        style: TextStyle(
-                          fontSize: 15, 
-                          color: Colors.black54,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: _backgroundAccent.withOpacity(0.5),
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: _accent.withOpacity(0.3)),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.email_outlined, size: 20, color: _accent),
-                            const SizedBox(width: 8),
-                            AutoSizeText(
-                              '+1 234 567 8900',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              
-              const SizedBox(height: 40),
-              
-              // OTP fields (6 fields) — compute width to avoid overflow
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final totalSpacing = 8.0 * 5; // margins between fields approx
-                  final available = constraints.maxWidth - totalSpacing - 48; // keep some padding
-                  final fieldWidth = (available / 6).clamp(40.0, 60.0);
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(6, (i) => _pinField(i, width: fieldWidth)),
-                  );
-                },
-              ),
-              
-              const SizedBox(height: 50),
-              
-              // Animated Verify button
-              AnimatedBuilder(
-                animation: _mainAnimationController,
-                builder: (context, child) {
-                  return Transform.translate(
-                    offset: Offset(0, 30 * (1 - _mainAnimationController.value)),
-                    child: Opacity(
-                      opacity: _mainAnimationController.value,
-                      child: child,
-                    ),
-                  );
-                },
-                child: TweenAnimationBuilder<double>(
-                  duration: const Duration(seconds: 1),
-                  tween: Tween(begin: 1.0, end: 1.05),
-                  builder: (context, value, child) {
-                    return Transform.scale(
-                      scale: value,
-                      child: child,
-                    );
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 24),
-                    width: double.infinity,
-                    height: 54,
-                    child: ElevatedButton(
-                      onPressed: _submitOtp,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _accent,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        elevation: 5,
-                      ),
-                      child: AutoSizeText(
-                        'Verify',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              
-              const SizedBox(height: 24),
-              
-              // Animated resend section
-              SlideTransition(
-                position: _slideAnimation,
-                child: FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: GestureDetector(
-                    onTap: _resendOtp,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: TweenAnimationBuilder<double>(
-                        duration: const Duration(seconds: 2),
-                        tween: Tween(begin: 0.0, end: 1.0),
-                        builder: (context, value, child) {
-                          return ShaderMask(
-                            shaderCallback: (bounds) {
-                              return LinearGradient(
-                                colors: [
-                                  _accent,
-                                  _accent.withOpacity(0.7),
-                                ],
-                                stops: [value - 0.2, value],
-                              ).createShader(bounds);
-                            },
+      body: Container(
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: CommonHrTheme.backgroundGradient,
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 10),
+                  
+                  // Animated glowing cyber icon
+                  AnimatedBuilder(
+                    animation: _mainAnimationController,
+                    builder: (context, child) {
+                      return Transform.scale(
+                        scale: _scaleAnimation.value,
+                        child: Transform.rotate(
+                          angle: _rotateAnimation.value,
+                          child: FadeTransition(
+                            opacity: _fadeAnimation,
                             child: child,
-                          );
-                        },
-                        child: RichText(
-                          textAlign: TextAlign.center,
-                          text: TextSpan(
-                            style: const TextStyle(fontSize: 15),
-                            children: [
-                              TextSpan(
-                                text: "Didn't receive the code? ",
-                                style: TextStyle(color: Colors.black.withOpacity(0.6)),
-                              ),
-                              TextSpan(
-                                text: 'Resend',
-                                style: TextStyle(
-                                  color: _accent,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 16,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0066FE).withOpacity(0.2),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: _accent, width: 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _accent.withOpacity(0.35),
+                            blurRadius: 28,
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      ),
+                      child: const Center(
+                        child: Icon(
+                          Icons.mark_email_read_rounded, 
+                          size: 38, 
+                          color: _accent,
+                        ),
+                      ),
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Animated title
+                  AnimatedBuilder(
+                    animation: _mainAnimationController,
+                    builder: (context, child) {
+                      return Transform.translate(
+                        offset: Offset(0, 20 * (1 - _mainAnimationController.value)),
+                        child: Opacity(
+                          opacity: _mainAnimationController.value,
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: const AutoSizeText(
+                      'Enter OTP Code',
+                      style: TextStyle(
+                        fontSize: 24, 
+                        fontWeight: FontWeight.w800, 
+                        color: Colors.white,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 10),
+                  
+                  // Animated subtitle
+                  SlideTransition(
+                    position: _slideAnimation,
+                    child: FadeTransition(
+                      opacity: _fadeAnimation,
+                      child: Column(
+                        children: [
+                          const AutoSizeText(
+                            'We have sent a 6-digit confirmation code to your device',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14, 
+                              color: CommonHrTheme.textSecondary,
+                              height: 1.4,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: _backgroundAccent,
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(color: _accent.withOpacity(0.3)),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: const [
+                                Icon(Icons.shield_outlined, size: 18, color: _accent),
+                                SizedBox(width: 8),
+                                AutoSizeText(
+                                  'Secure Verification',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 36),
+                  
+                  // OTP fields (6 fields)
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final totalSpacing = 8.0 * 5;
+                      final available = constraints.maxWidth - totalSpacing - 24;
+                      final fieldWidth = (available / 6).clamp(42.0, 52.0);
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(6, (i) => _pinField(i, width: fieldWidth)),
+                      );
+                    },
+                  ),
+                  
+                  const SizedBox(height: 40),
+                  
+                  // Glowing Verify Button
+                  AnimatedBuilder(
+                    animation: _mainAnimationController,
+                    builder: (context, child) {
+                      return Transform.translate(
+                        offset: Offset(0, 30 * (1 - _mainAnimationController.value)),
+                        child: Opacity(
+                          opacity: _mainAnimationController.value,
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      height: 54,
+                      decoration: CommonHrTheme.glowingButtonDecoration(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                      child: ElevatedButton(
+                        onPressed: _submitOtp,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                        ),
+                        child: const AutoSizeText(
+                          'Verify OTP',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                            letterSpacing: 0.5,
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Animated resend section
+                  SlideTransition(
+                    position: _slideAnimation,
+                    child: FadeTransition(
+                      opacity: _fadeAnimation,
+                      child: GestureDetector(
+                        onTap: _resendOtp,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: RichText(
+                            textAlign: TextAlign.center,
+                            text: TextSpan(
+                              style: const TextStyle(fontSize: 14),
+                              children: [
+                                const TextSpan(
+                                  text: "Didn't receive the code? ",
+                                  style: TextStyle(color: CommonHrTheme.textMuted),
+                                ),
+                                TextSpan(
+                                  text: 'Resend Code',
+                                  style: TextStyle(
+                                    color: _accent,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
