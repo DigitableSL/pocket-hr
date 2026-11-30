@@ -7,6 +7,7 @@ on:
       - 'android-malkey-v*'
       - 'android-mahajana-v*'
       - 'android-digitable-v*'
+      - 'android-gaea-v*'
   workflow_dispatch:
     inputs:
       tenant:
@@ -19,6 +20,7 @@ on:
           - malkey
           - mahajana
           - digitable
+          - gaea
       build_format:
         description: 'Build format (apk for direct install, appbundle for Play Store, or both)'
         required: true
@@ -186,6 +188,9 @@ jobs:
               ;;
             digitable)
               PACKAGE_NAME="asia.ceynet.human.pocket"
+              ;;
+            gaea)
+              PACKAGE_NAME="io.digitable.go.gaea.human"
               ;;
             *)
               PACKAGE_NAME="io.digitable.go.domex.human"
