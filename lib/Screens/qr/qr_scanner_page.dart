@@ -356,30 +356,47 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
         if (!mounted) return;
 
         Position? position = _latestPosition;
+        bool gpsDisabled = false;
         if (position == null) {
-          setState(() {
-            _isFetchingLocation = true;
-          });
-          try {
-            position = await Geolocator.getCurrentPosition(
-              desiredAccuracy: LocationAccuracy.best,
-              timeLimit: const Duration(seconds: 4),
-            );
-          } catch (_) {
-            try {
-              position = await Geolocator.getLastKnownPosition();
-            } catch (_) {}
-          }
-          if (mounted) {
+          gpsDisabled = !(await Geolocator.isLocationServiceEnabled());
+          if (!gpsDisabled) {
             setState(() {
-              _isFetchingLocation = false;
+              _isFetchingLocation = true;
             });
+            try {
+              position = await Geolocator.getCurrentPosition(
+                desiredAccuracy: LocationAccuracy.best,
+                timeLimit: const Duration(seconds: 4),
+              );
+            } catch (_) {
+              try {
+                // Indoor fallback: Wi-Fi / cell-assisted fix locks much faster inside buildings
+                position = await Geolocator.getCurrentPosition(
+                  desiredAccuracy: LocationAccuracy.medium,
+                  timeLimit: const Duration(seconds: 3),
+                );
+              } catch (_) {
+                try {
+                  position = await Geolocator.getLastKnownPosition();
+                } catch (_) {}
+              }
+            }
+            if (mounted) {
+              setState(() {
+                _isFetchingLocation = false;
+              });
+            }
           }
         }
 
         if (position == null) {
           await _playScanFeedback(success: false);
-          _setMessage('Location not available', isError: true);
+          _setMessage(
+            gpsDisabled
+                ? 'Location is turned off. Please enable GPS.'
+                : 'Still getting GPS signal. Please wait a moment and scan again.',
+            isError: true,
+          );
           Future.delayed(const Duration(milliseconds: 2200), () {
             if (!mounted) return;
             setState(() {
