@@ -42,6 +42,11 @@ on:
         required: false
         default: false
         type: boolean
+      upload_to_appetize:
+        description: 'Build iOS Simulator .app.zip (PREVIEW_MODE=true) and upload to Appetize.io for iPhone/iPad 13" preview'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   prepare:
@@ -55,6 +60,7 @@ jobs:
       build_number: ${{ steps.config.outputs.build_number }}
       runner: ${{ steps.config.outputs.runner }}
       deploy: ${{ steps.config.outputs.deploy }}
+      upload_appetize: ${{ steps.config.outputs.upload_appetize }}
     steps:
       - name: Checkout pubspec.yaml
         uses: actions/checkout@v7
@@ -68,6 +74,10 @@ jobs:
             TENANT="${{ github.event.inputs.tenant }}"
             EXPORT_METHOD="${{ github.event.inputs.export_method }}"
             DEPLOY="${{ github.event.inputs.deploy_to_testflight }}"
+            UPLOAD_APPETIZE="${{ github.event.inputs.upload_to_appetize }}"
+            if [ "$UPLOAD_APPETIZE" = "true" ]; then
+              DEPLOY="false"
+            fi
           elif [[ "${{ github.ref }}" == refs/tags/ios-* ]]; then
             TAG="${GITHUB_REF#refs/tags/}"
             TENANT=$(echo "$TAG" | sed -E 's/^ios-([a-z]+)-v.*/\1/')
@@ -123,6 +133,7 @@ jobs:
           echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
           echo "runner=$RUNNER" >> $GITHUB_OUTPUT
           echo "deploy=${DEPLOY:-false}" >> $GITHUB_OUTPUT
+          echo "upload_appetize=${UPLOAD_APPETIZE:-false}" >> $GITHUB_OUTPUT
 
   build:
     name: Build iOS IPA (${{ needs.prepare.outputs.tenant }})
@@ -282,7 +293,52 @@ jobs:
           pod install || pod install --repo-update
           cd ..
 
+      - name: Build iOS Simulator App for Appetize.io (iPad 13" / iPhone Preview)
+        if: needs.prepare.outputs.upload_appetize == 'true'
+        run: |
+          flutter config --no-enable-swift-package-manager || true
+          flutter build ios --simulator --debug \
+            -t ${{ needs.prepare.outputs.target }} \
+            --dart-define=tenant=${{ needs.prepare.outputs.tenant }} \
+            --dart-define=PREVIEW_MODE=true \
+            --build-name=${{ needs.prepare.outputs.build_name }} \
+            --build-number=${{ needs.prepare.outputs.build_number }}
+          cd build/ios/iphonesimulator
+          zip -r -q "$RUNNER_TEMP/Runner.app.zip" Runner.app
+
+      - name: Upload iOS Simulator App to Appetize.io
+        id: appetize_ios
+        if: needs.prepare.outputs.upload_appetize == 'true'
+        env:
+          APPETIZE_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+        run: |
+          if [ -z "$APPETIZE_TOKEN" ]; then
+            echo "::error::APPETIZE_API_TOKEN secret is missing."
+            exit 1
+          fi
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+          NOTE="${{ needs.prepare.outputs.tenant }} iOS v${{ needs.prepare.outputs.build_name }}+${{ needs.prepare.outputs.build_number }} - $COMMIT_MSG"
+          RESP=$(curl -sS -u "${APPETIZE_TOKEN}:" \
+            https://api.appetize.io/v1/apps \
+            -F "file=@${RUNNER_TEMP}/Runner.app.zip" \
+            -F "platform=ios" \
+            -F "note=${NOTE}")
+          PUBLIC_URL=$(echo "$RESP" | jq -r '.publicURL // empty')
+          if [ -z "$PUBLIC_URL" ]; then
+            echo "::error::Appetize iOS upload failed: $RESP"
+            exit 1
+          fi
+          echo "url=$PUBLIC_URL" >> "$GITHUB_OUTPUT"
+          echo "Live iOS / iPad 13\" Preview: $PUBLIC_URL"
+          {
+            echo "### Live iOS / iPad 13\" Browser Preview (${{ needs.prepare.outputs.tenant }})"
+            echo ""
+            echo "- **Interactive iOS Preview (Appetize.io)**: [Open iPad / iPhone in Browser](${PUBLIC_URL}?device=ipadpro129inch6thgeneration)"
+            echo "- **Build**: \`v${{ needs.prepare.outputs.build_name }}+${{ needs.prepare.outputs.build_number }}\` (\`PREVIEW_MODE=true\`)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Build IPA
+        if: needs.prepare.outputs.upload_appetize != 'true'
         run: |
           flutter config --no-enable-swift-package-manager || true
           flutter build ipa --release \
@@ -294,6 +350,7 @@ jobs:
             --build-number=${{ needs.prepare.outputs.build_number }}
 
       - name: Upload IPA Artifact
+        if: needs.prepare.outputs.upload_appetize != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: app-${{ needs.prepare.outputs.tenant }}-${{ needs.prepare.outputs.export_method }}
