@@ -1,0 +1,12 @@
+flutter_native_splash:
+  color: "#002F6C"
+  image: assets/images/gaea_app_logo.png
+
+  android: true
+  ios: true
+
+  fullscreen: true
+
+  android_12:
+    color: "#002F6C"
+    image: assets/images/gaea_app_logo.png

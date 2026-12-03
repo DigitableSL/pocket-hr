@@ -11,6 +11,16 @@ class AppUpdateHelper {
   static bool _isShowing = false;
   static String? _dismissedSoftVersion;
 
+  /// Temporarily hold app update prompts for flavors not yet live on Play Store
+  /// / App Store. Re-enable by removing `FlavorConfig.isGaea` once published.
+  static bool get _isUpdateCheckDisabled {
+    try {
+      return FlavorConfig.isGaea;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static String _readHeader(Map<String, String>? headers, String name) {
     if (headers == null || headers.isEmpty) return '';
     final target = name.toLowerCase();
@@ -35,6 +45,8 @@ class AppUpdateHelper {
     dynamic responseBody,
     Map<String, String>? headers,
   ]) {
+    if (_isUpdateCheckDisabled) return false;
+
     final updateAvailable =
         _readHeader(headers, 'x-app-update-available').toLowerCase() == 'true';
     final forceHeader =
@@ -159,7 +171,7 @@ class AppUpdateHelper {
     String minVersion = '',
     String updateUrl = '',
   }) {
-    if (_isShowing) return;
+    if (_isUpdateCheckDisabled || _isShowing) return;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = FCMService.navigatorKey.currentContext;
