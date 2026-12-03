@@ -179,8 +179,16 @@ class _MobileSplashState extends State<MobileSplash>
 
     return WillPopScope(
       onWillPop: () async => true,
-      child: Scaffold(
-        backgroundColor: splashBg,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness: Brightness.light,
+        ),
+        child: Scaffold(
+          backgroundColor: splashBg,
         body: SizedBox.expand(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -292,6 +300,7 @@ class _MobileSplashState extends State<MobileSplash>
             ),
           ),
         ),
+      ),
       ),
     );
   }

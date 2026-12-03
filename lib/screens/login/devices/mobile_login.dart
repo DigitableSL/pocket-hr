@@ -22,6 +22,7 @@ import 'package:cn_pocket_hr/services/secure_token_service.dart';
 import 'package:cn_pocket_hr/screens/location/location_permission_dialog.dart';
 import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
 import 'package:cn_pocket_hr/ui/break_points.dart';
+import 'package:cn_pocket_hr/ui/tablet_components.dart';
 
 class MobileLogin extends StatefulWidget {
   const MobileLogin({Key? key}) : super(key: key);
@@ -584,20 +585,28 @@ class _MobileLoginState extends State<MobileLogin>
   }
 
   Widget _buildTabletLogin(BuildContext context, BoxConstraints constraints) {
+    final l10n = AppLocalizations.of(context)!;
     final primary = FlavorConfig.instance.primaryColor;
     final secondary = FlavorConfig.instance.secondaryColor;
     final splashBg = HRColors.splashbackgroundColor;
     final isGaea = FlavorConfig.isGaea;
+    final accentColor = isGaea ? const Color(0xFFFFD700) : HRColors.brandAccent;
     final localeProvider = Provider.of<LocaleProvider>(context);
     final currentLang = localeProvider.locale?.languageCode ?? 'en';
+    final isLandscapeSplit =
+        constraints.maxWidth >= 860 && constraints.maxWidth > constraints.maxHeight;
 
-    final buttonBg = isGaea
-        ? const Color(0xFFFFD700)
-        : (primary == splashBg ? const Color(0xFF486A85) : primary);
-    final buttonFg = isGaea ? const Color(0xFF002F6C) : Colors.white;
-    final accentColor = isGaea ? const Color(0xFFFFD700) : HRColors.textYellow;
     final versionLabel =
-        [_appName, _appVersion].where((s) => s.isNotEmpty).join('  •  ');
+        _appVersion.isNotEmpty ? _appVersion : '';
+
+    // Executive high-contrast primary button on crisp white surface
+    final ctaBg = primary;
+    final ctaFg = Colors.white;
+    final ctaArrowBg = accentColor;
+    final ctaArrowFg =
+        ThemeData.estimateBrightnessForColor(ctaArrowBg) == Brightness.light
+            ? HRColors.brandDarkText
+            : Colors.white;
 
     Widget glassLangChip(String label, String code) {
       final selected = currentLang == code;
@@ -610,7 +619,7 @@ class _MobileLoginState extends State<MobileLogin>
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
           decoration: BoxDecoration(
             color: selected
                 ? (isGaea ? const Color(0xFFFFD700) : Colors.white)
@@ -620,322 +629,627 @@ class _MobileLoginState extends State<MobileLogin>
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
               color: selected
                   ? (isGaea ? const Color(0xFF002F6C) : primary)
-                  : Colors.white.withValues(alpha: 0.88),
+                  : Colors.white.withValues(alpha: 0.9),
             ),
           ),
         ),
       );
     }
 
-    return Scaffold(
-      backgroundColor: splashBg,
-      body: SizedBox.expand(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: splashBg,
-            gradient: RadialGradient(
-              center: const Alignment(0, -0.18),
-              radius: 1.05,
-              colors: [
-                Color.lerp(splashBg, secondary, 0.28)!,
-                splashBg,
-                Color.lerp(splashBg, Colors.black, 0.26)!,
-              ],
-              stops: const [0.0, 0.56, 1.0],
-            ),
+    Widget heroCapabilityChip(IconData icon, String label) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.11),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.18),
+            width: 1,
           ),
-          child: Stack(
-            children: [
-              // Subtle decorative background rings (atmospheric depth, zero clutter)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: Center(
-                    child: Container(
-                      width: 640,
-                      height: 640,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.045),
-                          width: 1.2,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: accentColor),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Colors.white.withValues(alpha: 0.94),
               ),
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: Center(
-                    child: Container(
-                      width: 440,
-                      height: 440,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.06),
-                          width: 1,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            ),
+          ],
+        ),
+      );
+    }
 
-              SafeArea(
+    Widget buildHeroVisual({required bool isLandscape}) {
+      final logoSize = isLandscape ? 148.0 : 168.0;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: splashBg,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.lerp(splashBg, Colors.black, 0.14)!,
+              splashBg,
+              Color.lerp(splashBg, secondary, 0.42)!,
+            ],
+            stops: const [0.0, 0.48, 1.0],
+          ),
+        ),
+        child: Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            // Soft ambient top-left brand light orb
+            Positioned(
+              top: -90,
+              left: -80,
+              child: IgnorePointer(
+                child: Container(
+                  width: 300,
+                  height: 300,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        secondary.withValues(alpha: 0.36),
+                        secondary.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Soft ambient bottom-right accent glow
+            Positioned(
+              bottom: -110,
+              right: -70,
+              child: IgnorePointer(
+                child: Container(
+                  width: 320,
+                  height: 320,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        accentColor.withValues(alpha: 0.16),
+                        accentColor.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Subtle architectural circle line
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Center(
+                  child: Container(
+                    width: isLandscape ? 380 : 460,
+                    height: isLandscape ? 380 : 460,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.06),
+                        width: 1.2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            SafeArea(
+              top: !isLandscape,
+              bottom: false,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  isLandscape ? 36 : 32,
+                  isLandscape ? 32 : 14,
+                  isLandscape ? 36 : 32,
+                  isLandscape ? 32 : 30,
+                ),
                 child: Column(
-                  children: [
-                    // ── Top Bar: Translucent Glass Language Switcher ────────
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.10),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.18),
-                              ),
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (!isLandscape)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.16),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                glassLangChip('EN', 'en'),
-                                glassLangChip('සිං', 'si'),
-                                glassLangChip('தமிழ்', 'ta'),
-                              ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: accentColor,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Enterprise HR Portal',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white.withValues(alpha: 0.92),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.11),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.18),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              glassLangChip('EN', 'en'),
+                              glassLangChip('සිං', 'si'),
+                              glassLangChip('தமிழ்', 'ta'),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+
+                  const Spacer(),
+
+                  // Floating App Brand Emblem with soft halo
+                  ScaleTransition(
+                    scale: _logoScale,
+                    child: AnimatedBuilder(
+                      animation: _floatOffset,
+                      builder: (_, child) => Transform.translate(
+                        offset: Offset(0, _floatOffset.value),
+                        child: child,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.07),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            width: 1.2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.28),
+                              blurRadius: 34,
+                              offset: const Offset(0, 14),
+                            ),
+                          ],
+                        ),
+                        child: Image.asset(
+                          FlavorConfig.instance.splashLogoAsset,
+                          width: logoSize,
+                          height: logoSize,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(height: isLandscape ? 24 : 28),
+
+                  Text(
+                    'Welcome to ${FlavorConfig.instance.appName}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: isLandscape ? 28 : 32,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: -0.5,
+                      height: 1.15,
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Text(
+                      'Manage attendance, leave balances, and your employee profile in one workspace.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: isLandscape ? 14 : 15,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.white.withValues(alpha: 0.78),
+                        height: 1.45,
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(height: isLandscape ? 22 : 26),
+
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      heroCapabilityChip(
+                        Icons.qr_code_scanner_rounded,
+                        l10n.attendanceText,
+                      ),
+                      heroCapabilityChip(
+                        Icons.beach_access_outlined,
+                        l10n.leaveText,
+                      ),
+                      heroCapabilityChip(
+                        Icons.badge_outlined,
+                        l10n.profileText,
+                      ),
+                    ],
+                  ),
+
+                  const Spacer(),
+                ],
+              ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget buildSignInContent({required bool isLandscape}) {
+      return FadeTransition(
+        opacity: _bottomFade,
+        child: SlideTransition(
+          position: _bottomSlide,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: isLandscape ? 380 : 480),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (isLandscape) ...[
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TabletPillSegmentedControl<String>(
+                      compact: true,
+                      height: 40,
+                      selected: currentLang,
+                      options: const [
+                        TabletSegmentOption<String>(value: 'en', label: 'EN'),
+                        TabletSegmentOption<String>(value: 'si', label: 'සිං'),
+                        TabletSegmentOption<String>(value: 'ta', label: 'தமிழ்'),
+                      ],
+                      onChanged: (code) {
+                        localeProvider.setLocale(Locale(code));
+                        storage.setItem('lang', code);
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 36),
+                ],
+
+                Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: HRColors.brandLight,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: HRColors.brandBorder.withValues(alpha: 0.9),
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.verified_user_outlined,
+                        color: primary,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Employee Sign-In',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: HRColors.brandDarkText,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Continue securely with your organization account',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w500,
+                              color: HRColors.brandGreyText,
                             ),
                           ),
                         ],
                       ),
                     ),
+                  ],
+                ),
 
-                    // ── Centered Spotlight Login Card ───────────────────────
-                    Expanded(
-                      child: Center(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 28,
-                            vertical: 20,
-                          ),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 440),
-                            child: Container(
-                              padding: const EdgeInsets.fromLTRB(36, 40, 36, 36),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(28),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.16),
-                                  width: 1.1,
+                const SizedBox(height: 28),
+
+                // Prominent Executive SSO CTA Button
+                SizedBox(
+                  height: 60,
+                  child: ElevatedButton(
+                    onPressed: buttonDisable ? null : _ssoLogin,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: ctaBg,
+                      foregroundColor: ctaFg,
+                      elevation: 4,
+                      shadowColor: primary.withValues(alpha: 0.30),
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                    ),
+                    child: isLoading
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.4,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    accentColor,
+                                  ),
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.24),
-                                    blurRadius: 36,
-                                    offset: const Offset(0, 18),
-                                  ),
-                                ],
                               ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  // Animated Brand Logo
-                                  ScaleTransition(
-                                    scale: _logoScale,
-                                    child: AnimatedBuilder(
-                                      animation: _floatOffset,
-                                      builder: (_, child) => Transform.translate(
-                                        offset: Offset(0, _floatOffset.value),
-                                        child: child,
-                                      ),
-                                      child: Image.asset(
-                                        FlavorConfig.instance.splashLogoAsset,
-                                        width: 156,
-                                        height: 156,
-                                        fit: BoxFit.contain,
-                                      ),
-                                    ),
-                                  ),
-
-                                  const SizedBox(height: 22),
-
-                                  // Brand Name
-                                  Text(
-                                    FlavorConfig.instance.appName,
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.white,
-                                      letterSpacing: -0.2,
-                                    ),
-                                  ),
-
-                                  const SizedBox(height: 10),
-
-                                  // Subtle Brand Accent Divider
-                                  Container(
-                                    width: 44,
-                                    height: 3.5,
-                                    decoration: BoxDecoration(
-                                      color: accentColor,
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                  ),
-
-                                  const SizedBox(height: 30),
-
-                                  // Primary SSO Continue Button
-                                  FadeTransition(
-                                    opacity: _bottomFade,
-                                    child: SlideTransition(
-                                      position: _bottomSlide,
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [
-                                          SizedBox(
-                                            height: 56,
-                                            child: ElevatedButton(
-                                              onPressed: buttonDisable
-                                                  ? null
-                                                  : _ssoLogin,
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor: buttonBg,
-                                                foregroundColor: buttonFg,
-                                                side: isGaea
-                                                    ? const BorderSide(
-                                                        color:
-                                                            Color(0xFFFFE066),
-                                                        width: 1.2,
-                                                      )
-                                                    : BorderSide(
-                                                        color: Colors.white
-                                                            .withValues(
-                                                                alpha: 0.22),
-                                                        width: 1.1,
-                                                      ),
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(16),
-                                                ),
-                                                elevation: isGaea ? 8 : 4,
-                                                shadowColor: isGaea
-                                                    ? const Color(0xFFFFD700)
-                                                        .withValues(alpha: 0.35)
-                                                    : Colors.black.withValues(
-                                                        alpha: 0.45),
-                                              ),
-                                              child: isLoading
-                                                  ? SizedBox(
-                                                      width: 22,
-                                                      height: 22,
-                                                      child:
-                                                          CircularProgressIndicator(
-                                                        strokeWidth: 2.5,
-                                                        valueColor:
-                                                            AlwaysStoppedAnimation<
-                                                                Color>(
-                                                          isGaea
-                                                              ? const Color(
-                                                                  0xFF002F6C)
-                                                              : HRColors
-                                                                  .splashred,
-                                                        ),
-                                                      ),
-                                                    )
-                                                  : Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .center,
-                                                      children: [
-                                                        Text(
-                                                          AppLocalizations.of(
-                                                                  context)!
-                                                              .continueText,
-                                                          style: TextStyle(
-                                                            fontWeight:
-                                                                FontWeight.w800,
-                                                            color: buttonFg,
-                                                            fontSize: 16.5,
-                                                            letterSpacing: 0.4,
-                                                          ),
-                                                        ),
-                                                        const SizedBox(
-                                                            width: 10),
-                                                        Icon(
-                                                          Icons
-                                                              .arrow_forward_rounded,
-                                                          color: buttonFg,
-                                                          size: 21,
-                                                        ),
-                                                      ],
-                                                    ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 16),
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Icon(
-                                                Icons.verified_user_outlined,
-                                                size: 14,
-                                                color: Colors.white
-                                                    .withValues(alpha: 0.65),
-                                              ),
-                                              const SizedBox(width: 6),
-                                              Text(
-                                                'Secure Employee Sign-In',
-                                                style: TextStyle(
-                                                  fontSize: 12.5,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.70),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                              const SizedBox(width: 12),
+                              Text(
+                                'Signing in...',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: ctaFg,
+                                ),
                               ),
+                            ],
+                          )
+                        : Row(
+                            children: [
+                              const SizedBox(width: 34),
+                              Expanded(
+                                child: Text(
+                                  l10n.continueText,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    color: ctaFg,
+                                    fontSize: 16.5,
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  color: ctaArrowBg,
+                                  borderRadius: BorderRadius.circular(11),
+                                ),
+                                child: Icon(
+                                  Icons.arrow_forward_rounded,
+                                  color: ctaArrowFg,
+                                  size: 19,
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Subtle Enterprise Trust Bar
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: HRColors.brandLight.withValues(alpha: 0.75),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: HRColors.brandBorder.withValues(alpha: 0.8),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.lock_outline_rounded,
+                        size: 17,
+                        color: primary,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Protected by Single Sign-On (SSO) authentication',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: HRColors.brandDarkText.withValues(alpha: 0.8),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                if (versionLabel.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  Center(
+                    child: Text(
+                      versionLabel,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: HRColors.brandGreyText.withValues(alpha: 0.8),
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    // ── Landscape Tablet: Framed Floating Split Card on Soft Tinted Canvas ──
+    if (isLandscapeSplit) {
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness: Brightness.dark,
+        ),
+        child: Scaffold(
+          backgroundColor: HRColors.backgroundColor,
+          body: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: 1040,
+                    maxHeight: 620,
+                  ),
+                  child: Container(
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: HRColors.cardColor,
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(
+                        color: HRColors.brandBorder.withValues(alpha: 0.9),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: primary.withValues(alpha: 0.10),
+                          blurRadius: 36,
+                          offset: const Offset(0, 16),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 11,
+                          child: buildHeroVisual(isLandscape: true),
+                        ),
+                        Expanded(
+                          flex: 10,
+                          child: Container(
+                            color: HRColors.cardColor,
+                            alignment: Alignment.center,
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 40,
+                                vertical: 32,
+                              ),
+                              child: buildSignInContent(isLandscape: true),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
-
-                    // ── Bottom Version Footer ───────────────────────────────
-                    if (versionLabel.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 20),
-                        child: Text(
-                          versionLabel,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: accentColor.withValues(alpha: 0.88),
-                            letterSpacing: 0.4,
-                          ),
-                        ),
-                      ),
-                  ],
+                  ),
                 ),
               ),
-            ],
+            ),
           ),
+        ),
+      );
+    }
+
+    // ── Portrait Tablet: Rich Top Brand Hero + Elevated White Sign-In Sheet ─
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: splashBg,
+        body: Column(
+          children: [
+            // Top 58%: Edge-to-edge Brand Hero Canvas with crisp white status bar
+            Expanded(
+              flex: 58,
+              child: buildHeroVisual(isLandscape: false),
+            ),
+
+            // Bottom 42%: Crisp Elevated White Sign-In Sheet
+            Expanded(
+              flex: 42,
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: HRColors.cardColor,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(36),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.22),
+                      blurRadius: 30,
+                      offset: const Offset(0, -8),
+                    ),
+                  ],
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(36, 32, 36, 24),
+                      child: buildSignInContent(isLandscape: false),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
