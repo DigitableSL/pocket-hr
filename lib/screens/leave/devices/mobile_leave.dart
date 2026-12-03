@@ -635,10 +635,8 @@ class MobileLeaveState extends State<MobileLeave>
         child: RefreshIndicator(
           color: _maroon,
           onRefresh: () async {
-            await Future.wait([
-              _loadBalance(),
-              getMyLeaves(),
-            ]);
+            await _loadBalance();
+            await getMyLeaves();
           },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
