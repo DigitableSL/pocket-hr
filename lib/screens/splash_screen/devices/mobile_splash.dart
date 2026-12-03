@@ -172,71 +172,124 @@ class _MobileSplashState extends State<MobileSplash>
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = context.isTablet;
+    final logoSize = isTablet ? 196.0 : 160.0;
+    final splashBg = HRColors.splashred;
+    final glowColor = FlavorConfig.instance.secondaryColor;
+
     return WillPopScope(
       onWillPop: () async => true,
       child: Scaffold(
-        backgroundColor: HRColors.splashred,
-        body: Container(
-          color: HRColors.splashred,
-          child: Stack(
-            children: [
-              Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FadeTransition(
-                      opacity: _fadeAnimation,
-                      child: ScaleTransition(
-                        scale: _scaleAnimation,
-                        child: Image.asset(
-                          FlavorConfig.instance.splashLogoAsset,
-                          width: 160.0,
-                          height: 160.0,
-                          fit: BoxFit.contain,
+        backgroundColor: splashBg,
+        body: SizedBox.expand(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: splashBg,
+              gradient: isTablet
+                  ? RadialGradient(
+                      center: const Alignment(0, -0.08),
+                      radius: 0.95,
+                      colors: [
+                        Color.lerp(splashBg, glowColor, 0.22)!,
+                        splashBg,
+                        Color.lerp(splashBg, Colors.black, 0.22)!,
+                      ],
+                      stops: const [0.0, 0.55, 1.0],
+                    )
+                  : null,
+            ),
+            child: Stack(
+              children: [
+                if (isTablet)
+                  Center(
+                    child: IgnorePointer(
+                      child: Container(
+                        width: 420,
+                        height: 420,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.05),
+                            width: 1.2,
+                          ),
                         ),
                       ),
                     ),
-                    if (_statusText.isNotEmpty) ...[
-                      const SizedBox(height: 24),
-                      Text(
-                        _statusText,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
+                  ),
+                Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: ScaleTransition(
+                          scale: _scaleAnimation,
+                          child: Image.asset(
+                            FlavorConfig.instance.splashLogoAsset,
+                            width: logoSize,
+                            height: logoSize,
+                            fit: BoxFit.contain,
+                          ),
                         ),
                       ),
+                      if (_statusText.isNotEmpty) ...[
+                        const SizedBox(height: 28),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white.withValues(alpha: 0.85),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              _statusText,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.88),
+                                fontSize: isTablet ? 13.5 : 12.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              Positioned(
-                bottom: 20 + MediaQuery.of(context).padding.bottom,
-                left: 16,
-                right: 16,
-                child: FutureBuilder<PackageInfo>(
-                  future: PackageInfo.fromPlatform(),
-                  builder: (context, snapshot) {
-                    if (!snapshot.hasData) return const SizedBox.shrink();
-                    final info = snapshot.data!;
-                    final label = info.buildNumber.isNotEmpty
-                        ? 'v${info.version} (Build ${info.buildNumber})'
-                        : 'v${info.version}';
-                    return Center(
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          color: Colors.white.withOpacity(0.75),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: 0.3,
+                Positioned(
+                  bottom: 24 + MediaQuery.of(context).padding.bottom,
+                  left: 16,
+                  right: 16,
+                  child: FutureBuilder<PackageInfo>(
+                    future: PackageInfo.fromPlatform(),
+                    builder: (context, snapshot) {
+                      if (!snapshot.hasData) return const SizedBox.shrink();
+                      final info = snapshot.data!;
+                      final label = info.buildNumber.isNotEmpty
+                          ? 'v${info.version} (Build ${info.buildNumber})'
+                          : 'v${info.version}';
+                      return Center(
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.72),
+                            fontSize: isTablet ? 13 : 12,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 0.3,
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

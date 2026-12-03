@@ -31,9 +31,13 @@ class HRIntroductionState extends State<HRIntroduction> {
   @override
   Widget build(BuildContext context) {
     return isLogin
-        ? const ResponsiveLayout(mobileBody: MobileHome())
+        ? const ResponsiveLayout(
+            mobileBody: MobileHome(),
+            allowFullTabletWidth: true,
+          )
         : ResponsiveLayout(
             mobileBody: MobileIntro(),
+            allowFullTabletWidth: true,
           );
   }
 }
