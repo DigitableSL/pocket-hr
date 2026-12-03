@@ -643,17 +643,31 @@ class _MobileAttendanceState extends State<MobileAttendance>
     final l10n = AppLocalizations.of(context)!;
     int presentCount = 0;
     int lateInCount = 0;
+    int totalLateMinutes = 0;
     int totalWorkedMins = 0;
+    int hoursPerDay = 8;
 
     for (final it in items) {
       if (it.isOffday) continue;
-      
+
       final bp = it.boilerPlate;
+      final dynamic reqRaw = bp['required_hrs'] ??
+          bp['package']?['terms']?['working_hours'] ??
+          bp['working_hours'];
+      final parsedReq = reqRaw != null ? _toInt(reqRaw) : 0;
+      if (parsedReq > 0 && parsedReq <= 24) {
+        hoursPerDay = parsedReq;
+      }
+
       final inTime = bp['in_time_only']?.toString() ?? '';
-      
+      final dynamic rawLate = bp['lateMinutes'] ?? bp['late'];
+      final int lateMins = rawLate != null ? _toInt(rawLate) : 0;
+
       if (inTime.isNotEmpty && inTime != ' - ') {
         presentCount++;
-        if (inTime.contains(':')) {
+        if (lateMins > 0) {
+          lateInCount++;
+        } else if (rawLate == null && inTime.contains(':')) {
           final parts = inTime.split(':');
           final hh = int.tryParse(parts[0]) ?? 0;
           final mm = int.tryParse(parts[1]) ?? 0;
@@ -663,12 +677,17 @@ class _MobileAttendanceState extends State<MobileAttendance>
         }
       }
 
+      if (lateMins > 0) {
+        totalLateMinutes += lateMins;
+      }
+
       final workedRaw = bp['wrkd_hours_fmtd']?.toString() ?? '';
       final parsedMins = _parseWorkedMinutes(workedRaw);
       if (parsedMins > 0) {
         totalWorkedMins += parsedMins;
       } else {
-        final dynamic secondsVal = bp['workedSeconds'] ?? bp['worked_seconds'] ?? it.boilerPlate['worked_hours'];
+        final dynamic secondsVal =
+            bp['workedSeconds'] ?? bp['worked_seconds'] ?? bp['worked_hours'];
         if (secondsVal != null) {
           final secs = _toInt(secondsVal);
           totalWorkedMins += secs ~/ 60;
@@ -676,14 +695,25 @@ class _MobileAttendanceState extends State<MobileAttendance>
       }
     }
 
-    final totalWorkedHrs = totalWorkedMins ~/ 60;
-    final totalWorkedMinsPart = totalWorkedMins % 60;
-    final totalWorkedText = totalWorkedMinsPart > 0
-        ? "${totalWorkedHrs}h ${totalWorkedMinsPart}m"
-        : "${totalWorkedHrs}h";
+    // Floor total worked time to whole hours, formatted compactly as "1d 3h" / "2d" / "5h"
+    final int totalWorkedHrs = totalWorkedMins ~/ 60;
+    final int workedDays = totalWorkedHrs ~/ hoursPerDay;
+    final int remHrs = totalWorkedHrs % hoursPerDay;
+    final String workedText;
+    if (workedDays > 0 && remHrs > 0) {
+      workedText = '${workedDays}d ${remHrs}h';
+    } else if (workedDays > 0) {
+      workedText = '${workedDays}d';
+    } else {
+      workedText = '${remHrs}h';
+    }
 
-    Widget statTile(String label, String value, Color valColor) {
+    final double lateHours = totalLateMinutes / 60.0;
+    final String lateHoursText = '${lateHours.toStringAsFixed(1)}h';
+
+    Widget statTile(String label, String value, Color valColor, {int flex = 1}) {
       return Expanded(
+        flex: flex,
         child: Column(
           children: [
             AutoSizeText(
@@ -700,6 +730,7 @@ class _MobileAttendanceState extends State<MobileAttendance>
             AutoSizeText(
               value,
               maxLines: 1,
+              minFontSize: 11,
               style: TextStyle(
                 color: valColor,
                 fontWeight: FontWeight.w800,
@@ -713,7 +744,7 @@ class _MobileAttendanceState extends State<MobileAttendance>
 
     return Container(
       margin: const EdgeInsets.only(top: _g12),
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
       decoration: BoxDecoration(
         color: _burgundyLight,
         borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius),
@@ -721,10 +752,27 @@ class _MobileAttendanceState extends State<MobileAttendance>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          statTile(l10n.presentLabel.toUpperCase(), presentCount.toString(), const Color(0xFF2E7D32)),
-          statTile(l10n.absentsLabel.toUpperCase(), "00", _textGrey),
-          statTile(l10n.lateInLabel.toUpperCase(), lateInCount.toString().padLeft(2, '0'), _textGrey),
-          statTile(l10n.workingHrs.toUpperCase(), totalWorkedText, HRColors.brandAccent),
+          statTile(
+            l10n.presentLabel.toUpperCase(),
+            presentCount.toString(),
+            const Color(0xFF2E7D32),
+          ),
+          statTile(
+            l10n.lateInLabel.toUpperCase(),
+            lateInCount.toString().padLeft(2, '0'),
+            _textGrey,
+          ),
+          statTile(
+            'WORKED',
+            workedText,
+            HRColors.brandAccent,
+            flex: 2,
+          ),
+          statTile(
+            'LATE',
+            lateHoursText,
+            const Color(0xFFD97706),
+          ),
         ],
       ),
     );

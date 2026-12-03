@@ -703,6 +703,11 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
         ? metrics.totalLeaveAvailable.toInt().toString()
         : metrics.totalLeaveAvailable.toStringAsFixed(1);
 
+    final showOt = RegExp(r'\d+(?:\.\d+)?')
+        .allMatches(metrics.overtimeHours)
+        .any((m) => (double.tryParse(m.group(0) ?? '') ?? 0.0) > 0.0);
+    final showShortLeave = metrics.shortLeaveTotal > 0;
+
     return Column(
       children: [
         Row(
@@ -738,51 +743,57 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
             ),
           ],
         ),
-        const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text.rich(
-              TextSpan(
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: HRColors.brandGreyText,
-                ),
-                children: [
-                  const TextSpan(text: 'OT: '),
+        if (showOt || showShortLeave) ...[
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: (showOt && showShortLeave)
+                ? MainAxisAlignment.spaceBetween
+                : MainAxisAlignment.start,
+            children: [
+              if (showOt)
+                Text.rich(
                   TextSpan(
-                    text: metrics.overtimeHours,
                     style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: HRColors.brandDarkText,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: HRColors.brandGreyText,
                     ),
+                    children: [
+                      const TextSpan(text: 'OT: '),
+                      TextSpan(
+                        text: metrics.overtimeHours,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: HRColors.brandDarkText,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-            Text.rich(
-              TextSpan(
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: HRColors.brandGreyText,
                 ),
-                children: [
-                  const TextSpan(text: 'Short Leave: '),
+              if (showShortLeave)
+                Text.rich(
                   TextSpan(
-                    text:
-                        '${metrics.shortLeavesUsed} / ${metrics.shortLeaveTotal} used',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF0369A1),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: HRColors.brandGreyText,
                     ),
+                    children: [
+                      const TextSpan(text: 'Short Leave: '),
+                      TextSpan(
+                        text:
+                            '${metrics.shortLeavesUsed} / ${metrics.shortLeaveTotal} used',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0369A1),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-          ],
-        ),
+                ),
+            ],
+          ),
+        ],
       ],
     );
   }
