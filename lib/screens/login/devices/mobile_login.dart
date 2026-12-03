@@ -20,6 +20,8 @@ import 'package:cn_pocket_hr/services/fcm_service.dart';
 import 'package:cn_pocket_hr/services/security_service.dart';
 import 'package:cn_pocket_hr/services/secure_token_service.dart';
 import 'package:cn_pocket_hr/screens/location/location_permission_dialog.dart';
+import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
+import 'package:cn_pocket_hr/ui/break_points.dart';
 
 class MobileLogin extends StatefulWidget {
   const MobileLogin({Key? key}) : super(key: key);
@@ -73,7 +75,7 @@ class _MobileLoginState extends State<MobileLogin>
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    AdaptiveOrientation.applyDefault();
 
     _animController = AnimationController(
       vsync: this,
@@ -581,6 +583,352 @@ class _MobileLoginState extends State<MobileLogin>
     }
   }
 
+  Widget _buildTabletLogin(BuildContext context, BoxConstraints constraints) {
+    final primary = FlavorConfig.instance.primaryColor;
+    final isGaea = FlavorConfig.isGaea;
+    final isExpanded = constraints.maxWidth >= kExpandedMinWidth;
+    final localeProvider = Provider.of<LocaleProvider>(context);
+    final currentLang = localeProvider.locale?.languageCode ?? 'en';
+
+    final buttonBg = isGaea
+        ? const Color(0xFFFFD700)
+        : (primary == HRColors.splashbackgroundColor
+            ? const Color(0xFF486A85)
+            : primary);
+    final buttonFg = isGaea ? const Color(0xFF002F6C) : Colors.white;
+    final versionLabel =
+        [_appName, _appVersion].where((s) => s.isNotEmpty).join('  •  ');
+
+    Widget buildHeroFeature(IconData icon, String text) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                icon,
+                size: 18,
+                color: isGaea ? const Color(0xFFFFD700) : Colors.white,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                text,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white.withValues(alpha: 0.92),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final heroPane = Container(
+      decoration: BoxDecoration(
+        color: HRColors.splashbackgroundColor,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            HRColors.splashbackgroundColor,
+            Color.lerp(HRColors.splashbackgroundColor, Colors.black, 0.22)!,
+          ],
+        ),
+      ),
+      child: SafeArea(
+        right: !isExpanded,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 32),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ScaleTransition(
+                    scale: _logoScale,
+                    child: AnimatedBuilder(
+                      animation: _floatOffset,
+                      builder: (_, child) => Transform.translate(
+                        offset: Offset(0, _floatOffset.value),
+                        child: child,
+                      ),
+                      child: Image.asset(
+                        FlavorConfig.instance.splashLogoAsset,
+                        width: isExpanded ? 150 : 124,
+                        height: isExpanded ? 150 : 124,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    FlavorConfig.instance.appName,
+                    style: const TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  buildHeroFeature(
+                    Icons.qr_code_scanner_rounded,
+                    AppLocalizations.of(context)!.attendanceText,
+                  ),
+                  buildHeroFeature(
+                    Icons.beach_access_outlined,
+                    AppLocalizations.of(context)!.leaveText,
+                  ),
+                  buildHeroFeature(
+                    Icons.badge_outlined,
+                    AppLocalizations.of(context)!.profileText,
+                  ),
+                  if (versionLabel.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        versionLabel,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: isGaea
+                              ? const Color(0xFFFFD700)
+                              : HRColors.textYellow,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final authCard = FadeTransition(
+      opacity: _bottomFade,
+      child: SlideTransition(
+        position: _bottomSlide,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Card(
+            elevation: 3,
+            shadowColor: Colors.black.withValues(alpha: 0.08),
+            color: Colors.white,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: BorderSide(color: Colors.black.withValues(alpha: 0.06)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: HRColors.brandLight,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.lock_open_rounded,
+                          color: primary,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              FlavorConfig.instance.appName,
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                color: HRColors.brandDarkText,
+                              ),
+                            ),
+                            Text(
+                              AppLocalizations.of(context)!.continueText,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: HRColors.brandGreyText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 28),
+                  SizedBox(
+                    height: 54,
+                    child: ElevatedButton(
+                      onPressed: buttonDisable ? null : _ssoLogin,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: buttonBg,
+                        foregroundColor: buttonFg,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        elevation: 2,
+                      ),
+                      child: isLoading
+                          ? SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  isGaea
+                                      ? const Color(0xFF002F6C)
+                                      : HRColors.splashred,
+                                ),
+                              ),
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  AppLocalizations.of(context)!.continueText,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    color: buttonFg,
+                                    fontSize: 16,
+                                    letterSpacing: 0.4,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Icon(
+                                  Icons.arrow_forward_rounded,
+                                  color: buttonFg,
+                                  size: 20,
+                                ),
+                              ],
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  const Divider(height: 1, color: Color(0xFFF0ECEE)),
+                  const SizedBox(height: 20),
+                  SegmentedButton<String>(
+                    segments: const [
+                      ButtonSegment<String>(value: 'en', label: Text('EN')),
+                      ButtonSegment<String>(value: 'si', label: Text('සිං')),
+                      ButtonSegment<String>(value: 'ta', label: Text('தமிழ்')),
+                    ],
+                    selected: {currentLang},
+                    showSelectedIcon: false,
+                    style: ButtonStyle(
+                      backgroundColor: WidgetStateProperty.resolveWith((states) {
+                        if (states.contains(WidgetState.selected)) {
+                          return primary;
+                        }
+                        return HRColors.brandLight;
+                      }),
+                      foregroundColor: WidgetStateProperty.resolveWith((states) {
+                        if (states.contains(WidgetState.selected)) {
+                          return Colors.white;
+                        }
+                        return HRColors.brandDarkText;
+                      }),
+                      side: WidgetStatePropertyAll(
+                        BorderSide(color: primary.withValues(alpha: 0.14)),
+                      ),
+                      shape: WidgetStatePropertyAll(
+                        RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                    onSelectionChanged: (selection) {
+                      final code = selection.first;
+                      localeProvider.setLocale(Locale(code));
+                      storage.setItem('lang', code);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (isExpanded) {
+      return Scaffold(
+        backgroundColor: HRColors.backgroundColor,
+        body: Row(
+          children: [
+            Expanded(flex: 5, child: heroPane),
+            Expanded(
+              flex: 5,
+              child: SafeArea(
+                left: false,
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(32),
+                    child: authCard,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Medium (`600–839dp`): Branded top hero + elevated sign-in card below
+    return Scaffold(
+      backgroundColor: HRColors.backgroundColor,
+      body: Column(
+        children: [
+          Expanded(flex: 4, child: heroPane),
+          Expanded(
+            flex: 5,
+            child: SafeArea(
+              top: false,
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(24),
+                  child: authCard,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_autoRedirecting) {
@@ -601,164 +949,172 @@ class _MobileLoginState extends State<MobileLogin>
 
     return WillPopScope(
       onWillPop: () async => true,
-      child: Scaffold(
-        backgroundColor: HRColors.splashbackgroundColor,
-        body: SafeArea(
-          child: Stack(
-            children: [
-              // ── Logo: slightly above center, scale + float animations ────
-              Align(
-                alignment: const Alignment(0, -0.35),
-                child: ScaleTransition(
-                  scale: _logoScale,
-                  child: AnimatedBuilder(
-                    animation: _floatOffset,
-                    builder: (_, child) => Transform.translate(
-                      offset: Offset(0, _floatOffset.value),
-                      child: child,
-                    ),
-                    child: Image.asset(
-                      FlavorConfig.instance.splashLogoAsset,
-                      width: 160.0,
-                      height: 160.0,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-              ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth >= kCompactMaxWidth) {
+            return _buildTabletLogin(context, constraints);
+          }
 
-              // ── Bottom panel: slides + fades in after logo ───────────────
-              Align(
-                alignment: const Alignment(0, 0.95),
-                child: FadeTransition(
-                  opacity: _bottomFade,
-                  child: SlideTransition(
-                    position: _bottomSlide,
-                    child: Padding(
-                      padding:
-                          EdgeInsets.fromLTRB(24, 0, 24, 28 + bottomPadding),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          // SSO Login button — centered, wide
-                          Builder(
-                            builder: (context) {
-                              final isGaea = FlavorConfig.isGaea;
-                              final buttonBg = isGaea
-                                  ? const Color(0xFFFFD700)
-                                  : (primary == HRColors.splashbackgroundColor
-                                      ? const Color(0xFF486A85)
-                                      : primary);
-                              final buttonFg = isGaea
-                                  ? const Color(0xFF002F6C)
-                                  : Colors.white;
-
-                              return SizedBox(
-                                width: size.width * 0.90,
-                                height: 52,
-                                child: ElevatedButton(
-                                  onPressed: buttonDisable ? null : _ssoLogin,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: buttonBg,
-                                    foregroundColor: buttonFg,
-                                    side: isGaea
-                                        ? const BorderSide(
-                                            color: Color(0xFFFFE066),
-                                            width: 1.2,
-                                          )
-                                        : (primary == HRColors.splashbackgroundColor
-                                            ? BorderSide(
-                                                color: Colors.white
-                                                    .withValues(alpha: 0.25),
-                                                width: 1.2,
-                                              )
-                                            : null),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    elevation: isGaea ? 6 : 4,
-                                    shadowColor: isGaea
-                                        ? const Color(0xFFFFD700)
-                                            .withValues(alpha: 0.35)
-                                        : Colors.black.withValues(alpha: 0.9),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 28,
-                                      vertical: 14,
-                                    ),
-                                  ),
-                                  child: isLoading
-                                      ? SizedBox(
-                                          width: 22,
-                                          height: 22,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2.5,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                              isGaea
-                                                  ? const Color(0xFF002F6C)
-                                                  : HRColors.splashred,
-                                            ),
-                                          ),
-                                        )
-                                      : Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            AutoSizeText(
-                                              AppLocalizations.of(context)!
-                                                  .continueText,
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.w900,
-                                                color: buttonFg,
-                                                fontSize: 16,
-                                                letterSpacing: 0.5,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Icon(
-                                              Icons.arrow_forward_rounded,
-                                              color: buttonFg,
-                                              size: 22,
-                                            ),
-                                          ],
-                                        ),
-                                ),
-                              );
-                            },
-                          ),
-
-                          const SizedBox(height: 18),
-
-                          // Language picker
-                          langPicker(),
-
-                          const SizedBox(height: 16),
-
-                          // App name + version — centered at bottom
-                          Center(
-                            child: Text(
-                              [_appName, _appVersion]
-                                  .where((s) => s.isNotEmpty)
-                                  .join('  •  '),
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: FlavorConfig.isGaea
-                                    ? const Color(0xFFFFD700)
-                                    : HRColors.textYellow,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.4,
-                              ),
-                            ),
-                          ),
-                        ],
+          return Scaffold(
+            backgroundColor: HRColors.splashbackgroundColor,
+            body: SafeArea(
+              child: Stack(
+                children: [
+                  // ── Logo: slightly above center, scale + float animations ────
+                  Align(
+                    alignment: const Alignment(0, -0.35),
+                    child: ScaleTransition(
+                      scale: _logoScale,
+                      child: AnimatedBuilder(
+                        animation: _floatOffset,
+                        builder: (_, child) => Transform.translate(
+                          offset: Offset(0, _floatOffset.value),
+                          child: child,
+                        ),
+                        child: Image.asset(
+                          FlavorConfig.instance.splashLogoAsset,
+                          width: 160.0,
+                          height: 160.0,
+                          fit: BoxFit.contain,
+                        ),
                       ),
                     ),
                   ),
-                ),
+
+                  // ── Bottom panel: slides + fades in after logo ───────────────
+                  Align(
+                    alignment: const Alignment(0, 0.95),
+                    child: FadeTransition(
+                      opacity: _bottomFade,
+                      child: SlideTransition(
+                        position: _bottomSlide,
+                        child: Padding(
+                          padding:
+                              EdgeInsets.fromLTRB(24, 0, 24, 28 + bottomPadding),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              // SSO Login button — centered, wide
+                              Builder(
+                                builder: (context) {
+                                  final isGaea = FlavorConfig.isGaea;
+                                  final buttonBg = isGaea
+                                      ? const Color(0xFFFFD700)
+                                      : (primary == HRColors.splashbackgroundColor
+                                          ? const Color(0xFF486A85)
+                                          : primary);
+                                  final buttonFg = isGaea
+                                      ? const Color(0xFF002F6C)
+                                      : Colors.white;
+
+                                  return SizedBox(
+                                    width: size.width * 0.90,
+                                    height: 52,
+                                    child: ElevatedButton(
+                                      onPressed: buttonDisable ? null : _ssoLogin,
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: buttonBg,
+                                        foregroundColor: buttonFg,
+                                        side: isGaea
+                                            ? const BorderSide(
+                                                color: Color(0xFFFFE066),
+                                                width: 1.2,
+                                              )
+                                            : (primary == HRColors.splashbackgroundColor
+                                                ? BorderSide(
+                                                    color: Colors.white
+                                                        .withValues(alpha: 0.25),
+                                                    width: 1.2,
+                                                  )
+                                                : null),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(16),
+                                        ),
+                                        elevation: isGaea ? 6 : 4,
+                                        shadowColor: isGaea
+                                            ? const Color(0xFFFFD700)
+                                                .withValues(alpha: 0.35)
+                                            : Colors.black.withValues(alpha: 0.9),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 28,
+                                          vertical: 14,
+                                        ),
+                                      ),
+                                      child: isLoading
+                                          ? SizedBox(
+                                              width: 22,
+                                              height: 22,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2.5,
+                                                valueColor:
+                                                    AlwaysStoppedAnimation<Color>(
+                                                  isGaea
+                                                      ? const Color(0xFF002F6C)
+                                                      : HRColors.splashred,
+                                                ),
+                                              ),
+                                            )
+                                          : Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                AutoSizeText(
+                                                  AppLocalizations.of(context)!
+                                                      .continueText,
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.w900,
+                                                    color: buttonFg,
+                                                    fontSize: 16,
+                                                    letterSpacing: 0.5,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Icon(
+                                                  Icons.arrow_forward_rounded,
+                                                  color: buttonFg,
+                                                  size: 22,
+                                                ),
+                                              ],
+                                            ),
+                                    ),
+                                  );
+                                },
+                              ),
+
+                              const SizedBox(height: 18),
+
+                              // Language picker
+                              langPicker(),
+
+                              const SizedBox(height: 16),
+
+                              // App name + version — centered at bottom
+                              Center(
+                                child: Text(
+                                  [_appName, _appVersion]
+                                      .where((s) => s.isNotEmpty)
+                                      .join('  •  '),
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: FlavorConfig.isGaea
+                                        ? const Color(0xFFFFD700)
+                                        : HRColors.textYellow,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.4,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }

@@ -15,6 +15,7 @@ class _HRHomeState extends State<HRHome> {
   Widget build(BuildContext context) {
     return const ResponsiveLayout(
       mobileBody: MobileHome(),
+      allowFullTabletWidth: true,
     );
   }
 }

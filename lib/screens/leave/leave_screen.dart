@@ -16,6 +16,7 @@ class _HRLeaveState extends State<HRLeave> {
   Widget build(BuildContext context) {
     return const ResponsiveLayout(
       mobileBody: MobileLeave(),
+      allowFullTabletWidth: true,
     );
   }
 }

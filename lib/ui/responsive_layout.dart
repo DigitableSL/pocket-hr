@@ -6,10 +6,16 @@ class ResponsiveLayout extends StatelessWidget {
     Key? key,
     required this.mobileBody,
     this.tabletBody,
+    this.allowFullTabletWidth = false,
   }) : super(key: key);
 
   final Widget mobileBody;
   final Widget? tabletBody;
+
+  /// When true, [mobileBody] handles Medium (`>= 600dp`) and Expanded (`>= 840dp`)
+  /// adaptive layouts internally and receives the full tablet width without being
+  /// boxed into a `600dp` centered phone column.
+  final bool allowFullTabletWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +24,9 @@ class ResponsiveLayout extends StatelessWidget {
         if (constraints.maxWidth >= TabletBreakePoint) {
           if (tabletBody != null) {
             return tabletBody!;
+          }
+          if (allowFullTabletWidth) {
+            return mobileBody;
           }
           final mediaQuery = MediaQuery.of(context);
           final constrainedWidth =
@@ -47,4 +56,3 @@ class ResponsiveLayout extends StatelessWidget {
     );
   }
 }
-

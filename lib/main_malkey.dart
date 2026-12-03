@@ -2,6 +2,7 @@ import 'package:cn_pocket_hr/config/firebase_options_malkey.dart';
 import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:cn_pocket_hr/helpers/http_override.dart';
 import 'package:cn_pocket_hr/main.dart'; // Ensure this points to your app widget
+import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,10 +17,7 @@ Future<void> main() async {
   // 2. Run initialization tasks
   setupHttpOverride();
   
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp, 
-    DeviceOrientation.portraitDown,
-  ]);
+  await AdaptiveOrientation.applyDefault();
 
   if (Firebase.apps.isEmpty) {
     await Firebase.initializeApp(options: MalkeyFirebaseOptions.currentPlatform);

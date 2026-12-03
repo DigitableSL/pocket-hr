@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:cn_pocket_hr/screens/login/login_screen.dart';
+import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
 
 class MobileIntro extends StatefulWidget {
   const MobileIntro({Key? key}) : super(key: key);
@@ -21,7 +22,7 @@ class _MobileIntroState extends State<MobileIntro> with SingleTickerProviderStat
   void initState() {
     super.initState();
 
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    AdaptiveOrientation.applyDefault();
 
     _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat();
 

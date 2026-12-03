@@ -19,6 +19,7 @@ import 'package:cn_pocket_hr/models/hr/leave_model.dart';
 import 'package:cn_pocket_hr/models/hr/me_model.dart';
 
 import 'package:cn_pocket_hr/screens/leave/devices/mobile_leave_request_page.dart';
+import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
 
 class MobileLeave extends StatefulWidget {
   const MobileLeave({Key? key}) : super(key: key);
@@ -266,7 +267,7 @@ class MobileLeaveState extends State<MobileLeave>
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    AdaptiveOrientation.applyDefault();
     _tab = TabController(length: 4, vsync: this);
     _tab.addListener(() {
       if (!_tab.indexIsChanging) {
@@ -493,8 +494,320 @@ class MobileLeaveState extends State<MobileLeave>
     return _capitalize(raw);
   }
 
+  Widget _tabletSectionCard({
+    required String title,
+    required IconData icon,
+    required Widget child,
+    Widget? trailing,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: HRColors.brandLight,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 18, color: _maroon),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: HRColors.brandDarkText,
+                  ),
+                ),
+              ),
+              if (trailing != null) trailing,
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: Color(0xFFF0ECEE)),
+          const SizedBox(height: 14),
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabletLeave(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isExpanded = context.isExpanded;
+
+    final historyFilterBar = SegmentedButton<String>(
+      segments: [
+        ButtonSegment<String>(
+          value: 'all',
+          label: Text(_getTabLabel(l10n.allLabel), maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+        ButtonSegment<String>(
+          value: 'approved',
+          label: Text(_getTabLabel(l10n.approvedLable), maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+        ButtonSegment<String>(
+          value: 'pending',
+          label: Text(_getTabLabel(l10n.pendindingLable), maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+        ButtonSegment<String>(
+          value: 'rejected',
+          label: Text(_getTabLabel(l10n.rejectedLable), maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+      ],
+      selected: {_historyFilter},
+      showSelectedIcon: false,
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return _maroon;
+          return HRColors.brandLight;
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return Colors.white;
+          return _maroon;
+        }),
+        side: WidgetStatePropertyAll(
+          BorderSide(color: _maroon.withValues(alpha: 0.14)),
+        ),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+        ),
+      ),
+      onSelectionChanged: (selection) {
+        final next = selection.first;
+        final idx = switch (next) {
+          'approved' => 1,
+          'pending' => 2,
+          'rejected' => 3,
+          _ => 0,
+        };
+        setState(() {
+          _historyFilter = next;
+          if (_tab.index != idx) {
+            _tab.index = idx;
+          }
+        });
+      },
+    );
+
+    final requestFormWidget = MobileLeaveRequestPage(
+      isEdit: false,
+      initial: null,
+      isEmbed: true,
+      onSuccess: () {
+        _loadBalance();
+        getMyLeaves();
+        if (!isExpanded && mounted) {
+          setState(() {
+            _activeMainTab = 1;
+          });
+        }
+      },
+    );
+
+    return Scaffold(
+      key: _scaffoldKey,
+      backgroundColor: _pageBg,
+      body: SafeArea(
+        child: RefreshIndicator(
+          color: _maroon,
+          onRefresh: () async {
+            await Future.wait([
+              _loadBalance(),
+              getMyLeaves(),
+            ]);
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ── Tablet Header ─────────────────────────────────────────
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.leaveText,
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: HRColors.brandDarkText,
+                        ),
+                      ),
+                    ),
+                    ValueListenableBuilder<int>(
+                      valueListenable: FCMService.unreadCount,
+                      builder: (context, count, _) => Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: Colors.black.withValues(alpha: 0.06),
+                          ),
+                        ),
+                        child: IconButton(
+                          onPressed: () async {
+                            await Navigator.pushNamed(
+                                context, HRNotifications.routeName);
+                            await FCMService.loadUnreadCount();
+                          },
+                          icon: Badge(
+                            isLabelVisible: count > 0,
+                            label: Text(count > 99 ? '99+' : '$count'),
+                            child: Icon(
+                              Icons.notifications_outlined,
+                              color: _maroon,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 12),
+
+                // ── Full-Width Leave Balance Strip ────────────────────────
+                _leaveBalanceSummary(),
+
+                const SizedBox(height: 18),
+
+                // ── Expanded (`>= 840dp`): Split-Pane Request + History ───
+                if (isExpanded)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 5,
+                        child: _tabletSectionCard(
+                          title: l10n.leaveRequest,
+                          icon: Icons.edit_calendar_outlined,
+                          child: requestFormWidget,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        flex: 6,
+                        child: _tabletSectionCard(
+                          title: l10n.leaveHistory,
+                          icon: Icons.history_rounded,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              historyFilterBar,
+                              const SizedBox(height: 12),
+                              showLeave(),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                else ...[
+                  // ── Medium (`600–839dp`): Segmented Mode Switch + Card ──
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<int>(
+                      segments: [
+                        ButtonSegment<int>(
+                          value: 0,
+                          icon: const Icon(Icons.edit_calendar_outlined, size: 18),
+                          label: Text(l10n.leaveRequest),
+                        ),
+                        ButtonSegment<int>(
+                          value: 1,
+                          icon: const Icon(Icons.history_rounded, size: 18),
+                          label: Text(l10n.leaveHistory),
+                        ),
+                      ],
+                      selected: {_activeMainTab},
+                      showSelectedIcon: false,
+                      style: ButtonStyle(
+                        backgroundColor: WidgetStateProperty.resolveWith((s) {
+                          if (s.contains(WidgetState.selected)) return _maroon;
+                          return Colors.white;
+                        }),
+                        foregroundColor: WidgetStateProperty.resolveWith((s) {
+                          if (s.contains(WidgetState.selected)) {
+                            return Colors.white;
+                          }
+                          return _maroon;
+                        }),
+                        side: WidgetStatePropertyAll(
+                          BorderSide(color: _maroon.withValues(alpha: 0.16)),
+                        ),
+                        shape: WidgetStatePropertyAll(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                      onSelectionChanged: (selection) {
+                        setState(() {
+                          _activeMainTab = selection.first;
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  if (_activeMainTab == 0)
+                    _tabletSectionCard(
+                      title: l10n.leaveRequest,
+                      icon: Icons.edit_calendar_outlined,
+                      child: requestFormWidget,
+                    )
+                  else
+                    _tabletSectionCard(
+                      title: l10n.leaveHistory,
+                      icon: Icons.history_rounded,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          historyFilterBar,
+                          const SizedBox(height: 12),
+                          showLeave(),
+                        ],
+                      ),
+                    ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (context.isTablet) {
+      return _buildTabletLeave(context);
+    }
+
     return Scaffold(
       key: _scaffoldKey,
       extendBody: true,

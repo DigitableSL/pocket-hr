@@ -14,6 +14,7 @@ class HRLoginState extends State<HRLogin> {
   Widget build(BuildContext context) {
     return const ResponsiveLayout(
       mobileBody: MobileLogin(),
+      allowFullTabletWidth: true,
     );
   }
 }

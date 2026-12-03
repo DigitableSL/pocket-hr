@@ -13,6 +13,7 @@ on:
           - malkey
           - mahajana
           - digitable
+          - gaea
       firebase_groups:
         description: 'Firebase tester group alias(es), comma-separated'
         required: false
@@ -83,8 +84,22 @@ jobs:
           BUILD_NAME="${BUILD_NAME:-1.0.0}"
           BUILD_NUMBER="${{ github.run_number }}"
 
+          case "$TENANT" in
+            domex)     PACKAGE_NAME="io.digitable.go.domex.human" ;;
+            malkey)    PACKAGE_NAME="io.digitable.go.malkey.human" ;;
+            mahajana)  PACKAGE_NAME="io.digitable.go.mahajana.human" ;;
+            digitable) PACKAGE_NAME="asia.ceynet.human.pocket" ;;
+            gaea)      PACKAGE_NAME="io.digitable.go.gaea.human" ;;
+            *)         PACKAGE_NAME="io.digitable.go.domex.human" ;;
+          esac
+
           GS_FILE="android/app/src/${TENANT}/google-services.json"
-          APP_ID=$(jq -r '.client[0].client_info.mobilesdk_app_id' "$GS_FILE")
+          APP_ID=$(jq -r --arg pkg "$PACKAGE_NAME" \
+            '.client[] | select(.client_info.android_client_info.package_name == $pkg) | .client_info.mobilesdk_app_id' \
+            "$GS_FILE" | head -n1)
+          if [ -z "$APP_ID" ] || [ "$APP_ID" = "null" ]; then
+            APP_ID=$(jq -r '.client[0].client_info.mobilesdk_app_id' "$GS_FILE")
+          fi
           COMMIT_SHORT=$(git rev-parse --short HEAD)
           COMMIT_MSG=$(git log -1 --pretty=%s)
           HAS_FIREBASE="false"

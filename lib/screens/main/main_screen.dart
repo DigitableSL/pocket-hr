@@ -15,6 +15,9 @@ import 'package:cn_pocket_hr/helpers/design_config.dart';
 import 'package:cn_pocket_hr/helpers/liquid_side_menu.dart';
 import 'package:cn_pocket_hr/services/fcm_service.dart';
 import 'package:cn_pocket_hr/services/security_service.dart';
+import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
+import 'package:cn_pocket_hr/ui/break_points.dart';
+import 'package:cn_pocket_hr/ui/tablet_navigation_shell.dart';
 import 'package:line_icons/line_icons.dart';
 
 class HRMain extends StatefulWidget {
@@ -48,9 +51,7 @@ class _HRMainState extends State<HRMain> with WidgetsBindingObserver {
 
     selectedIndex = widget.id ?? 0;
 
-    SystemChrome.setPreferredOrientations(
-      [DeviceOrientation.portraitUp],
-    );
+    AdaptiveOrientation.applyDefault();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final isClean = await SecurityService.verifyDeviceSecurity(context: context);
@@ -101,52 +102,64 @@ class _HRMainState extends State<HRMain> with WidgetsBindingObserver {
           systemNavigationBarIconBrightness: Brightness.dark,
           systemNavigationBarContrastEnforced: false,
         ),
-        child: LiquidSideMenu(
-          menu: DesignConfig.drawerContent(_scaffoldKey, context),
-          child: Scaffold(
-            key: _scaffoldKey,
-            extendBody: true,
-            backgroundColor: Colors.transparent,
-            body: fragments[selectedIndex],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth >= kCompactMaxWidth) {
+              return TabletNavigationShell(
+                selectedIndex: selectedIndex,
+                onDestinationSelected: updateTabSelection,
+                body: fragments[selectedIndex],
+              );
+            }
 
-            // Bubble-style bottom navigation (white pill)
-            bottomNavigationBar: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Container(
-                  height: 64,
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    color: HRColors.bottomNavBarBgColor,
-                    borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Color(0x24000000),
-                          blurRadius: 24,
-                          offset: Offset(0, 10)),
-                    ],
-                  ),
-                  child: Stack(
-                    children: [
-                      Row(
-                        children: [
-                          _navItem(LineIcons.qrcode,
-                              AppLocalizations.of(context)!.punchText, 0),
-                          _navItem(LineIcons.umbrellaBeach,
-                              AppLocalizations.of(context)!.leaveText, 1),
-                          _navItem(LineIcons.calendarCheck,
-                              AppLocalizations.of(context)!.attendanceText, 2),
-                          _navItem(LineIcons.userCircle,
-                              AppLocalizations.of(context)!.profileText, 3),
+            return LiquidSideMenu(
+              menu: DesignConfig.drawerContent(_scaffoldKey, context),
+              child: Scaffold(
+                key: _scaffoldKey,
+                extendBody: true,
+                backgroundColor: Colors.transparent,
+                body: fragments[selectedIndex],
+
+                // Bubble-style bottom navigation (white pill)
+                bottomNavigationBar: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: Container(
+                      height: 64,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        color: HRColors.bottomNavBarBgColor,
+                        borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius),
+                        boxShadow: const [
+                          BoxShadow(
+                              color: Color(0x24000000),
+                              blurRadius: 24,
+                              offset: Offset(0, 10)),
                         ],
                       ),
-                    ],
+                      child: Stack(
+                        children: [
+                          Row(
+                            children: [
+                              _navItem(LineIcons.qrcode,
+                                  AppLocalizations.of(context)!.punchText, 0),
+                              _navItem(LineIcons.umbrellaBeach,
+                                  AppLocalizations.of(context)!.leaveText, 1),
+                              _navItem(LineIcons.calendarCheck,
+                                  AppLocalizations.of(context)!.attendanceText, 2),
+                              _navItem(LineIcons.userCircle,
+                                  AppLocalizations.of(context)!.profileText, 3),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

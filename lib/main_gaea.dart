@@ -1,6 +1,8 @@
+import 'package:cn_pocket_hr/config/firebase_options_gaea.dart';
 import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:cn_pocket_hr/helpers/http_override.dart';
 import 'package:cn_pocket_hr/main.dart';
+import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -16,20 +18,10 @@ Future<void> main() async {
   // 2. Run initialization tasks
   setupHttpOverride();
 
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+  await AdaptiveOrientation.applyDefault();
 
-  // Safe Firebase initialization:
-  // Since GAEA does not have a Firebase project configured yet, we safely skip
-  // or catch errors so the app starts cleanly without any crash.
-  try {
-    if (Firebase.apps.isNotEmpty) {
-      debugPrint('Firebase is already initialized');
-    }
-  } catch (e) {
-    debugPrint('Firebase setup skipped for GAEA: $e');
+  if (Firebase.apps.isEmpty) {
+    await Firebase.initializeApp(options: GaeaFirebaseOptions.currentPlatform);
   }
 
   // 3. Define GAEA branding & colors (Derived from https://arcanaconsult.com/)
@@ -49,7 +41,7 @@ Future<void> main() async {
     packageName: defaultTargetPlatform == TargetPlatform.iOS
         ? 'io.digitable.go.gaea.human'
         : 'io.digitable.go.gaea.human',
-    splashLogoAsset: 'assets/images/gaea_crown_icon.png',
+    splashLogoAsset: 'assets/images/gaea_app_logo.png',
     primaryColor: primary,
     secondaryColor: secondary,
     morningBg: 'assets/images/malkey-banner.jpg',

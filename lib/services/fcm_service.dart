@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cn_pocket_hr/api/api_client.dart';
 import 'package:cn_pocket_hr/config/firebase_options_digitable.dart';
 import 'package:cn_pocket_hr/config/firebase_options_domex.dart';
+import 'package:cn_pocket_hr/config/firebase_options_gaea.dart';
 import 'package:cn_pocket_hr/config/firebase_options_mahajana.dart';
 import 'package:cn_pocket_hr/config/firebase_options_malkey.dart';
 import 'package:cn_pocket_hr/config/flavor_config.dart';
@@ -77,8 +78,7 @@ Future<void> _firebaseBackgroundMessageHandler(RemoteMessage message) async {
       } else if (packageName == 'io.digitable.go.malkey.human') {
         options = MalkeyFirebaseOptions.currentPlatform;
       } else if (packageName == 'io.digitable.go.gaea.human') {
-        // GAEA does not have a Firebase project yet
-        return;
+        options = GaeaFirebaseOptions.currentPlatform;
       } else {
         options = DigitableFirebaseOptions.currentPlatform;
       }

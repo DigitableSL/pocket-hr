@@ -1,6 +1,7 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cn_pocket_hr/config/firebase_options_digitable.dart';
 import 'package:cn_pocket_hr/config/firebase_options_domex.dart';
+import 'package:cn_pocket_hr/config/firebase_options_gaea.dart';
 import 'package:cn_pocket_hr/config/firebase_options_mahajana.dart';
 import 'package:cn_pocket_hr/config/firebase_options_malkey.dart';
 import 'package:cn_pocket_hr/config/flavor_config.dart';
@@ -18,12 +19,12 @@ import 'package:cn_pocket_hr/providers/locale_provider.dart';
 import 'package:cn_pocket_hr/routes.dart';
 import 'package:provider/provider.dart';
 import 'package:cn_pocket_hr/providers/connection_provider.dart';
+import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   setupHttpOverride();
-  SystemChrome.setPreferredOrientations(
-      [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+  AdaptiveOrientation.applyDefault();
 
   // Enable true edge-to-edge: status bar and notch area are fully seamless without shadows
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -49,7 +50,7 @@ Future<void> main() async {
   } else if (packageName == 'io.digitable.go.malkey.human') {
     options = MalkeyFirebaseOptions.currentPlatform;
   } else if (packageName == 'io.digitable.go.gaea.human') {
-    options = null; // GAEA has no Firebase project configured yet
+    options = GaeaFirebaseOptions.currentPlatform;
   } else {
     options = DigitableFirebaseOptions.currentPlatform;
   }
@@ -248,7 +249,7 @@ Future<void> main() async {
         appName: 'GAEA HR',
         apiBaseUrl: 'https://api.human.go.digitable.io/human/v2/api',
         packageName: packageName,
-        splashLogoAsset: 'assets/images/gaea_crown_icon.png',
+        splashLogoAsset: 'assets/images/gaea_app_logo.png',
         primaryColor: primary,
         secondaryColor: secondary,
         morningBg: 'assets/images/malkey-banner.jpg',

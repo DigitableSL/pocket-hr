@@ -39,6 +39,7 @@ if [ -n "$DART_DEFINES" ]; then
   if echo "$DECODED" | grep -qi "digitable"; then FLAVOR="digitable"; fi
   if echo "$DECODED" | grep -qi "mahajana";  then FLAVOR="mahajana"; fi
   if echo "$DECODED" | grep -qi "malkey";    then FLAVOR="malkey"; fi
+  if echo "$DECODED" | grep -qi "gaea";      then FLAVOR="gaea"; fi
 fi
 
 # Fallback: match on bundle identifier
@@ -47,6 +48,7 @@ if [ -z "$FLAVOR" ]; then
     *domex*)    FLAVOR="domex"    ;;
     *mahajana*) FLAVOR="mahajana" ;;
     *malkey*)   FLAVOR="malkey"   ;;
+    *gaea*)     FLAVOR="gaea"     ;;
     *)          FLAVOR="digitable" ;;
   esac
 fi

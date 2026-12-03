@@ -35,7 +35,28 @@ class MobileSummaryDashboard extends StatefulWidget {
 
 class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
   bool _showFullCalendar = false;
+  bool _calendarModeInitialized = false;
   int? _selectedDayNumber;
+
+  Widget _tabletSurfaceCard(Widget child) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,35 +72,100 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
       return const SizedBox.shrink();
     }
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 1. Contextual Alert Card(s) (only if backend returned alerts)
-          if (summary.alerts.isNotEmpty) ...[
-            for (int i = 0; i < summary.alerts.length; i++) ...[
-              _buildAlertCard(summary.alerts[i], brandPrimary),
-              SizedBox(height: i == summary.alerts.length - 1 ? 14 : 8),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWidePane = constraints.maxWidth >= 680;
+        if (isWidePane && !_calendarModeInitialized) {
+          _showFullCalendar = true;
+          _calendarModeInitialized = true;
+        }
+
+        if (isWidePane) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 1. Contextual Alerts full-width banner strip
+              if (summary.alerts.isNotEmpty) ...[
+                for (int i = 0; i < summary.alerts.length; i++) ...[
+                  _buildAlertCard(summary.alerts[i], brandPrimary),
+                  SizedBox(height: i == summary.alerts.length - 1 ? 16 : 8),
+                ],
+              ],
+
+              // 2. Two-Column Bento Grid: Left (Today + Monthly KPIs), Right (Full-Month Roster)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _tabletSurfaceCard(
+                          _buildTodayStatusCard(summary, brandPrimary),
+                        ),
+                        const SizedBox(height: 16),
+                        _tabletSurfaceCard(
+                          _buildMonthlySummaryCard(
+                            summary.quickMetrics,
+                            brandPrimary,
+                            brandLight,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (summary.calendar.days.isNotEmpty) ...[
+                    const SizedBox(width: 16),
+                    Expanded(
+                      flex: 6,
+                      child: _tabletSurfaceCard(
+                        _buildRosterCard(
+                          context,
+                          summary.calendar,
+                          brandPrimary,
+                          brandLight,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ],
-          ],
+          );
+        }
 
-          // 2. Today's Status Section (flat, edge-aligned)
-          _buildTodayStatusCard(summary, brandPrimary),
-          _sectionDivider(),
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 1. Contextual Alert Card(s) (only if backend returned alerts)
+              if (summary.alerts.isNotEmpty) ...[
+                for (int i = 0; i < summary.alerts.length; i++) ...[
+                  _buildAlertCard(summary.alerts[i], brandPrimary),
+                  SizedBox(height: i == summary.alerts.length - 1 ? 14 : 8),
+                ],
+              ],
 
-          // 3. Monthly Summary Section (Present / Absent / Leave Left + OT & Short Leave)
-          _buildMonthlySummaryCard(
-              summary.quickMetrics, brandPrimary, brandLight),
+              // 2. Today's Status Section (flat, edge-aligned)
+              _buildTodayStatusCard(summary, brandPrimary),
+              _sectionDivider(),
 
-          // 4. Expandable My Roster Calendar (Current Week <-> Full Month)
-          if (summary.calendar.days.isNotEmpty) ...[
-            _sectionDivider(),
-            _buildRosterCard(
-                context, summary.calendar, brandPrimary, brandLight),
-          ],
-        ],
-      ),
+              // 3. Monthly Summary Section (Present / Absent / Leave Left + OT & Short Leave)
+              _buildMonthlySummaryCard(
+                  summary.quickMetrics, brandPrimary, brandLight),
+
+              // 4. Expandable My Roster Calendar (Current Week <-> Full Month)
+              if (summary.calendar.days.isNotEmpty) ...[
+                _sectionDivider(),
+                _buildRosterCard(
+                    context, summary.calendar, brandPrimary, brandLight),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 

@@ -15,6 +15,7 @@ import 'package:cn_pocket_hr/helpers/custom_blur_hash.dart';
 import 'package:localstorage/localstorage.dart';
 import 'package:cn_pocket_hr/services/fcm_service.dart';
 import 'package:cn_pocket_hr/services/secure_token_service.dart';
+import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
 
 class MobileProfile extends StatefulWidget {
   const MobileProfile({Key? key}) : super(key: key);
@@ -56,7 +57,7 @@ class _MobileProfileState extends State<MobileProfile> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    AdaptiveOrientation.applyDefault();
     _loadProfileData();
   }
 
@@ -563,10 +564,260 @@ class _MobileProfileState extends State<MobileProfile> {
     );
   }
 
+  // ── Tablet Build ───────────────────────────────────────────────────────────
+
+  Widget _buildTabletDetailCard({
+    required String title,
+    required IconData icon,
+    required List<Widget> items,
+  }) {
+    final List<Widget> children = [];
+    for (int i = 0; i < items.length; i++) {
+      children.add(items[i]);
+      if (i < items.length - 1) {
+        children.add(
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: Colors.grey.shade100,
+            indent: 68,
+            endIndent: 16,
+          ),
+        );
+      }
+    }
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: _cardColor,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: HRColors.brandLight,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, size: 18, color: HRColors.brandPrimary),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w800,
+                    color: HRColors.brandDarkText,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, color: Color(0xFFF0ECEE)),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabletProfile(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isExpanded = context.isExpanded;
+
+    final identityCard = Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      decoration: BoxDecoration(
+        color: _cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: _buildTopProfileHeader(),
+    );
+
+    final contactCard = _buildTabletDetailCard(
+      title: l10n.phoneLabel,
+      icon: Icons.contact_phone_outlined,
+      items: [
+        _buildCardItem(
+          icon: Icons.phone_outlined,
+          label: l10n.phoneLabel,
+          value: _phone,
+        ),
+        _buildCardItem(
+          icon: Icons.mail_outline_rounded,
+          label: l10n.emailAddressText,
+          value: _email,
+        ),
+        _buildCardItem(
+          icon: Icons.place_outlined,
+          label: l10n.addressLabel,
+          value: _address,
+        ),
+      ],
+    );
+
+    final personalCard = _buildTabletDetailCard(
+      title: l10n.nicLabel,
+      icon: Icons.badge_outlined,
+      items: [
+        _buildCardItem(
+          icon: Icons.badge_outlined,
+          label: l10n.nicLabel,
+          value: _nic,
+        ),
+        _buildCardItem(
+          icon: Icons.cake_outlined,
+          label: l10n.dateOfBirth,
+          value: _dob,
+        ),
+      ],
+    );
+
+    return Scaffold(
+      key: _scaffoldKey,
+      backgroundColor: _backgroundColor,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.myProfileTitle,
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: HRColors.brandDarkText,
+                      ),
+                    ),
+                  ),
+                  ValueListenableBuilder<int>(
+                    valueListenable: FCMService.unreadCount,
+                    builder: (context, count, _) => Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: Colors.black.withValues(alpha: 0.06),
+                        ),
+                      ),
+                      child: IconButton(
+                        onPressed: () async {
+                          await Navigator.pushNamed(
+                              context, HRNotifications.routeName);
+                          await FCMService.loadUnreadCount();
+                        },
+                        icon: Badge(
+                          isLabelVisible: count > 0,
+                          label: Text(count > 99 ? '99+' : '$count'),
+                          child: Icon(
+                            Icons.notifications_outlined,
+                            color: HRColors.brandPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: _loadingMe
+                  ? Center(
+                      child: CupertinoActivityIndicator(
+                        color: HRColors.darkOrangeColor,
+                        radius: 16.0,
+                      ),
+                    )
+                  : _error != null
+                      ? DesignConfig.buildErrorState(
+                          context,
+                          message: _error!,
+                          onRetry: _loadProfileData,
+                        )
+                      : RefreshIndicator(
+                          color: _primaryColor,
+                          onRefresh: _loadProfileData,
+                          child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(20, 6, 20, 28),
+                            child: isExpanded
+                                ? Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(flex: 4, child: identityCard),
+                                      const SizedBox(width: 18),
+                                      Expanded(
+                                        flex: 6,
+                                        child: Column(
+                                          children: [
+                                            contactCard,
+                                            const SizedBox(height: 16),
+                                            personalCard,
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : Column(
+                                    children: [
+                                      identityCard,
+                                      const SizedBox(height: 16),
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Expanded(child: contactCard),
+                                          const SizedBox(width: 16),
+                                          Expanded(child: personalCard),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // ── Build ──────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
+    if (context.isTablet) {
+      return _buildTabletProfile(context);
+    }
+
     return Scaffold(
       key: _scaffoldKey,
       extendBody: true,

@@ -16,6 +16,7 @@ import 'package:cn_pocket_hr/constants/slideanimation.dart';
 import 'package:cn_pocket_hr/screens/notifications/notifications.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/services/fcm_service.dart';
+import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
 
 class MobileAttendance extends StatefulWidget {
   const MobileAttendance({Key? key}) : super(key: key);
@@ -47,9 +48,10 @@ class _MobileAttendanceState extends State<MobileAttendance>
   static Color get _textBurgundy => HRColors.brandDarkText;
   static const Color _textGrey = Color(0xFF7D6C6F); // Greyish brown text
 
-  // Track expanded dates
+  // Track expanded dates (mobile) & selected day (tablet master-detail)
   final Set<String> _expandedDates = {};
   bool _hasExpandedFirstTime = false;
+  String? _selectedTabletDay;
 
   static const double _g12 = 12;
   static const double _g16 = 16;
@@ -57,7 +59,7 @@ class _MobileAttendanceState extends State<MobileAttendance>
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    AdaptiveOrientation.applyDefault();
     _animationController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1500));
     _initLoad();
@@ -1500,10 +1502,542 @@ class _MobileAttendanceState extends State<MobileAttendance>
     );
   }
 
+  // ===== tablet master-detail layout =====
+
+  String _extractDayNumber(String day) {
+    String dayNumber = day;
+    if (day.contains('-')) {
+      final parts = day.split('-');
+      if (parts.length == 3) dayNumber = parts[2];
+    } else if (day.contains('/')) {
+      final parts = day.split('/');
+      if (parts.length == 3) dayNumber = parts[0];
+    }
+    final parsed = int.tryParse(dayNumber);
+    return parsed != null ? parsed.toString() : dayNumber;
+  }
+
+  String _extractWorkedHours(AttendanceModel data) {
+    final bp = data.boilerPlate;
+    final workedRaw = bp['wrkd_hours_fmtd']?.toString() ?? '';
+    if (workedRaw.isNotEmpty && workedRaw != ' - ') return workedRaw;
+    final dynamic secondsVal =
+        bp['workedSeconds'] ?? bp['worked_seconds'] ?? bp['worked_hours'];
+    if (secondsVal != null) {
+      final secs = _toInt(secondsVal);
+      final hrs = secs ~/ 3600;
+      final mins = (secs % 3600) ~/ 60;
+      return "${hrs.toString().padLeft(2, '0')}:${mins.toString().padLeft(2, '0')}";
+    }
+    return ' - ';
+  }
+
+  Widget _buildTabletMasterRow(AttendanceModel record, bool isSelected) {
+    final l10n = AppLocalizations.of(context)!;
+    final bp = record.boilerPlate;
+    final inTime = bp['in_time_only']?.toString() ?? ' - ';
+    final outTime = bp['out_time_only']?.toString() ?? ' - ';
+    final worked = _extractWorkedHours(record);
+    final dayNum = _extractDayNumber(record.day);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: isSelected ? _burgundyLight : Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          onTap: () => setState(() => _selectedTabletDay = record.day),
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: isSelected
+                    ? _burgundy
+                    : Colors.black.withValues(alpha: 0.06),
+                width: isSelected ? 1.5 : 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: isSelected ? _burgundy : _burgundyLight,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        dayNum,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: isSelected ? Colors.white : _burgundy,
+                          height: 1.0,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        record.dow.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          color: isSelected
+                              ? Colors.white.withValues(alpha: 0.9)
+                              : _textGrey,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            '${l10n.checkIn}: $inTime',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: _textBurgundy,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            '${l10n.checkOut}: $outTime',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: _textGrey,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${record.day}  •  $worked',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          color: _textGrey,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (record.isPending)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.orange.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'Pending',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.orange.shade900,
+                      ),
+                    ),
+                  )
+                else if (record.isOffday)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.blueGrey.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Text(
+                      'Off',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.blueGrey,
+                      ),
+                    ),
+                  )
+                else
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: isSelected ? _burgundy : Colors.black26,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabletDetailInspector(AttendanceModel record) {
+    final l10n = AppLocalizations.of(context)!;
+    final bp = record.boilerPlate;
+    final inTime = bp['in_time_only']?.toString() ?? ' - ';
+    final outTime = bp['out_time_only']?.toString() ?? ' - ';
+    final worked = _extractWorkedHours(record);
+
+    Widget timeStatBox(String label, String value, IconData icon) {
+      return Expanded(
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: _burgundyLight,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: _burgundy.withValues(alpha: 0.10)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 18, color: _burgundy),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: _textGrey,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: _textBurgundy,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: _burgundy,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _extractDayNumber(record.day),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        height: 1.0,
+                      ),
+                    ),
+                    Text(
+                      record.dow.toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      record.day,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: _textBurgundy,
+                      ),
+                    ),
+                    Text(
+                      record.dow,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: _textGrey,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: _burgundyLight,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  worked,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: _burgundy,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              timeStatBox(l10n.checkIn, inTime, Icons.login_rounded),
+              const SizedBox(width: 12),
+              timeStatBox(l10n.checkOut, outTime, Icons.logout_rounded),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: Color(0xFFF0ECEE)),
+          const SizedBox(height: 8),
+          _expandedContent(record, inTime, outTime),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabletAttendance(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isExpanded = context.isExpanded;
+
+    return Scaffold(
+      key: _scaffoldKey,
+      backgroundColor: _pageBg,
+      body: SafeArea(
+        child: RefreshIndicator(
+          color: _burgundy,
+          onRefresh: () async => _loadAttendance(_tabType),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ── Tablet Header ─────────────────────────────────────────
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.myAttendance,
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: _textBurgundy,
+                        ),
+                      ),
+                    ),
+                    ValueListenableBuilder<int>(
+                      valueListenable: FCMService.unreadCount,
+                      builder: (context, count, _) => Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: Colors.black.withValues(alpha: 0.06),
+                          ),
+                        ),
+                        child: IconButton(
+                          onPressed: () async {
+                            await Navigator.pushNamed(
+                                context, HRNotifications.routeName);
+                            await FCMService.loadUnreadCount();
+                          },
+                          icon: Badge(
+                            isLabelVisible: count > 0,
+                            label: Text(count > 99 ? '99+' : '$count'),
+                            child: Icon(
+                              Icons.notifications_outlined,
+                              color: _burgundy,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 12),
+
+                // ── Month Selector + Monthly Summary Card ─────────────────
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border:
+                        Border.all(color: Colors.black.withValues(alpha: 0.06)),
+                  ),
+                  child: Column(
+                    children: [
+                      _monthTabs(),
+                      FutureBuilder<List<AttendanceModel>>(
+                        future: attendanceFuture,
+                        builder: (context, snap) {
+                          final list = snap.data ?? const <AttendanceModel>[];
+                          return _monthSummary(list);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 18),
+
+                // ── Expanded (`>= 840dp`): Master-Detail Split Pane ───────
+                if (isExpanded)
+                  FutureBuilder<List<AttendanceModel>>(
+                    future: attendanceFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting ||
+                          snapshot.connectionState == ConnectionState.active) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 64),
+                          child: Center(
+                            child: CupertinoActivityIndicator(radius: 16.0),
+                          ),
+                        );
+                      }
+
+                      if (snapshot.hasError) {
+                        final msg = DesignConfig.getFriendlyErrorMessage(
+                            context, snapshot.error);
+                        return DesignConfig.buildErrorState(
+                          context,
+                          message: msg,
+                          onRetry: () => _loadAttendance(_tabType),
+                        );
+                      }
+
+                      final raw = snapshot.data ?? const <AttendanceModel>[];
+                      if (raw.isEmpty) {
+                        return _buildEmptyState(l10n.noRecords);
+                      }
+
+                      final sorted = List<AttendanceModel>.from(raw)
+                        ..sort((a, b) {
+                          final ta = _toInt(a.boilerPlate['firstCheckIn'] ??
+                              a.boilerPlate['time'] ??
+                              0);
+                          final tb = _toInt(b.boilerPlate['firstCheckIn'] ??
+                              b.boilerPlate['time'] ??
+                              0);
+                          return tb.compareTo(ta);
+                        });
+
+                      final selectedRecord = sorted.firstWhere(
+                        (e) => e.day == _selectedTabletDay,
+                        orElse: () => sorted.first,
+                      );
+
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 5,
+                            child: Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(18),
+                                border: Border.all(
+                                  color: Colors.black.withValues(alpha: 0.06),
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (final rec in sorted)
+                                    _buildTabletMasterRow(
+                                      rec,
+                                      rec.day == selectedRecord.day,
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            flex: 6,
+                            child: _buildTabletDetailInspector(selectedRecord),
+                          ),
+                        ],
+                      );
+                    },
+                  )
+                else
+                  // ── Medium (`600–839dp`): Full-width spacious card list ──
+                  _attendanceList(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   // ===== screen build =====
 
   @override
   Widget build(BuildContext context) {
+    if (context.isTablet) {
+      return _buildTabletAttendance(context);
+    }
+
     return Scaffold(
       key: _scaffoldKey,
       drawer: Drawer(

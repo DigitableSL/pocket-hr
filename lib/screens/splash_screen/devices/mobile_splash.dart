@@ -14,6 +14,7 @@ import 'package:provider/provider.dart';
 
 import 'package:cn_pocket_hr/services/security_service.dart';
 import 'package:cn_pocket_hr/services/secure_token_service.dart';
+import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 class MobileSplash extends StatefulWidget {
@@ -51,7 +52,7 @@ class _MobileSplashState extends State<MobileSplash>
   void initState() {
     super.initState();
     startTime();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    AdaptiveOrientation.applyDefault();
   }
 
   @override

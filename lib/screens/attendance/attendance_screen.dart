@@ -15,6 +15,7 @@ class _HRAttendanceState extends State<HRAttendance> {
   Widget build(BuildContext context) {
     return const ResponsiveLayout(
       mobileBody: MobileAttendance(),
+      allowFullTabletWidth: true,
     );
   }
 }

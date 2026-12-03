@@ -1,13 +1,32 @@
 {
   "project_info": {
-    "project_number": "759243690029",
-    "project_id": "malkeyfront-8c8c3",
-    "storage_bucket": "malkeyfront-8c8c3.firebasestorage.app"
+    "project_number": "1049172536794",
+    "project_id": "domex-go",
+    "storage_bucket": "domex-go.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:759243690029:android:9cf12031827149734628a4",
+        "mobilesdk_app_id": "1:1049172536794:android:bb1f279c3dc9225e2a24e3",
+        "android_client_info": {
+          "package_name": "io.digitable.go.domex.human"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBdiBH_uJYTaDBEV5zP4JTOZF0oef1wrgM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1049172536794:android:a148228d40c58bc22a24e3",
         "android_client_info": {
           "package_name": "io.digitable.go.gaea.human"
         }
@@ -15,7 +34,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCc1Tv5JfvS4b2DU2YL1DY27_9uyBpwRBc"
+          "current_key": "AIzaSyBdiBH_uJYTaDBEV5zP4JTOZF0oef1wrgM"
         }
       ],
       "services": {

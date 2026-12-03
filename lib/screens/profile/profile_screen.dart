@@ -15,6 +15,7 @@ class _HRProfileState extends State<HRProfile> {
   Widget build(BuildContext context) {
     return const ResponsiveLayout(
       mobileBody: MobileProfile(),
+      allowFullTabletWidth: true,
     );
   }
 }
