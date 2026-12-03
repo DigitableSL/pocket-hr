@@ -37,6 +37,7 @@ import 'package:cn_pocket_hr/screens/home/widgets/mobile_summary_dashboard.dart'
 import 'package:cn_pocket_hr/screens/leave/request_leave_screen.dart';
 import 'package:cn_pocket_hr/providers/connection_provider.dart';
 import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
+import 'package:cn_pocket_hr/ui/tablet_components.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
 // import 'package:audioplayers/audioplayers.dart';
 
@@ -1687,8 +1688,103 @@ class _MobileHomeState extends State<MobileHome>
     final secondary = FlavorConfig.instance.secondaryColor;
     final secondaryFg =
         ThemeData.estimateBrightnessForColor(secondary) == Brightness.light
-            ? const Color(0xFF4A0D14)
+            ? HRColors.brandDarkText
             : Colors.white;
+
+    Widget buildActionButtons({required bool fullWidth}) {
+      final scanBtn = SizedBox(
+        height: 48,
+        child: ElevatedButton.icon(
+          onPressed: _onScanTap,
+          icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
+          label: Text(
+            l10n.scanCheckInOut,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.1,
+            ),
+          ),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: primary,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(
+                color: Colors.white.withValues(alpha: 0.22),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final remoteBtn = apiService.remoteEnable
+          ? SizedBox(
+              height: 48,
+              child: ElevatedButton.icon(
+                onPressed: _onRemoteTap,
+                icon: Icon(
+                  Icons.wifi_tethering_rounded,
+                  size: 20,
+                  color: secondaryFg,
+                ),
+                label: Text(
+                  l10n.remoteChecking,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: secondaryFg,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: secondary,
+                  foregroundColor: secondaryFg,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.18),
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : null;
+
+      return IgnorePointer(
+        ignoring: _punchCooldown || _qrBusy,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 160),
+          opacity: (_punchCooldown || _qrBusy) ? 0.5 : 1.0,
+          child: fullWidth
+              ? Row(
+                  children: [
+                    Expanded(child: scanBtn),
+                    if (remoteBtn != null) ...[
+                      const SizedBox(width: 12),
+                      Expanded(child: remoteBtn),
+                    ],
+                  ],
+                )
+              : Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  alignment: WrapAlignment.end,
+                  children: [
+                    scanBtn,
+                    if (remoteBtn != null) remoteBtn,
+                  ],
+                ),
+        ),
+      );
+    }
 
     return RefreshIndicator(
       color: primary,
@@ -1701,30 +1797,35 @@ class _MobileHomeState extends State<MobileHome>
       child: SafeArea(
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ── Tablet Workspace Header Bar ─────────────────────────────
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+          child: TabletContentFrame(
+            padding: EdgeInsets.fromLTRB(
+              context.isExpanded ? 24 : 18,
+              16,
+              context.isExpanded ? 24 : 18,
+              32,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ── Unified Tablet Workspace Header ─────────────────────────
+                TabletPageHeader(
+                  title: l10n.punchText,
+                  subtitleWidget: ValueListenableBuilder<String>(
+                    valueListenable: _dateTimeNotifier,
+                    builder: (_, dateTimeStr, __) => Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          FlavorConfig.instance.appName,
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            color: HRColors.brandDarkText,
-                          ),
+                        Icon(
+                          Icons.schedule_rounded,
+                          size: 14,
+                          color: HRColors.brandGreyText,
                         ),
-                        const SizedBox(height: 2),
-                        ValueListenableBuilder<String>(
-                          valueListenable: _dateTimeNotifier,
-                          builder: (_, dateTimeStr, __) => Text(
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
                             dateTimeStr,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -1735,16 +1836,13 @@ class _MobileHomeState extends State<MobileHome>
                       ],
                     ),
                   ),
-
-                  // Pending Offline Sync Pill (only when offline punches exist)
-                  ValueListenableBuilder<int>(
-                    valueListenable:
-                        OfflineAttendanceService.instance.pendingCountNotifier,
-                    builder: (context, count, _) {
-                      if (count <= 0) return const SizedBox.shrink();
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 10),
-                        child: FilledButton.tonalIcon(
+                  trailing: [
+                    ValueListenableBuilder<int>(
+                      valueListenable: OfflineAttendanceService
+                          .instance.pendingCountNotifier,
+                      builder: (context, count, _) {
+                        if (count <= 0) return const SizedBox.shrink();
+                        return FilledButton.tonalIcon(
                           onPressed: () async {
                             try {
                               HapticFeedback.lightImpact();
@@ -1758,8 +1856,9 @@ class _MobileHomeState extends State<MobileHome>
                               if (mounted) {
                                 showTopToast(
                                   l10n.syncedCountFailedCount(success, failed),
-                                  background:
-                                      success > 0 ? Colors.green : Colors.orange,
+                                  background: success > 0
+                                      ? Colors.green
+                                      : Colors.orange,
                                 );
                               }
                             } catch (_) {
@@ -1769,252 +1868,140 @@ class _MobileHomeState extends State<MobileHome>
                               }
                             }
                           },
-                          icon: const Icon(Icons.sync_rounded, size: 18),
+                          icon: const Icon(Icons.sync_rounded, size: 17),
                           label: Text('$count'),
                           style: FilledButton.styleFrom(
-                            backgroundColor: Colors.orange.withValues(alpha: 0.16),
+                            minimumSize: const Size(0, 44),
+                            backgroundColor:
+                                Colors.orange.withValues(alpha: 0.16),
                             foregroundColor: Colors.orange.shade900,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-
-                  // Notifications Bell with live unread Badge
-                  ValueListenableBuilder<int>(
-                    valueListenable: FCMService.unreadCount,
-                    builder: (context, count, _) => Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: Colors.black.withValues(alpha: 0.06),
-                        ),
-                      ),
-                      child: IconButton(
-                        onPressed: () async {
-                          await Navigator.pushNamed(
-                              context, HRNotifications.routeName);
-                          await FCMService.loadUnreadCount();
-                        },
-                        icon: Badge(
-                          isLabelVisible: count > 0,
-                          label: Text(count > 99 ? '99+' : '$count'),
-                          child: Icon(
-                            Icons.notifications_outlined,
-                            color: primary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 16),
-
-              // ── Compact Tablet Hero Punch Command Card ──────────────────
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 176,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      OctoImage(
-                        image: DesignConfig.getHomeBgProvider(setBgImage()),
-                        placeholderBuilder: OctoBlurHashFix.placeHolder(
-                          sliderList.first.blurUrl!,
-                        ),
-                        errorBuilder: OctoError.icon(color: HRColors.black),
-                        fit: BoxFit.cover,
-                      ),
-                      Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                            colors: [
-                              Colors.black.withValues(alpha: 0.68),
-                              Colors.black.withValues(alpha: 0.36),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 20,
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              flex: 5,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _buildWelcomeText(),
-                                  const SizedBox(height: 8),
-                                  ValueListenableBuilder<String>(
-                                    valueListenable: _dateTimeNotifier,
-                                    builder: (_, dateTimeStr, __) => Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 5,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color:
-                                            Colors.white.withValues(alpha: 0.18),
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Text(
-                                        dateTimeStr,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
                             ),
-                            const SizedBox(width: 16),
-                            Flexible(
-                              flex: 4,
-                              child: IgnorePointer(
-                                ignoring: _punchCooldown || _qrBusy,
-                                child: Opacity(
-                                  opacity:
-                                      (_punchCooldown || _qrBusy) ? 0.5 : 1.0,
-                                  child: Wrap(
-                                    spacing: 10,
-                                    runSpacing: 10,
-                                    alignment: WrapAlignment.end,
-                                    children: [
-                                      SizedBox(
-                                        height: 48,
-                                        child: ElevatedButton.icon(
-                                          onPressed: _onScanTap,
-                                          icon: const Icon(
-                                            Icons.qr_code_scanner,
-                                            size: 20,
-                                          ),
-                                          label: Text(
-                                            l10n.scanCheckInOut,
-                                            style: const TextStyle(
-                                              fontSize: 13.5,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: primary,
-                                            foregroundColor: Colors.white,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 18,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(14),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      if (apiService.remoteEnable)
-                                        SizedBox(
-                                          height: 48,
-                                          child: ElevatedButton.icon(
-                                            onPressed: _onRemoteTap,
-                                            icon: Icon(
-                                              Icons.wifi_tethering,
-                                              size: 20,
-                                              color: secondaryFg,
-                                            ),
-                                            label: Text(
-                                              l10n.remoteChecking,
-                                              style: TextStyle(
-                                                fontSize: 13.5,
-                                                fontWeight: FontWeight.w800,
-                                                color: secondaryFg,
-                                              ),
-                                            ),
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: secondary,
-                                              foregroundColor: secondaryFg,
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 18,
-                                              ),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(14),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 18),
+
+                // ── Tablet Hero Punch Command Card ──────────────────────────
+                LayoutBuilder(
+                  builder: (context, heroConstraints) {
+                    final isCompactHero = heroConstraints.maxWidth < 660;
+                    return Container(
+                      width: double.infinity,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(
+                          color: HRColors.brandBorder.withValues(alpha: 0.8),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: primary.withValues(alpha: 0.10),
+                            blurRadius: 22,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: OctoImage(
+                              image:
+                                  DesignConfig.getHomeBgProvider(setBgImage()),
+                              placeholderBuilder: OctoBlurHashFix.placeHolder(
+                                sliderList.first.blurUrl!,
+                              ),
+                              errorBuilder:
+                                  OctoError.icon(color: HRColors.black),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          Positioned.fill(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.centerLeft,
+                                  end: Alignment.centerRight,
+                                  colors: [
+                                    Color.lerp(primary, Colors.black, 0.55)!
+                                        .withValues(alpha: 0.88),
+                                    Color.lerp(primary, Colors.black, 0.35)!
+                                        .withValues(alpha: 0.62),
+                                  ],
                                 ),
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isCompactHero ? 20 : 26,
+                              vertical: isCompactHero ? 20 : 24,
+                            ),
+                            child: isCompactHero
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      _buildWelcomeText(),
+                                      const SizedBox(height: 16),
+                                      buildActionButtons(fullWidth: true),
+                                    ],
+                                  )
+                                : Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Expanded(
+                                        flex: 5,
+                                        child: _buildWelcomeText(),
+                                      ),
+                                      const SizedBox(width: 20),
+                                      Flexible(
+                                        flex: 5,
+                                        child: buildActionButtons(
+                                            fullWidth: false),
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
-              ),
 
-              const SizedBox(height: 18),
+                const SizedBox(height: 18),
 
-              // ── Adaptive Bento Dashboard (Today + Monthly KPIs | Full Roster)
-              MobileSummaryDashboard(
-                summary: _mobileSummary,
-                isLoading: _loadingSummary,
-                localCheckIn: _localTodayCheckIn,
-                localCheckOut: _localTodayCheckOut,
-                onScanCheckIn: _onScanTap,
-                onApplyLeave: () async {
-                  await Navigator.pushNamed(context, HRLeaveRequest.routeName);
-                  if (mounted) {
-                    unawaited(_loadMobileSummary(silent: true));
-                  }
-                },
-              ),
-
-              if (_mobileSummary == null && !_loadingSummary) ...[
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: Colors.black.withValues(alpha: 0.06),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.rosterText,
-                        style: TextStyle(
-                          color: HRColors.brandDarkText,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      roster(),
-                    ],
-                  ),
+                // ── Adaptive Bento Dashboard (Today + Monthly KPIs | Full Roster)
+                MobileSummaryDashboard(
+                  summary: _mobileSummary,
+                  isLoading: _loadingSummary,
+                  localCheckIn: _localTodayCheckIn,
+                  localCheckOut: _localTodayCheckOut,
+                  onScanCheckIn: _onScanTap,
+                  onApplyLeave: () async {
+                    await Navigator.pushNamed(context, HRLeaveRequest.routeName);
+                    if (mounted) {
+                      unawaited(_loadMobileSummary(silent: true));
+                    }
+                  },
                 ),
+
+                if (_mobileSummary == null && !_loadingSummary) ...[
+                  const SizedBox(height: 18),
+                  TabletSurfaceCard(
+                    title: l10n.rosterText,
+                    icon: Icons.calendar_month_outlined,
+                    child: roster(),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

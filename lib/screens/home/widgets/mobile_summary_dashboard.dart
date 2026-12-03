@@ -2,6 +2,8 @@ import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:cn_pocket_hr/models/hr/mobile_summary_model.dart';
+import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
+import 'package:cn_pocket_hr/ui/tablet_components.dart';
 import 'package:flutter/material.dart';
 
 /// Informative Home Dashboard powered by `GET /attendance/mobile-summary`.
@@ -38,33 +40,14 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
   bool _calendarModeInitialized = false;
   int? _selectedDayNumber;
 
-  Widget _tabletSurfaceCard(Widget child) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final brandPrimary = FlavorConfig.instance.primaryColor;
     final brandLight = HRColors.brandLight;
+    final isTablet = context.isTablet;
 
     if (widget.isLoading && widget.summary == null) {
-      return _buildLoadingSkeleton();
+      return _buildLoadingSkeleton(context);
     }
 
     final summary = widget.summary;
@@ -74,8 +57,8 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWidePane = constraints.maxWidth >= 680;
-        if (isWidePane && !_calendarModeInitialized) {
+        final isWidePane = constraints.maxWidth >= 660;
+        if (isTablet && !_calendarModeInitialized) {
           _showFullCalendar = true;
           _calendarModeInitialized = true;
         }
@@ -88,7 +71,7 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
               if (summary.alerts.isNotEmpty) ...[
                 for (int i = 0; i < summary.alerts.length; i++) ...[
                   _buildAlertCard(summary.alerts[i], brandPrimary),
-                  SizedBox(height: i == summary.alerts.length - 1 ? 16 : 8),
+                  SizedBox(height: i == summary.alerts.length - 1 ? 18 : 10),
                 ],
               ],
 
@@ -101,12 +84,14 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _tabletSurfaceCard(
-                          _buildTodayStatusCard(summary, brandPrimary),
+                        TabletSurfaceCard(
+                          padding: const EdgeInsets.all(20),
+                          child: _buildTodayStatusCard(summary, brandPrimary),
                         ),
-                        const SizedBox(height: 16),
-                        _tabletSurfaceCard(
-                          _buildMonthlySummaryCard(
+                        const SizedBox(height: 18),
+                        TabletSurfaceCard(
+                          padding: const EdgeInsets.all(20),
+                          child: _buildMonthlySummaryCard(
                             summary.quickMetrics,
                             brandPrimary,
                             brandLight,
@@ -116,11 +101,12 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
                     ),
                   ),
                   if (summary.calendar.days.isNotEmpty) ...[
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 18),
                     Expanded(
                       flex: 6,
-                      child: _tabletSurfaceCard(
-                        _buildRosterCard(
+                      child: TabletSurfaceCard(
+                        padding: const EdgeInsets.all(20),
+                        child: _buildRosterCard(
                           context,
                           summary.calendar,
                           brandPrimary,
@@ -131,6 +117,47 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
                   ],
                 ],
               ),
+            ],
+          );
+        }
+
+        // Portrait Tablet (`600–839dp` window where content pane < 660dp):
+        // Keep elevated surface cards instead of falling back to flat mobile layout.
+        if (isTablet) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (summary.alerts.isNotEmpty) ...[
+                for (int i = 0; i < summary.alerts.length; i++) ...[
+                  _buildAlertCard(summary.alerts[i], brandPrimary),
+                  SizedBox(height: i == summary.alerts.length - 1 ? 16 : 8),
+                ],
+              ],
+              TabletSurfaceCard(
+                padding: const EdgeInsets.all(18),
+                child: _buildTodayStatusCard(summary, brandPrimary),
+              ),
+              const SizedBox(height: 16),
+              TabletSurfaceCard(
+                padding: const EdgeInsets.all(18),
+                child: _buildMonthlySummaryCard(
+                  summary.quickMetrics,
+                  brandPrimary,
+                  brandLight,
+                ),
+              ),
+              if (summary.calendar.days.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                TabletSurfaceCard(
+                  padding: const EdgeInsets.all(18),
+                  child: _buildRosterCard(
+                    context,
+                    summary.calendar,
+                    brandPrimary,
+                    brandLight,
+                  ),
+                ),
+              ],
             ],
           );
         }
@@ -176,15 +203,53 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
     );
   }
 
-  Widget _buildLoadingSkeleton() {
+  Widget _buildLoadingSkeleton(BuildContext context) {
     Widget box(double height) => Container(
           height: height,
           width: double.infinity,
           decoration: BoxDecoration(
-            color: const Color(0xFFF3F0F1),
+            color: HRColors.brandLight,
             borderRadius: BorderRadius.circular(14),
           ),
         );
+
+    if (context.isTablet) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth >= 660) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: Column(
+                    children: [
+                      TabletSurfaceCard(child: box(140)),
+                      const SizedBox(height: 18),
+                      TabletSurfaceCard(child: box(130)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 18),
+                Expanded(
+                  flex: 6,
+                  child: TabletSurfaceCard(child: box(320)),
+                ),
+              ],
+            );
+          }
+          return Column(
+            children: [
+              TabletSurfaceCard(child: box(140)),
+              const SizedBox(height: 16),
+              TabletSurfaceCard(child: box(130)),
+              const SizedBox(height: 16),
+              TabletSurfaceCard(child: box(220)),
+            ],
+          );
+        },
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),

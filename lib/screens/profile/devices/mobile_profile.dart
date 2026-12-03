@@ -16,6 +16,7 @@ import 'package:localstorage/localstorage.dart';
 import 'package:cn_pocket_hr/services/fcm_service.dart';
 import 'package:cn_pocket_hr/services/secure_token_service.dart';
 import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
+import 'package:cn_pocket_hr/ui/tablet_components.dart';
 
 class MobileProfile extends StatefulWidget {
   const MobileProfile({Key? key}) : super(key: key);
@@ -422,13 +423,12 @@ class _MobileProfileState extends State<MobileProfile> {
         ],
         if (_designation.isNotEmpty || _department.isNotEmpty) ...[
           const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              if (_designation.isNotEmpty) ...[
-                _buildBadge(_designation, null),
-                const SizedBox(width: 8),
-              ],
+              if (_designation.isNotEmpty) _buildBadge(_designation, null),
               if (_department.isNotEmpty)
                 _buildBadge(
                   _department,
@@ -566,6 +566,63 @@ class _MobileProfileState extends State<MobileProfile> {
 
   // ── Tablet Build ───────────────────────────────────────────────────────────
 
+  Widget _buildTabletDetailRow({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    final hasValue = value.trim().isNotEmpty;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: HRColors.brandLight,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, size: 20, color: HRColors.brandPrimary),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: HRColors.brandGreyText,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  hasValue ? value : l10n.notAdded,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: hasValue ? FontWeight.w700 : FontWeight.w500,
+                    color: hasValue
+                        ? HRColors.brandDarkText
+                        : HRColors.brandGreyText,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildTabletDetailCard({
     required String title,
     required IconData icon,
@@ -579,59 +636,21 @@ class _MobileProfileState extends State<MobileProfile> {
           Divider(
             height: 1,
             thickness: 1,
-            color: Colors.grey.shade100,
-            indent: 68,
-            endIndent: 16,
+            color: HRColors.brandBorder.withValues(alpha: 0.55),
+            indent: 76,
+            endIndent: 20,
           ),
         );
       }
     }
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: _cardColor,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return TabletSurfaceCard(
+      title: title,
+      icon: icon,
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: HRColors.brandLight,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icon, size: 18, color: HRColors.brandPrimary),
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
-                    color: HRColors.brandDarkText,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1, color: Color(0xFFF0ECEE)),
-          ...children,
-        ],
+        children: children,
       ),
     );
   }
@@ -639,40 +658,54 @@ class _MobileProfileState extends State<MobileProfile> {
   Widget _buildTabletProfile(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isExpanded = context.isExpanded;
+    final primary = HRColors.brandPrimary;
 
-    final identityCard = Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      decoration: BoxDecoration(
-        color: _cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+    final identityCard = TabletSurfaceCard(
+      padding: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 78,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    primary,
+                    Color.lerp(primary, HRColors.secondaryColor, 0.35)!,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
+            child: _buildTopProfileHeader(),
           ),
         ],
       ),
-      child: _buildTopProfileHeader(),
     );
 
     final contactCard = _buildTabletDetailCard(
-      title: l10n.phoneLabel,
-      icon: Icons.contact_phone_outlined,
+      title: l10n.employeeDetails,
+      icon: Icons.contact_mail_outlined,
       items: [
-        _buildCardItem(
+        _buildTabletDetailRow(
           icon: Icons.phone_outlined,
           label: l10n.phoneLabel,
           value: _phone,
         ),
-        _buildCardItem(
+        _buildTabletDetailRow(
           icon: Icons.mail_outline_rounded,
           label: l10n.emailAddressText,
           value: _email,
         ),
-        _buildCardItem(
+        _buildTabletDetailRow(
           icon: Icons.place_outlined,
           label: l10n.addressLabel,
           value: _address,
@@ -681,15 +714,15 @@ class _MobileProfileState extends State<MobileProfile> {
     );
 
     final personalCard = _buildTabletDetailCard(
-      title: l10n.nicLabel,
+      title: l10n.personalInformation,
       icon: Icons.badge_outlined,
       items: [
-        _buildCardItem(
+        _buildTabletDetailRow(
           icon: Icons.badge_outlined,
           label: l10n.nicLabel,
           value: _nic,
         ),
-        _buildCardItem(
+        _buildTabletDetailRow(
           icon: Icons.cake_outlined,
           label: l10n.dateOfBirth,
           value: _dob,
@@ -703,49 +736,14 @@ class _MobileProfileState extends State<MobileProfile> {
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.myProfileTitle,
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: HRColors.brandDarkText,
-                      ),
-                    ),
-                  ),
-                  ValueListenableBuilder<int>(
-                    valueListenable: FCMService.unreadCount,
-                    builder: (context, count, _) => Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: Colors.black.withValues(alpha: 0.06),
-                        ),
-                      ),
-                      child: IconButton(
-                        onPressed: () async {
-                          await Navigator.pushNamed(
-                              context, HRNotifications.routeName);
-                          await FCMService.loadUnreadCount();
-                        },
-                        icon: Badge(
-                          isLabelVisible: count > 0,
-                          label: Text(count > 99 ? '99+' : '$count'),
-                          child: Icon(
-                            Icons.notifications_outlined,
-                            color: HRColors.brandPrimary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+            TabletContentFrame(
+              padding: EdgeInsets.fromLTRB(
+                isExpanded ? 24 : 18,
+                16,
+                isExpanded ? 24 : 18,
+                12,
               ),
+              child: TabletPageHeader(title: l10n.myProfileTitle),
             ),
             Expanded(
               child: _loadingMe
@@ -766,41 +764,43 @@ class _MobileProfileState extends State<MobileProfile> {
                           onRefresh: _loadProfileData,
                           child: SingleChildScrollView(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(20, 6, 20, 28),
-                            child: isExpanded
-                                ? Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(flex: 4, child: identityCard),
-                                      const SizedBox(width: 18),
-                                      Expanded(
-                                        flex: 6,
-                                        child: Column(
-                                          children: [
-                                            contactCard,
-                                            const SizedBox(height: 16),
-                                            personalCard,
-                                          ],
+                            child: TabletContentFrame(
+                              maxWidth: isExpanded ? kTabletMaxContentWidth : 760,
+                              padding: EdgeInsets.fromLTRB(
+                                isExpanded ? 24 : 18,
+                                6,
+                                isExpanded ? 24 : 18,
+                                32,
+                              ),
+                              child: isExpanded
+                                  ? Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(flex: 4, child: identityCard),
+                                        const SizedBox(width: 20),
+                                        Expanded(
+                                          flex: 6,
+                                          child: Column(
+                                            children: [
+                                              contactCard,
+                                              const SizedBox(height: 18),
+                                              personalCard,
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  )
-                                : Column(
-                                    children: [
-                                      identityCard,
-                                      const SizedBox(height: 16),
-                                      Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Expanded(child: contactCard),
-                                          const SizedBox(width: 16),
-                                          Expanded(child: personalCard),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
+                                      ],
+                                    )
+                                  : Column(
+                                      children: [
+                                        identityCard,
+                                        const SizedBox(height: 16),
+                                        contactCard,
+                                        const SizedBox(height: 16),
+                                        personalCard,
+                                      ],
+                                    ),
+                            ),
                           ),
                         ),
             ),

@@ -17,6 +17,7 @@ import 'package:cn_pocket_hr/screens/notifications/notifications.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/services/fcm_service.dart';
 import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
+import 'package:cn_pocket_hr/ui/tablet_components.dart';
 
 class MobileAttendance extends StatefulWidget {
   const MobileAttendance({Key? key}) : super(key: key);
@@ -1532,6 +1533,93 @@ class _MobileAttendanceState extends State<MobileAttendance>
     return ' - ';
   }
 
+  Widget _buildTabletMonthSummaryRow(List<AttendanceModel> items) {
+    final l10n = AppLocalizations.of(context)!;
+    int presentCount = 0;
+    int lateInCount = 0;
+    int totalWorkedMins = 0;
+
+    for (final it in items) {
+      if (it.isOffday) continue;
+
+      final bp = it.boilerPlate;
+      final inTime = bp['in_time_only']?.toString() ?? '';
+
+      if (inTime.isNotEmpty && inTime != ' - ') {
+        presentCount++;
+        if (inTime.contains(':')) {
+          final parts = inTime.split(':');
+          final hh = int.tryParse(parts[0]) ?? 0;
+          final mm = int.tryParse(parts[1]) ?? 0;
+          if (hh * 60 + mm > 8 * 60 + 30) {
+            lateInCount++;
+          }
+        }
+      }
+
+      final workedRaw = bp['wrkd_hours_fmtd']?.toString() ?? '';
+      final parsedMins = _parseWorkedMinutes(workedRaw);
+      if (parsedMins > 0) {
+        totalWorkedMins += parsedMins;
+      } else {
+        final dynamic secondsVal = bp['workedSeconds'] ??
+            bp['worked_seconds'] ??
+            it.boilerPlate['worked_hours'];
+        if (secondsVal != null) {
+          final secs = _toInt(secondsVal);
+          totalWorkedMins += secs ~/ 60;
+        }
+      }
+    }
+
+    final totalWorkedHrs = totalWorkedMins ~/ 60;
+    final totalWorkedMinsPart = totalWorkedMins % 60;
+    final totalWorkedText = totalWorkedMinsPart > 0
+        ? '${totalWorkedHrs}h ${totalWorkedMinsPart}m'
+        : '${totalWorkedHrs}h';
+
+    return Row(
+      children: [
+        Expanded(
+          child: TabletKpiCard(
+            label: l10n.presentLabel,
+            value: presentCount.toString().padLeft(2, '0'),
+            accentColor: const Color(0xFF15803D),
+            icon: Icons.check_circle_outline_rounded,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: TabletKpiCard(
+            label: l10n.absentsLabel,
+            value: '00',
+            accentColor: HRColors.brandGreyText,
+            icon: Icons.event_busy_outlined,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: TabletKpiCard(
+            label: l10n.lateInLabel,
+            value: lateInCount.toString().padLeft(2, '0'),
+            accentColor:
+                lateInCount > 0 ? const Color(0xFFD97706) : HRColors.brandGreyText,
+            icon: Icons.schedule_rounded,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: TabletKpiCard(
+            label: l10n.workingHrs,
+            value: totalWorkedText,
+            accentColor: _burgundy,
+            icon: Icons.timelapse_rounded,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildTabletMasterRow(AttendanceModel record, bool isSelected) {
     final l10n = AppLocalizations.of(context)!;
     final bp = record.boilerPlate;
@@ -1540,143 +1628,162 @@ class _MobileAttendanceState extends State<MobileAttendance>
     final worked = _extractWorkedHours(record);
     final dayNum = _extractDayNumber(record.day);
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: isSelected ? _burgundyLight : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          onTap: () => setState(() => _selectedTabletDay = record.day),
-          borderRadius: BorderRadius.circular(14),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: isSelected
-                    ? _burgundy
-                    : Colors.black.withValues(alpha: 0.06),
-                width: isSelected ? 1.5 : 1,
+    return Material(
+      color: isSelected
+          ? _burgundyLight.withValues(alpha: 0.9)
+          : Colors.transparent,
+      child: InkWell(
+        onTap: () => setState(() => _selectedTabletDay = record.day),
+        child: Row(
+          children: [
+            // Active left accent indicator bar
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              width: 4,
+              height: isSelected ? 64 : 0,
+              decoration: BoxDecoration(
+                color: _burgundy,
+                borderRadius: const BorderRadius.horizontal(
+                  right: Radius.circular(4),
+                ),
               ),
             ),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: isSelected ? _burgundy : _burgundyLight,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        dayNum,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          color: isSelected ? Colors.white : _burgundy,
-                          height: 1.0,
-                        ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: isSelected ? _burgundy : _burgundyLight,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        record.dow.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
-                          color: isSelected
-                              ? Colors.white.withValues(alpha: 0.9)
-                              : _textGrey,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            '${l10n.checkIn}: $inTime',
+                            dayNum,
                             style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: _textBurgundy,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: isSelected ? Colors.white : _burgundy,
+                              height: 1.0,
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(height: 2),
                           Text(
-                            '${l10n.checkOut}: $outTime',
+                            record.dow.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w700,
+                              color: isSelected
+                                  ? Colors.white.withValues(alpha: 0.9)
+                                  : _textGrey,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  '${l10n.checkIn}: $inTime',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: _textBurgundy,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Flexible(
+                                child: Text(
+                                  '${l10n.checkOut}: $outTime',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: _textGrey,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '${record.day}  •  $worked',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
                               color: _textGrey,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '${record.day}  •  $worked',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
-                          color: _textGrey,
+                    ),
+                    const SizedBox(width: 8),
+                    if (record.isPending)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(8),
                         ),
+                        child: Text(
+                          'Pending',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.orange.shade900,
+                          ),
+                        ),
+                      )
+                    else if (record.isOffday)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.blueGrey.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Text(
+                          'Off',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.blueGrey,
+                          ),
+                        ),
+                      )
+                    else
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: isSelected
+                            ? _burgundy
+                            : HRColors.brandGreyText.withValues(alpha: 0.45),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
-                if (record.isPending)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      'Pending',
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.orange.shade900,
-                      ),
-                    ),
-                  )
-                else if (record.isOffday)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.blueGrey.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Text(
-                      'Off',
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.blueGrey,
-                      ),
-                    ),
-                  )
-                else
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 18,
-                    color: isSelected ? _burgundy : Colors.black26,
-                  ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -1696,29 +1803,34 @@ class _MobileAttendanceState extends State<MobileAttendance>
           decoration: BoxDecoration(
             color: _burgundyLight,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: _burgundy.withValues(alpha: 0.10)),
+            border: Border.all(
+              color: HRColors.brandBorder.withValues(alpha: 0.8),
+            ),
           ),
           child: Row(
             children: [
               Container(
-                width: 34,
-                height: 34,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(icon, size: 18, color: _burgundy),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      label,
+                      label.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
                         color: _textGrey,
                       ),
                     ),
@@ -1728,7 +1840,7 @@ class _MobileAttendanceState extends State<MobileAttendance>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: _textBurgundy,
                       ),
@@ -1744,108 +1856,129 @@ class _MobileAttendanceState extends State<MobileAttendance>
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      height: double.infinity,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
+        color: HRColors.cardColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: HRColors.brandBorder.withValues(alpha: 0.85),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: _burgundy.withValues(alpha: 0.04),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: _burgundy,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      _extractDayNumber(record.day),
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        height: 1.0,
-                      ),
-                    ),
-                    Text(
-                      record.dow.toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white.withValues(alpha: 0.9),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      record.day,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: _textBurgundy,
-                      ),
-                    ),
-                    Text(
-                      record.dow,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: _textGrey,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: _burgundyLight,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  worked,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
+          // Inspector Header
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
                     color: _burgundy,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _extractDayNumber(record.day),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          height: 1.0,
+                        ),
+                      ),
+                      Text(
+                        record.dow.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white.withValues(alpha: 0.9),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        record.day,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: _textBurgundy,
+                        ),
+                      ),
+                      Text(
+                        record.dow,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: _textGrey,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: _burgundyLight,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: HRColors.brandBorder.withValues(alpha: 0.8),
+                    ),
+                  ),
+                  child: Text(
+                    worked,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: _burgundy,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Divider(
+            height: 1,
+            color: HRColors.brandBorder.withValues(alpha: 0.6),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      timeStatBox(l10n.checkIn, inTime, Icons.login_rounded),
+                      const SizedBox(width: 12),
+                      timeStatBox(l10n.checkOut, outTime, Icons.logout_rounded),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  _expandedContent(record, inTime, outTime),
+                ],
               ),
-            ],
+            ),
           ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              timeStatBox(l10n.checkIn, inTime, Icons.login_rounded),
-              const SizedBox(width: 12),
-              timeStatBox(l10n.checkOut, outTime, Icons.logout_rounded),
-            ],
-          ),
-          const SizedBox(height: 14),
-          const Divider(height: 1, color: Color(0xFFF0ECEE)),
-          const SizedBox(height: 8),
-          _expandedContent(record, inTime, outTime),
         ],
       ),
     );
@@ -1854,118 +1987,79 @@ class _MobileAttendanceState extends State<MobileAttendance>
   Widget _buildTabletAttendance(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isExpanded = context.isExpanded;
+    final thisMonthLabel = storage.getItem('payroll_active_tag')?.toString() ??
+        l10n.thisMonthLabel;
+    final pastMonthLabel = (_tabType == 'prv' && _selectedPayroll != null)
+        ? _selectedPayroll!
+        : (storage.getItem('payroll_past_tag')?.toString() ??
+            l10n.pastMonthLabel);
 
-    return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: _pageBg,
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: _burgundy,
-          onRefresh: () async => _loadAttendance(_tabType),
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+    final monthSwitcher = TabletPillSegmentedControl<String>(
+      compact: isExpanded,
+      selected: _tabType,
+      options: [
+        TabletSegmentOption<String>(value: 'cur', label: thisMonthLabel),
+        TabletSegmentOption<String>(value: 'prv', label: pastMonthLabel),
+      ],
+      onChanged: (next) {
+        if (next == 'cur') {
+          _loadAttendance('cur');
+        } else {
+          _pickMonthAndLoad();
+        }
+      },
+    );
+
+    if (isExpanded) {
+      // ── Expanded (`>= 840dp`): Fixed Header + KPIs + Dual-Scroll Master-Detail
+      return Scaffold(
+        key: _scaffoldKey,
+        backgroundColor: _pageBg,
+        body: SafeArea(
+          child: TabletContentFrame(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ── Tablet Header ─────────────────────────────────────────
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.myAttendance,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: _textBurgundy,
-                        ),
-                      ),
-                    ),
-                    ValueListenableBuilder<int>(
-                      valueListenable: FCMService.unreadCount,
-                      builder: (context, count, _) => Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: Colors.black.withValues(alpha: 0.06),
-                          ),
-                        ),
-                        child: IconButton(
-                          onPressed: () async {
-                            await Navigator.pushNamed(
-                                context, HRNotifications.routeName);
-                            await FCMService.loadUnreadCount();
-                          },
-                          icon: Badge(
-                            isLabelVisible: count > 0,
-                            label: Text(count > 99 ? '99+' : '$count'),
-                            child: Icon(
-                              Icons.notifications_outlined,
-                              color: _burgundy,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                TabletPageHeader(
+                  title: l10n.myAttendance,
+                  trailing: [monthSwitcher],
                 ),
-
-                const SizedBox(height: 12),
-
-                // ── Month Selector + Monthly Summary Card ─────────────────
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border:
-                        Border.all(color: Colors.black.withValues(alpha: 0.06)),
-                  ),
-                  child: Column(
-                    children: [
-                      _monthTabs(),
-                      FutureBuilder<List<AttendanceModel>>(
-                        future: attendanceFuture,
-                        builder: (context, snap) {
-                          final list = snap.data ?? const <AttendanceModel>[];
-                          return _monthSummary(list);
-                        },
-                      ),
-                    ],
-                  ),
+                const SizedBox(height: 16),
+                FutureBuilder<List<AttendanceModel>>(
+                  future: attendanceFuture,
+                  builder: (context, snap) {
+                    final list = snap.data ?? const <AttendanceModel>[];
+                    return _buildTabletMonthSummaryRow(list);
+                  },
                 ),
-
                 const SizedBox(height: 18),
-
-                // ── Expanded (`>= 840dp`): Master-Detail Split Pane ───────
-                if (isExpanded)
-                  FutureBuilder<List<AttendanceModel>>(
+                Expanded(
+                  child: FutureBuilder<List<AttendanceModel>>(
                     future: attendanceFuture,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting ||
                           snapshot.connectionState == ConnectionState.active) {
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 64),
-                          child: Center(
-                            child: CupertinoActivityIndicator(radius: 16.0),
-                          ),
+                        return const Center(
+                          child: CupertinoActivityIndicator(radius: 16.0),
                         );
                       }
 
                       if (snapshot.hasError) {
                         final msg = DesignConfig.getFriendlyErrorMessage(
                             context, snapshot.error);
-                        return DesignConfig.buildErrorState(
-                          context,
-                          message: msg,
-                          onRetry: () => _loadAttendance(_tabType),
+                        return Center(
+                          child: DesignConfig.buildErrorState(
+                            context,
+                            message: msg,
+                            onRetry: () => _loadAttendance(_tabType),
+                          ),
                         );
                       }
 
                       final raw = snapshot.data ?? const <AttendanceModel>[];
                       if (raw.isEmpty) {
-                        return _buildEmptyState(l10n.noRecords);
+                        return Center(child: _buildEmptyState(l10n.noRecords));
                       }
 
                       final sorted = List<AttendanceModel>.from(raw)
@@ -1985,32 +2079,109 @@ class _MobileAttendanceState extends State<MobileAttendance>
                       );
 
                       return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          // Independent-scroll Master List Pane
                           Expanded(
                             flex: 5,
                             child: Container(
-                              padding: const EdgeInsets.all(14),
+                              clipBehavior: Clip.antiAlias,
                               decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(18),
+                                color: HRColors.cardColor,
+                                borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                  color: Colors.black.withValues(alpha: 0.06),
+                                  color: HRColors.brandBorder
+                                      .withValues(alpha: 0.85),
                                 ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: _burgundy.withValues(alpha: 0.04),
+                                    blurRadius: 18,
+                                    offset: const Offset(0, 6),
+                                  ),
+                                ],
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  for (final rec in sorted)
-                                    _buildTabletMasterRow(
-                                      rec,
-                                      rec.day == selectedRecord.day,
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                        18, 15, 16, 13),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.view_list_rounded,
+                                          size: 18,
+                                          color: _burgundy,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            l10n.attendanceText,
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w800,
+                                              color: _textBurgundy,
+                                            ),
+                                          ),
+                                        ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 9, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: _burgundyLight,
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                          ),
+                                          child: Text(
+                                            '${sorted.length}',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w800,
+                                              color: _burgundy,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
+                                  ),
+                                  Divider(
+                                    height: 1,
+                                    color: HRColors.brandBorder
+                                        .withValues(alpha: 0.6),
+                                  ),
+                                  Expanded(
+                                    child: RefreshIndicator(
+                                      color: _burgundy,
+                                      onRefresh: () async =>
+                                          _loadAttendance(_tabType),
+                                      child: ListView.separated(
+                                        physics:
+                                            const AlwaysScrollableScrollPhysics(),
+                                        itemCount: sorted.length,
+                                        separatorBuilder: (_, __) => Divider(
+                                          height: 1,
+                                          indent: 16,
+                                          endIndent: 16,
+                                          color: HRColors.brandBorder
+                                              .withValues(alpha: 0.55),
+                                        ),
+                                        itemBuilder: (_, idx) {
+                                          final rec = sorted[idx];
+                                          return _buildTabletMasterRow(
+                                            rec,
+                                            rec.day == selectedRecord.day,
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
                           ),
-                          const SizedBox(width: 16),
+                          const SizedBox(width: 18),
+                          // Independent-scroll Detail Inspector Pane
                           Expanded(
                             flex: 6,
                             child: _buildTabletDetailInspector(selectedRecord),
@@ -2018,11 +2189,45 @@ class _MobileAttendanceState extends State<MobileAttendance>
                         ],
                       );
                     },
-                  )
-                else
-                  // ── Medium (`600–839dp`): Full-width spacious card list ──
-                  _attendanceList(),
+                  ),
+                ),
               ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    // ── Medium (`600–839dp`): Clean Single-Column Tablet Attendance ───────────
+    return Scaffold(
+      key: _scaffoldKey,
+      backgroundColor: _pageBg,
+      body: SafeArea(
+        child: RefreshIndicator(
+          color: _burgundy,
+          onRefresh: () async => _loadAttendance(_tabType),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: TabletContentFrame(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TabletPageHeader(title: l10n.myAttendance),
+                  const SizedBox(height: 14),
+                  monthSwitcher,
+                  const SizedBox(height: 14),
+                  FutureBuilder<List<AttendanceModel>>(
+                    future: attendanceFuture,
+                    builder: (context, snap) {
+                      final list = snap.data ?? const <AttendanceModel>[];
+                      return _buildTabletMonthSummaryRow(list);
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  _attendanceList(),
+                ],
+              ),
             ),
           ),
         ),

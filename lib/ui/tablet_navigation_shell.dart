@@ -7,11 +7,9 @@ import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:cn_pocket_hr/providers/locale_provider.dart';
 import 'package:cn_pocket_hr/screens/allowances_deductions/allowance.dart';
 import 'package:cn_pocket_hr/screens/debts_and_loans/debts_and_loans_screen.dart';
-import 'package:cn_pocket_hr/screens/notifications/notifications.dart';
 import 'package:cn_pocket_hr/screens/salary_slips/salary_slips.dart';
 import 'package:cn_pocket_hr/screens/team/team.dart';
 import 'package:cn_pocket_hr/screens/todos/todos_screen.dart';
-import 'package:cn_pocket_hr/services/fcm_service.dart';
 import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
 import 'package:cn_pocket_hr/ui/break_points.dart';
 import 'package:flutter/material.dart';
@@ -20,11 +18,12 @@ import 'package:localstorage/localstorage.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 
-/// Hybrid Adaptive Tablet Shell following Material 3 Window Size Classes:
-/// - **Medium (`600–839dp`)**: Compact left [NavigationRail] + drawer access for
-///   secondary HR modules.
-/// - **Expanded (`>= 840dp`)**: Permanent docked left sidebar with user card,
-///   primary tabs, dynamic secondary HR modules, language switch, and logout.
+/// Material 3 / iPadOS-inspired Adaptive Tablet Shell:
+/// - **Medium (`600–839dp`)**: Sleek left [NavigationRail] with app brand icon,
+///   drawer menu for secondary HR modules, and tonal active indicator pills.
+/// - **Expanded (`>= 840dp`)**: Collapsible permanent sidebar (`264dp` <-> `84dp`)
+///   with brand header, tonal active nav items, dynamic HR modules, language
+///   switcher, and compact user profile + logout footer.
 class TabletNavigationShell extends StatefulWidget {
   const TabletNavigationShell({
     super.key,
@@ -44,6 +43,7 @@ class TabletNavigationShell extends StatefulWidget {
 class _TabletNavigationShellState extends State<TabletNavigationShell> {
   final GlobalKey<ScaffoldState> _shellScaffoldKey = GlobalKey<ScaffoldState>();
   final LocalStorage _storage = LocalStorage('pocketHR');
+  bool _sidebarCollapsed = false;
 
   String _leaveLabel(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -153,12 +153,13 @@ class _TabletNavigationShellState extends State<TabletNavigationShell> {
   @override
   Widget build(BuildContext context) {
     final isExpanded = context.isExpanded;
+    final showFullSidebar = isExpanded && !_sidebarCollapsed;
 
     return Scaffold(
       key: _shellScaffoldKey,
       backgroundColor: HRColors.backgroundColor,
       drawerScrimColor: Colors.black.withValues(alpha: 0.28),
-      drawer: isExpanded
+      drawer: showFullSidebar
           ? null
           : Drawer(
               backgroundColor: Colors.transparent,
@@ -167,77 +168,140 @@ class _TabletNavigationShellState extends State<TabletNavigationShell> {
             ),
       body: Row(
         children: [
-          if (isExpanded)
-            _buildPermanentSidebar(context)
-          else
-            _buildNavigationRail(context),
-          const VerticalDivider(
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.centerLeft,
+            child: showFullSidebar
+                ? _buildPermanentSidebar(context)
+                : _buildNavigationRail(
+                    context,
+                    canExpandSidebar: isExpanded,
+                  ),
+          ),
+          VerticalDivider(
             width: 1,
             thickness: 1,
-            color: Color(0xFFEAE5E8),
+            color: HRColors.brandBorder.withValues(alpha: 0.85),
           ),
           Expanded(
-            child: widget.body,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 170),
+              switchInCurve: Curves.easeOut,
+              switchOutCurve: Curves.easeIn,
+              child: KeyedSubtree(
+                key: ValueKey<int>(widget.selectedIndex),
+                child: widget.body,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  // ── Medium (`600–839dp`): Material 3 NavigationRail ───────────────────────
+  // ── Compact NavigationRail (Medium `600–839dp` or Collapsed Expanded) ─────
 
-  Widget _buildNavigationRail(BuildContext context) {
+  Widget _buildNavigationRail(
+    BuildContext context, {
+    required bool canExpandSidebar,
+  }) {
     final l10n = AppLocalizations.of(context)!;
     final primary = HRColors.brandPrimary;
-    final indicatorBg = HRColors.brandLight;
+    final brandLight = HRColors.brandLight;
 
-    return SafeArea(
-      right: false,
-      child: Container(
-        width: kTabletRailWidth,
-        color: Colors.white,
+    return Container(
+      width: kTabletRailWidth,
+      color: HRColors.cardColor,
+      child: SafeArea(
+        right: false,
         child: NavigationRail(
           selectedIndex: widget.selectedIndex,
           onDestinationSelected: widget.onDestinationSelected,
-          backgroundColor: Colors.white,
+          backgroundColor: HRColors.cardColor,
           minWidth: kTabletRailWidth,
+          groupAlignment: -0.88,
           labelType: NavigationRailLabelType.all,
           useIndicator: true,
-          indicatorColor: primary.withValues(alpha: 0.14),
-          indicatorShape: const StadiumBorder(),
-          selectedIconTheme: IconThemeData(color: primary, size: 24),
+          indicatorColor: primary.withValues(alpha: 0.13),
+          indicatorShape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          selectedIconTheme: IconThemeData(color: primary, size: 23),
           unselectedIconTheme: IconThemeData(
             color: HRColors.brandGreyText,
-            size: 22,
+            size: 21,
           ),
           selectedLabelTextStyle: TextStyle(
             color: primary,
-            fontSize: 11.5,
+            fontSize: 11,
             fontWeight: FontWeight.w700,
           ),
           unselectedLabelTextStyle: TextStyle(
             color: HRColors.brandGreyText,
-            fontSize: 11,
+            fontSize: 10.5,
             fontWeight: FontWeight.w500,
           ),
           leading: Padding(
-            padding: const EdgeInsets.only(top: 10, bottom: 14),
+            padding: const EdgeInsets.only(top: 10, bottom: 16),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                InkWell(
-                  onTap: () => _shellScaffoldKey.currentState?.openDrawer(),
-                  borderRadius: BorderRadius.circular(14),
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: indicatorBg,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: primary.withValues(alpha: 0.12),
+                // App Logo Badge
+                Container(
+                  width: 44,
+                  height: 44,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: primary,
+                    borderRadius: BorderRadius.circular(13),
+                    boxShadow: [
+                      BoxShadow(
+                        color: primary.withValues(alpha: 0.18),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Image.asset(
+                    FlavorConfig.instance.splashLogoAsset,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // Expand sidebar (on Expanded) or Open Drawer (on Medium)
+                Tooltip(
+                  message: canExpandSidebar ? 'Expand sidebar' : 'Menu',
+                  child: Material(
+                    color: brandLight,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InkWell(
+                      onTap: () {
+                        if (canExpandSidebar) {
+                          setState(() => _sidebarCollapsed = false);
+                        } else {
+                          _shellScaffoldKey.currentState?.openDrawer();
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        width: 44,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: HRColors.brandBorder.withValues(alpha: 0.9),
+                          ),
+                        ),
+                        child: Icon(
+                          canExpandSidebar
+                              ? Icons.chevron_right_rounded
+                              : Icons.menu_rounded,
+                          color: primary,
+                          size: 22,
+                        ),
                       ),
                     ),
-                    child: Icon(Icons.menu_rounded, color: primary, size: 24),
                   ),
                 ),
               ],
@@ -247,22 +311,38 @@ class _TabletNavigationShellState extends State<TabletNavigationShell> {
             NavigationRailDestination(
               icon: const Icon(LineIcons.qrcode),
               selectedIcon: const Icon(LineIcons.qrcode),
-              label: Text(l10n.punchText, maxLines: 1, overflow: TextOverflow.ellipsis),
+              label: Text(
+                l10n.punchText,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             NavigationRailDestination(
               icon: const Icon(LineIcons.umbrellaBeach),
               selectedIcon: const Icon(LineIcons.umbrellaBeach),
-              label: Text(_leaveLabel(context), maxLines: 1, overflow: TextOverflow.ellipsis),
+              label: Text(
+                _leaveLabel(context),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             NavigationRailDestination(
               icon: const Icon(LineIcons.calendarCheck),
               selectedIcon: const Icon(LineIcons.calendarCheck),
-              label: Text(l10n.attendanceText, maxLines: 1, overflow: TextOverflow.ellipsis),
+              label: Text(
+                l10n.attendanceText,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             NavigationRailDestination(
               icon: const Icon(LineIcons.userCircle),
               selectedIcon: const Icon(LineIcons.userCircle),
-              label: Text(l10n.profileText, maxLines: 1, overflow: TextOverflow.ellipsis),
+              label: Text(
+                l10n.profileText,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
           trailing: Expanded(
@@ -273,32 +353,39 @@ class _TabletNavigationShellState extends State<TabletNavigationShell> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    ValueListenableBuilder<int>(
-                      valueListenable: FCMService.unreadCount,
-                      builder: (context, count, _) => IconButton(
-                        tooltip: 'Notifications',
-                        onPressed: () async {
-                          await Navigator.pushNamed(
-                              context, HRNotifications.routeName);
-                          await FCMService.loadUnreadCount();
-                        },
-                        icon: Badge(
-                          isLabelVisible: count > 0,
-                          label: Text(count > 99 ? '99+' : '$count'),
-                          child: Icon(
-                            Icons.notifications_outlined,
-                            color: HRColors.brandDarkText,
+                    if (canExpandSidebar) ...[
+                      Tooltip(
+                        message: 'Modules',
+                        child: IconButton(
+                          onPressed: () =>
+                              _shellScaffoldKey.currentState?.openDrawer(),
+                          icon: Icon(
+                            Icons.grid_view_rounded,
+                            color: HRColors.brandGreyText,
+                            size: 21,
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    IconButton(
-                      tooltip: l10n.logoutText,
-                      onPressed: () => LogoutHelper.logout(context),
-                      icon: Icon(
-                        Icons.logout_rounded,
-                        color: primary,
+                      const SizedBox(height: 4),
+                    ],
+                    Tooltip(
+                      message: l10n.logoutText,
+                      child: Material(
+                        color: brandLight,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          onTap: () => LogoutHelper.logout(context),
+                          borderRadius: BorderRadius.circular(12),
+                          child: SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: Icon(
+                              Icons.logout_rounded,
+                              color: primary,
+                              size: 20,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -311,7 +398,7 @@ class _TabletNavigationShellState extends State<TabletNavigationShell> {
     );
   }
 
-  // ── Expanded (`>= 840dp`): Permanent Left Sidebar ─────────────────────────
+  // ── Expanded (`>= 840dp`): Permanent Collapsible Left Sidebar ─────────────
 
   Widget _buildPermanentSidebar(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -329,19 +416,37 @@ class _TabletNavigationShellState extends State<TabletNavigationShell> {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
         child: Material(
-          color: isSelected ? primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
+          color: isSelected ? brandLight : Colors.transparent,
+          borderRadius: BorderRadius.circular(13),
           child: InkWell(
             onTap: () => widget.onDestinationSelected(index),
-            borderRadius: BorderRadius.circular(14),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            borderRadius: BorderRadius.circular(13),
+            child: Container(
+              height: 46,
+              padding: const EdgeInsets.only(right: 12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(13),
+                border: isSelected
+                    ? Border.all(color: primary.withValues(alpha: 0.14))
+                    : null,
+              ),
               child: Row(
                 children: [
+                  // Left accent indicator pill
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    width: 4,
+                    height: isSelected ? 22 : 0,
+                    margin: const EdgeInsets.only(left: 4, right: 10),
+                    decoration: BoxDecoration(
+                      color: primary,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
                   Icon(
                     icon,
                     size: 21,
-                    color: isSelected ? Colors.white : primary,
+                    color: isSelected ? primary : HRColors.brandGreyText,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -350,9 +455,10 @@ class _TabletNavigationShellState extends State<TabletNavigationShell> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                        color: isSelected ? Colors.white : brandDark,
+                        fontSize: 14,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w600,
+                        color: isSelected ? primary : brandDark,
                       ),
                     ),
                   ),
@@ -399,45 +505,48 @@ class _TabletNavigationShellState extends State<TabletNavigationShell> {
       }
 
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1.5),
         child: Material(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             onTap: () => Navigator.pushNamed(context, route),
             borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              child: Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: brandLight,
-                      borderRadius: BorderRadius.circular(9),
+            child: SizedBox(
+              height: 44,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: brandLight,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Icon(icon, size: 16, color: primary),
                     ),
-                    child: Icon(icon, size: 17, color: primary),
-                  ),
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: AutoSizeText(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: brandDark,
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: AutoSizeText(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: brandDark,
+                        ),
                       ),
                     ),
-                  ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 16,
-                    color: Colors.black26,
-                  ),
-                ],
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 16,
+                      color: HRColors.brandGreyText.withValues(alpha: 0.45),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -449,29 +558,26 @@ class _TabletNavigationShellState extends State<TabletNavigationShell> {
       final current = localeProvider.locale?.languageCode ?? 'en';
       final selected = current == code;
       return Expanded(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2.5),
-          child: InkWell(
-            onTap: () {
-              localeProvider.setLocale(Locale(code));
-              _storage.setItem('lang', code);
-            },
-            borderRadius: BorderRadius.circular(10),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              height: 34,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: selected ? primary : brandLight,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                  color: selected ? Colors.white : brandDark,
-                ),
+        child: InkWell(
+          onTap: () {
+            localeProvider.setLocale(Locale(code));
+            _storage.setItem('lang', code);
+          },
+          borderRadius: BorderRadius.circular(9),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            height: 32,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected ? primary : Colors.transparent,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                color: selected ? Colors.white : brandDark,
               ),
             ),
           ),
@@ -481,85 +587,75 @@ class _TabletNavigationShellState extends State<TabletNavigationShell> {
 
     return Container(
       width: kTabletSidebarWidth,
-      color: Colors.white,
+      color: HRColors.cardColor,
       child: SafeArea(
         right: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Brand + User Identity Card
-            FutureBuilder<bool>(
-              future: _storage.ready,
-              builder: (context, snapshot) {
-                final userName = _resolveUserName(context);
-                final subtitle = _resolveSubtitle();
-                final initial = userName.isNotEmpty ? userName[0].toUpperCase() : 'U';
-
-                return Container(
-                  margin: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: brandLight,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: primary.withValues(alpha: 0.10)),
+            // ── Brand Header + Collapse Toggle ────────────────────────────
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      color: primary,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Image.asset(
+                      FlavorConfig.instance.splashLogoAsset,
+                      fit: BoxFit.contain,
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 42,
-                        height: 42,
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Text(
+                      FlavorConfig.instance.appName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                        color: brandDark,
+                      ),
+                    ),
+                  ),
+                  Tooltip(
+                    message: 'Collapse sidebar',
+                    child: InkWell(
+                      onTap: () => setState(() => _sidebarCollapsed = true),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        width: 34,
+                        height: 34,
                         decoration: BoxDecoration(
+                          color: brandLight,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          Icons.chevron_left_rounded,
+                          size: 20,
                           color: primary,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          initial,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                          ),
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              userName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: brandDark,
-                              ),
-                            ),
-                            if (subtitle.isNotEmpty) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                subtitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: HRColors.brandGreyText,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                );
-              },
+                ],
+              ),
             ),
 
-            // Primary Navigation + Dynamic HR Modules
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: HRColors.brandBorder.withValues(alpha: 0.65),
+            ),
+
+            // ── Primary Navigation + Dynamic HR Modules ───────────────────
             Expanded(
               child: FutureBuilder<bool>(
                 future: _storage.ready,
@@ -570,7 +666,7 @@ class _TabletNavigationShellState extends State<TabletNavigationShell> {
                       .toList();
 
                   return ListView(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.only(top: 12, bottom: 12),
                     children: [
                       primaryItem(
                         icon: LineIcons.qrcode,
@@ -594,15 +690,27 @@ class _TabletNavigationShellState extends State<TabletNavigationShell> {
                       ),
                       if (modules.isNotEmpty) ...[
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(18, 12, 18, 6),
-                          child: Text(
-                            FlavorConfig.instance.appName.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.9,
-                              color: HRColors.brandGreyText,
-                            ),
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                          child: Row(
+                            children: [
+                              Text(
+                                'MODULES',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.0,
+                                  color: HRColors.brandGreyText,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Divider(
+                                  height: 1,
+                                  color: HRColors.brandBorder
+                                      .withValues(alpha: 0.7),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         ...modules,
@@ -613,49 +721,134 @@ class _TabletNavigationShellState extends State<TabletNavigationShell> {
               ),
             ),
 
-            // Footer: Language Switcher + Logout + Version
+            // ── Footer: Language Switcher + Compact User Profile & Logout ─
             Container(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: HRColors.cardColor,
                 border: Border(
-                  top: BorderSide(color: Colors.black.withValues(alpha: 0.06)),
+                  top: BorderSide(
+                    color: HRColors.brandBorder.withValues(alpha: 0.75),
+                  ),
                 ),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    children: [
-                      langChip('EN', 'en'),
-                      langChip('සිං', 'si'),
-                      langChip('தமிழ்', 'ta'),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 42,
-                    child: ElevatedButton.icon(
-                      onPressed: () => LogoutHelper.logout(context),
-                      icon: const Icon(Icons.logout_rounded, size: 17),
-                      label: Text(
-                        l10n.logoutText,
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: primary,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+                  // Compact segmented language track
+                  Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: brandLight,
+                      borderRadius: BorderRadius.circular(11),
+                      border: Border.all(
+                        color: HRColors.brandBorder.withValues(alpha: 0.75),
                       ),
                     ),
+                    child: Row(
+                      children: [
+                        langChip('EN', 'en'),
+                        langChip('සිං', 'si'),
+                        langChip('தமிழ்', 'ta'),
+                      ],
+                    ),
                   ),
+                  const SizedBox(height: 10),
+
+                  // Compact User Identity + Subtle Logout Button
+                  FutureBuilder<bool>(
+                    future: _storage.ready,
+                    builder: (context, _) {
+                      final userName = _resolveUserName(context);
+                      final subtitle = _resolveSubtitle();
+                      final initial =
+                          userName.isNotEmpty ? userName[0].toUpperCase() : 'U';
+
+                      return Container(
+                        padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
+                        decoration: BoxDecoration(
+                          color: brandLight.withValues(alpha: 0.75),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: HRColors.brandBorder.withValues(alpha: 0.8),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            InkWell(
+                              onTap: () => widget.onDestinationSelected(3),
+                              borderRadius: BorderRadius.circular(10),
+                              child: Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: primary,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  initial,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: InkWell(
+                                onTap: () => widget.onDestinationSelected(3),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      userName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: brandDark,
+                                      ),
+                                    ),
+                                    if (subtitle.isNotEmpty) ...[
+                                      const SizedBox(height: 1),
+                                      Text(
+                                        subtitle,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w500,
+                                          color: HRColors.brandGreyText,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                            Tooltip(
+                              message: l10n.logoutText,
+                              child: IconButton(
+                                onPressed: () => LogoutHelper.logout(context),
+                                visualDensity: VisualDensity.compact,
+                                icon: Icon(
+                                  Icons.logout_rounded,
+                                  size: 19,
+                                  color: primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+
                   const SizedBox(height: 6),
                   FutureBuilder<PackageInfo>(
                     future: PackageInfo.fromPlatform(),
@@ -668,9 +861,9 @@ class _TabletNavigationShellState extends State<TabletNavigationShell> {
                       return Text(
                         'v$version',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 10.5,
                           fontWeight: FontWeight.w600,
-                          color: Colors.grey[500],
+                          color: HRColors.brandGreyText.withValues(alpha: 0.75),
                         ),
                       );
                     },

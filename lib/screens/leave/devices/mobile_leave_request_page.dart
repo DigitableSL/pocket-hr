@@ -1887,7 +1887,7 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
           ? const NeverScrollableScrollPhysics()
           : const AlwaysScrollableScrollPhysics(),
       padding: widget.isEmbed
-          ? const EdgeInsets.fromLTRB(4, 8, 4, 20)
+          ? EdgeInsets.zero
           : const EdgeInsets.fromLTRB(12, 8, 12, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1896,11 +1896,13 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
           // _buildHeader(readOnly),
           // const SizedBox(height: 40),
           Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: _surface,
-              borderRadius: BorderRadius.circular(18),
-            ),
+            padding: widget.isEmbed ? EdgeInsets.zero : const EdgeInsets.all(14),
+            decoration: widget.isEmbed
+                ? null
+                : BoxDecoration(
+                    color: _surface,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

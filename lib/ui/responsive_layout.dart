@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/ui/break_points.dart';
+import 'package:flutter/material.dart';
 
 class ResponsiveLayout extends StatelessWidget {
   const ResponsiveLayout({
@@ -36,11 +37,27 @@ class ResponsiveLayout extends StatelessWidget {
               : mediaQuery.size.height;
 
           return ColoredBox(
-            color: Theme.of(context).scaffoldBackgroundColor,
+            color: HRColors.backgroundColor,
             child: Center(
-              child: ConstrainedBox(
+              child: Container(
                 constraints:
                     const BoxConstraints(maxWidth: TabletBreakePoint),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                  border: Border.symmetric(
+                    vertical: BorderSide(
+                      color: HRColors.brandBorder.withValues(alpha: 0.8),
+                      width: 1,
+                    ),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: HRColors.brandPrimary.withValues(alpha: 0.06),
+                      blurRadius: 24,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
                 child: MediaQuery(
                   data: mediaQuery.copyWith(
                     size: Size(constrainedWidth, constrainedHeight),

@@ -22,6 +22,7 @@ import 'package:cn_pocket_hr/services/secure_token_service.dart';
 import 'package:cn_pocket_hr/screens/location/location_permission_dialog.dart';
 import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
 import 'package:cn_pocket_hr/ui/break_points.dart';
+import 'package:cn_pocket_hr/ui/tablet_components.dart';
 
 class MobileLogin extends StatefulWidget {
   const MobileLogin({Key? key}) : super(key: key);
@@ -837,40 +838,19 @@ class _MobileLoginState extends State<MobileLogin>
                     ),
                   ),
                   const SizedBox(height: 24),
-                  const Divider(height: 1, color: Color(0xFFF0ECEE)),
+                  Divider(
+                    height: 1,
+                    color: HRColors.brandBorder.withValues(alpha: 0.7),
+                  ),
                   const SizedBox(height: 20),
-                  SegmentedButton<String>(
-                    segments: const [
-                      ButtonSegment<String>(value: 'en', label: Text('EN')),
-                      ButtonSegment<String>(value: 'si', label: Text('සිං')),
-                      ButtonSegment<String>(value: 'ta', label: Text('தமிழ்')),
+                  TabletPillSegmentedControl<String>(
+                    selected: currentLang,
+                    options: const [
+                      TabletSegmentOption<String>(value: 'en', label: 'EN'),
+                      TabletSegmentOption<String>(value: 'si', label: 'සිං'),
+                      TabletSegmentOption<String>(value: 'ta', label: 'தமிழ்'),
                     ],
-                    selected: {currentLang},
-                    showSelectedIcon: false,
-                    style: ButtonStyle(
-                      backgroundColor: WidgetStateProperty.resolveWith((states) {
-                        if (states.contains(WidgetState.selected)) {
-                          return primary;
-                        }
-                        return HRColors.brandLight;
-                      }),
-                      foregroundColor: WidgetStateProperty.resolveWith((states) {
-                        if (states.contains(WidgetState.selected)) {
-                          return Colors.white;
-                        }
-                        return HRColors.brandDarkText;
-                      }),
-                      side: WidgetStatePropertyAll(
-                        BorderSide(color: primary.withValues(alpha: 0.14)),
-                      ),
-                      shape: WidgetStatePropertyAll(
-                        RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                    onSelectionChanged: (selection) {
-                      final code = selection.first;
+                    onChanged: (code) {
                       localeProvider.setLocale(Locale(code));
                       storage.setItem('lang', code);
                     },
