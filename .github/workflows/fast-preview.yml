@@ -1,6 +1,13 @@
 name: Fast Preview (Android APK)
 
 on:
+  push:
+    tags:
+      - 'preview-domex-*'
+      - 'preview-malkey-*'
+      - 'preview-mahajana-*'
+      - 'preview-digitable-*'
+      - 'preview-gaea-*'
   workflow_dispatch:
     inputs:
       tenant:
@@ -26,16 +33,48 @@ on:
         type: boolean
 
 jobs:
-  preview:
-    name: Fast Preview (${{ github.event.inputs.tenant || 'domex' }})
+  resolve:
+    name: Resolve Preview Config
     runs-on: ubuntu-latest
-    environment: ${{ github.event.inputs.tenant || 'domex' }}
+    outputs:
+      tenant: ${{ steps.cfg.outputs.tenant }}
+      firebase_groups: ${{ steps.cfg.outputs.firebase_groups }}
+      upload_appetize: ${{ steps.cfg.outputs.upload_appetize }}
+    steps:
+      - name: Determine Tenant & Preview Options
+        id: cfg
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TENANT="${{ github.event.inputs.tenant }}"
+            FIREBASE_GROUPS="${{ github.event.inputs.firebase_groups }}"
+            UPLOAD_APPETIZE="${{ github.event.inputs.upload_to_appetize }}"
+          elif [[ "${{ github.ref }}" == refs/tags/preview-* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+            # Format: preview-<tenant>-<suffix> (e.g. preview-gaea-1)
+            TENANT=$(echo "$TAG" | sed -E 's/^preview-([a-z]+)-.*/\1/')
+            FIREBASE_GROUPS="digitable"
+            UPLOAD_APPETIZE="true"
+          else
+            TENANT="domex"
+            FIREBASE_GROUPS="digitable"
+            UPLOAD_APPETIZE="false"
+          fi
+
+          echo "tenant=${TENANT:-domex}" >> "$GITHUB_OUTPUT"
+          echo "firebase_groups=${FIREBASE_GROUPS:-digitable}" >> "$GITHUB_OUTPUT"
+          echo "upload_appetize=${UPLOAD_APPETIZE:-false}" >> "$GITHUB_OUTPUT"
+
+  preview:
+    name: Fast Preview (${{ needs.resolve.outputs.tenant }})
+    needs: resolve
+    runs-on: ubuntu-latest
+    environment: ${{ needs.resolve.outputs.tenant }}
     env:
       NODE_OPTIONS: "--no-deprecation"
       GRADLE_OPTS: "-Dorg.gradle.vfs.watch=false"
-      TENANT: ${{ github.event.inputs.tenant || 'domex' }}
-      FIREBASE_GROUPS: ${{ github.event.inputs.firebase_groups || 'digitable' }}
-      UPLOAD_APPETIZE: ${{ github.event.inputs.upload_to_appetize || 'false' }}
+      TENANT: ${{ needs.resolve.outputs.tenant }}
+      FIREBASE_GROUPS: ${{ needs.resolve.outputs.firebase_groups }}
+      UPLOAD_APPETIZE: ${{ needs.resolve.outputs.upload_appetize }}
 
     steps:
       - name: Checkout Repository
