@@ -633,8 +633,16 @@ class _MobileHomeState extends State<MobileHome>
       );
     } catch (_) {
       try {
-        pos = await Geolocator.getLastKnownPosition();
-      } catch (_) {}
+        // Indoor fallback: Wi-Fi / cell-assisted fix locks much faster inside buildings
+        pos = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.medium,
+          timeLimit: const Duration(seconds: 3),
+        );
+      } catch (_) {
+        try {
+          pos = await Geolocator.getLastKnownPosition();
+        } catch (_) {}
+      }
     }
 
     if (pos != null && mounted) {
