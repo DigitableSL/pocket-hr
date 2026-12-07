@@ -2483,8 +2483,7 @@ class APIService {
 
       var response = await sendOnce();
       if (response.statusCode == 401) {
-        final refreshed =
-            await TokenRefreshService.instance.refreshAccessToken();
+        final refreshed = await TokenRefreshService.refreshAccessToken();
         if (refreshed) {
           response = await sendOnce();
         }

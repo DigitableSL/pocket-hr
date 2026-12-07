@@ -182,13 +182,13 @@ class PassportFaceValidator {
         maxSide * 1.7,
       );
       final sideInt =
-          targetSide.round().clamp(_minDimension, math.min(imgW, imgH));
+          targetSide.round().clamp(_minDimension, math.min(imgW, imgH)).toInt();
       final cx = box.left + box.width / 2.0;
       // Slight upward shift so passport headroom & shoulders frame naturally
       final cy = box.top + box.height * 0.46;
 
-      final cropX = (cx - sideInt / 2.0).round().clamp(0, imgW - sideInt);
-      final cropY = (cy - sideInt / 2.0).round().clamp(0, imgH - sideInt);
+      final cropX = (cx - sideInt / 2.0).round().clamp(0, imgW - sideInt).toInt();
+      final cropY = (cy - sideInt / 2.0).round().clamp(0, imgH - sideInt).toInt();
 
       final cropped = img.copyCrop(
         upright,
@@ -231,10 +231,10 @@ class PassportFaceValidator {
   }
 
   static double _computeFaceMeanLuma(img.Image image, dynamic box) {
-    final x0 = (box.left as num).floor().clamp(0, image.width - 1);
-    final y0 = (box.top as num).floor().clamp(0, image.height - 1);
-    final x1 = (box.right as num).ceil().clamp(x0 + 1, image.width);
-    final y1 = (box.bottom as num).ceil().clamp(y0 + 1, image.height);
+    final x0 = (box.left as num).floor().clamp(0, image.width - 1).toInt();
+    final y0 = (box.top as num).floor().clamp(0, image.height - 1).toInt();
+    final x1 = (box.right as num).ceil().clamp(x0 + 1, image.width).toInt();
+    final y1 = (box.bottom as num).ceil().clamp(y0 + 1, image.height).toInt();
 
     // Sample every 4th pixel for speed on high-res photos
     double sum = 0;
