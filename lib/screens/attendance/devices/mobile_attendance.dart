@@ -9,6 +9,7 @@ import 'package:localstorage/localstorage.dart';
 import 'package:geocoding/geocoding.dart';
 
 import 'package:cn_pocket_hr/api/api_service.dart';
+import 'package:cn_pocket_hr/screens/attendance/widgets/unified_month_attendance_view.dart';
 import 'package:cn_pocket_hr/helpers/design_config.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:cn_pocket_hr/models/hr/attendance_model.dart';
@@ -1560,36 +1561,13 @@ class _MobileAttendanceState extends State<MobileAttendance>
         child: DesignConfig.drawerContent(_scaffoldKey, context),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              _topActions(),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Column(
-                  children: [
-                    _monthTabs(),
-                    FutureBuilder<List<AttendanceModel>>(
-                      future: attendanceFuture,
-                      builder: (context, snap) {
-                        final list = snap.data ?? const <AttendanceModel>[];
-                        return _monthSummary(list);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Title and list
-              Column(
-                children: [
-                  _attendanceList(),
-                  const SizedBox(height: 24),
-                ],
-              ),
-            ],
-          ),
+        child: Column(
+          children: [
+            _topActions(),
+            Expanded(
+              child: UnifiedMonthAttendanceView(apiService: apiService),
+            ),
+          ],
         ),
       ),
       backgroundColor: _pageBg,

@@ -12,6 +12,7 @@ import 'package:cn_pocket_hr/constants/slideanimation.dart';
 import 'package:cn_pocket_hr/screens/leave/devices/card1.dart';
 import 'package:cn_pocket_hr/screens/notifications/notifications.dart';
 import 'package:cn_pocket_hr/api/api_service.dart';
+import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
 import 'package:cn_pocket_hr/helpers/design_config.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/services/fcm_service.dart';
@@ -509,7 +510,12 @@ class MobileLeaveState extends State<MobileLeave>
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12.0, 8.0, 12.0, 20.0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.gutter,
+              AppSpacing.sm,
+              AppSpacing.gutter,
+              AppSpacing.floatingNavClearance,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1098,18 +1104,11 @@ class _LeaveHistoryCardWidgetState extends State<_LeaveHistoryCardWidget> {
     final hasReason = model.description.trim().isNotEmpty;
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+      margin: const EdgeInsets.symmetric(vertical: 5),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.black.withOpacity(0.06)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        color: AppSemanticColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.banner),
+        border: Border.all(color: AppSemanticColors.divider),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),

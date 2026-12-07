@@ -2,6 +2,8 @@ import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:cn_pocket_hr/models/hr/mobile_summary_model.dart';
+import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
+import 'package:cn_pocket_hr/ui/widgets/app_design_primitives.dart';
 import 'package:flutter/material.dart';
 
 /// Informative Home Dashboard powered by `GET /attendance/mobile-summary`.
@@ -66,7 +68,7 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
 
           // 2. Today's Status Section (flat, edge-aligned)
           _buildTodayStatusCard(summary, brandPrimary),
-          _sectionDivider(),
+          const AppHairlineDivider(),
 
           // 3. Monthly Summary Section (Present / Absent / Leave Left + OT & Short Leave)
           _buildMonthlySummaryCard(
@@ -74,19 +76,12 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
 
           // 4. Expandable My Roster Calendar (Current Week <-> Full Month)
           if (summary.calendar.days.isNotEmpty) ...[
-            _sectionDivider(),
+            const AppHairlineDivider(),
             _buildRosterCard(
                 context, summary.calendar, brandPrimary, brandLight),
           ],
         ],
       ),
-    );
-  }
-
-  Widget _sectionDivider() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 14),
-      child: Divider(height: 1, thickness: 1, color: Color(0xFFF0ECEE)),
     );
   }
 
@@ -326,61 +321,18 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Today's Status",
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: HRColors.brandDarkText,
-                    ),
-                  ),
-                  if (shiftRange.isNotEmpty)
-                    Text(
-                      shiftRange,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: HRColors.brandGreyText,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (punctuality.title.isNotEmpty)
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: badgeColor.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (punctualityIcon != null) ...[
-                      Icon(punctualityIcon, size: 13, color: badgeColor),
-                      const SizedBox(width: 4),
-                    ],
-                    Text(
-                      punctuality.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: badgeColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
+        AppSectionHeader(
+          title: "Today's Status",
+          subtitle: shiftRange.isNotEmpty ? shiftRange : null,
+          trailing: punctuality.title.isNotEmpty
+              ? AppStatusPill(
+                  label: punctuality.title,
+                  color: badgeColor,
+                  icon: punctualityIcon,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                )
+              : null,
         ),
         const SizedBox(height: 12),
 
@@ -555,38 +507,14 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
 
   Widget _pendingPunchIndicator(String label) {
     final isQueued = label.toLowerCase() == 'queued';
-    final dotColor =
-        isQueued ? const Color(0xFFEA580C) : const Color(0xFFD97706);
-    final bgColor =
-        isQueued ? const Color(0xFFFFEDD5) : const Color(0xFFFEF3C7);
-    final textColor =
-        isQueued ? const Color(0xFF9A3412) : const Color(0xFF92400E);
-
-    return Container(
+    return AppStatusPill(
+      label: label,
+      color: isQueued ? const Color(0xFFEA580C) : AppSemanticColors.late,
+      backgroundColor:
+          isQueued ? AppSemanticColors.queuedBg : AppSemanticColors.pendingBg,
+      showDot: true,
+      fontSize: 9.5,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 9.5,
-              fontWeight: FontWeight.w800,
-              color: textColor,
-            ),
-          ),
-        ],
-      ),
     );
   }
 

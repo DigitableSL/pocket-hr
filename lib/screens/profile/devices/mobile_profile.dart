@@ -9,6 +9,7 @@ import 'package:octo_image/octo_image.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:cn_pocket_hr/screens/notifications/notifications.dart';
 import 'package:cn_pocket_hr/api/api_service.dart';
+import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
 import 'package:cn_pocket_hr/helpers/design_config.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/helpers/custom_blur_hash.dart';
@@ -540,11 +541,14 @@ class _MobileProfileState extends State<MobileProfile> {
 
   Widget _buildCardGroup(List<Widget> items) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.gutter,
+        vertical: AppSpacing.sm,
+      ),
       decoration: BoxDecoration(
-        color: _cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.black.withOpacity(0.04)),
+        color: AppSemanticColors.surfaceSubtle,
+        borderRadius: BorderRadius.circular(AppRadius.banner),
+        border: Border.all(color: AppSemanticColors.divider),
       ),
       child: Column(
         children: [
@@ -555,7 +559,7 @@ class _MobileProfileState extends State<MobileProfile> {
                 height: 1,
                 indent: 74,
                 endIndent: 16,
-                color: Color(0xFFF1F5F9),
+                color: AppSemanticColors.divider,
               ),
           ],
         ],

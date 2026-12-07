@@ -156,11 +156,11 @@ class _HRMainState extends State<HRMain> with WidgetsBindingObserver {
     bool isSelected = selectedIndex == index;
 
     String cleanLabel = label;
+    final locale = Localizations.localeOf(context).languageCode;
     if (label == AppLocalizations.of(context)!.leaveText) {
-      final locale = Localizations.localeOf(context).languageCode;
       cleanLabel = locale == 'en' ? 'Leave' : AppLocalizations.of(context)!.teamLeavesText;
     } else if (label == AppLocalizations.of(context)!.attendanceText) {
-      cleanLabel = AppLocalizations.of(context)!.attendanceText;
+      cleanLabel = locale == 'en' ? 'Att.' : AppLocalizations.of(context)!.attendanceText;
     }
 
     return Expanded(
