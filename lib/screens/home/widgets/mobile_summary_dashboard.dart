@@ -86,25 +86,80 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
   }
 
   Widget _buildLoadingSkeleton() {
-    Widget box(double height) => Container(
-          height: height,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: const Color(0xFFF3F0F1),
-            borderRadius: BorderRadius.circular(14),
-          ),
-        );
+    return AppShimmer(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Today's Status skeleton
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppSkeletonBox(width: 118, height: 15, radius: 6),
+                    SizedBox(height: 5),
+                    AppSkeletonBox(width: 150, height: 11, radius: 5),
+                  ],
+                ),
+                AppSkeletonBox(width: 82, height: 24, radius: 12),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const Row(
+              children: [
+                Expanded(child: AppSkeletonBox(height: 58, radius: 12)),
+                SizedBox(width: 10),
+                Expanded(child: AppSkeletonBox(height: 58, radius: 12)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const AppSkeletonBox(width: double.infinity, height: 8, radius: 6),
+            const SizedBox(height: 6),
+            const AppSkeletonBox(width: 130, height: 11, radius: 5),
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      child: Column(
-        children: [
-          box(120),
-          const SizedBox(height: 12),
-          box(90),
-          const SizedBox(height: 12),
-          box(110),
-        ],
+            const AppHairlineDivider(),
+
+            // Monthly Summary 3-tile skeleton
+            const Row(
+              children: [
+                Expanded(child: AppSkeletonBox(height: 60, radius: 12)),
+                SizedBox(width: 8),
+                Expanded(child: AppSkeletonBox(height: 60, radius: 12)),
+                SizedBox(width: 8),
+                Expanded(child: AppSkeletonBox(height: 60, radius: 12)),
+              ],
+            ),
+
+            const AppHairlineDivider(),
+
+            // My Roster 7-day strip skeleton
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                AppSkeletonBox(width: 96, height: 15, radius: 6),
+                AppSkeletonBox(width: 92, height: 26, radius: 14),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: List.generate(
+                7,
+                (i) => Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: const AppSkeletonBox(height: 50, radius: 10),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            const AppSkeletonBox(
+                width: double.infinity, height: 36, radius: 12),
+          ],
+        ),
       ),
     );
   }

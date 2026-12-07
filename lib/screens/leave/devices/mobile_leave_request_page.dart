@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import 'package:flutter/cupertino.dart';
 
 import 'package:cn_pocket_hr/api/api_service.dart';
+import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
+import 'package:cn_pocket_hr/ui/widgets/app_design_primitives.dart';
 import 'package:cn_pocket_hr/helpers/design_config.dart';
 import 'package:cn_pocket_hr/models/hr/leave_model.dart';
 import 'package:cn_pocket_hr/models/hr/leave_eligibility_model.dart';
@@ -1887,173 +1889,172 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
           ? const NeverScrollableScrollPhysics()
           : const AlwaysScrollableScrollPhysics(),
       padding: widget.isEmbed
-          ? const EdgeInsets.fromLTRB(4, 8, 4, 20)
-          : const EdgeInsets.fromLTRB(12, 8, 12, 20),
+          ? const EdgeInsets.only(top: 6, bottom: 12)
+          : const EdgeInsets.fromLTRB(
+              AppSpacing.gutter,
+              AppSpacing.sm,
+              AppSpacing.gutter,
+              AppSpacing.xl,
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!readOnly && !widget.isEmbed) _buildRequestedLeavesCard(),
-          // _buildHeader(readOnly),
-          // const SizedBox(height: 40),
+
+          // Step 1: Duration Segmented Control (Full Day / Half Day / Short Leave) FIRST
+          // Stays anchored under the user's thumb when switching to Short Leave.
           Container(
-            padding: const EdgeInsets.all(14),
+            height: 48,
+            padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: _surface,
-              borderRadius: BorderRadius.circular(18),
+              color: AppSemanticColors.surfaceMuted,
+              borderRadius: BorderRadius.circular(AppRadius.banner),
+              border: Border.all(color: AppSemanticColors.borderSubtle),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                const SizedBox(height: 6),
-                // Show Leave Category Selector Cards first (except for Short Leave)
-                if (leaveTypeValue != 'short_leave') ...[
-                  _buildSectionLabel(AppLocalizations.of(context)!.leaveTypeLabel),
-                  _buildCategorySelector(readOnly),
-                  const SizedBox(height: 18),
-                ],
-
-                Container(
-                  height: 52,
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF3F4F6),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.grey.shade200, width: 1.0),
-                  ),
-                  child: Row(
-                    children: [
-                      _modeButton(
-                          'Full Day', 'full_day', Icons.wb_sunny_outlined),
-                      _modeButton('Half Day', 'half', Icons.timelapse_rounded),
-                      _modeButton('Short Leave', 'short_leave',
-                          Icons.access_time_rounded),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
-
-                _buildEligibilityBanner(),
-
-                _buildSectionLabel(AppLocalizations.of(context)!.fromToLabel),
-                _buildUnifiedDateCard(readOnly),
-
-                // Half Day Session Selection (Tab style)
-                if (leaveTypeValue == 'half') ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.grey.shade200),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _tabButton(
-                            label: AppLocalizations.of(context)!.morningLabel,
-                            isSelected: halfDaySession == 'morning',
-                            onTap: () =>
-                                setState(() => halfDaySession = 'morning'),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: _tabButton(
-                            label: AppLocalizations.of(context)!.eveningLabel,
-                            isSelected: halfDaySession == 'evening',
-                            onTap: () =>
-                                setState(() => halfDaySession = 'evening'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-
-                // Short Leave Session Selection
-                if (leaveTypeValue == 'short_leave') ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.grey.shade200),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _tabButton(
-                            label: AppLocalizations.of(context)!.morning,
-                            isSelected: shortLeaveSession == 'morning',
-                            onTap: () =>
-                                setState(() => shortLeaveSession = 'morning'),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: _tabButton(
-                            label: AppLocalizations.of(context)!.evening,
-                            isSelected: shortLeaveSession == 'evening',
-                            onTap: () =>
-                                setState(() => shortLeaveSession = 'evening'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-
-                const SizedBox(height: 18),
-                _buildSectionLabel(
-                  '${AppLocalizations.of(context)!.noteLabel} (${AppLocalizations.of(context)!.optional})',
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Colors.grey.shade200),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.02),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: TextField(
-                    controller: description,
-                    enabled: !readOnly,
-                    minLines: 2,
-                    maxLines: 4,
-                    style: const TextStyle(
-                      color: _textDark,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13.5,
-                    ),
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      hintText:
-                          '${AppLocalizations.of(context)!.noteLabel} (${AppLocalizations.of(context)!.optional})',
-                      hintStyle: const TextStyle(
-                        color: _textMuted,
-                        fontWeight: FontWeight.w500,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                ),
-                if (!readOnly) ...[
-                  const SizedBox(height: 24),
-                  _buildSubmitButton(),
-                  const SizedBox(height: 16),
-                ],
+                _modeButton('Full Day', 'full_day', Icons.wb_sunny_outlined),
+                _modeButton('Half Day', 'half', Icons.timelapse_rounded),
+                _modeButton(
+                    'Short Leave', 'short_leave', Icons.access_time_rounded),
               ],
             ),
           ),
+
+          // Step 2: Leave Category Selector (smoothly collapses for Short Leave)
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeInOut,
+            alignment: Alignment.topCenter,
+            clipBehavior: Clip.hardEdge,
+            child: leaveTypeValue != 'short_leave'
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildSectionLabel(
+                            AppLocalizations.of(context)!.leaveTypeLabel),
+                        _buildCategorySelector(readOnly),
+                      ],
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+
+          const AppHairlineDivider(verticalPadding: 14),
+
+          // Step 3: Eligibility + Date & Session Selection
+          _buildEligibilityBanner(),
+          _buildSectionLabel(AppLocalizations.of(context)!.fromToLabel),
+          _buildUnifiedDateCard(readOnly),
+
+          // Half Day Session Selection (Morning / Evening)
+          if (leaveTypeValue == 'half') ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppSemanticColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(AppRadius.banner),
+                border: Border.all(color: AppSemanticColors.borderSubtle),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _tabButton(
+                      label: AppLocalizations.of(context)!.morningLabel,
+                      isSelected: halfDaySession == 'morning',
+                      onTap: () => setState(() => halfDaySession = 'morning'),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: _tabButton(
+                      label: AppLocalizations.of(context)!.eveningLabel,
+                      isSelected: halfDaySession == 'evening',
+                      onTap: () => setState(() => halfDaySession = 'evening'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          // Short Leave Session Selection (Morning / Evening)
+          if (leaveTypeValue == 'short_leave') ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppSemanticColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(AppRadius.banner),
+                border: Border.all(color: AppSemanticColors.borderSubtle),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _tabButton(
+                      label: AppLocalizations.of(context)!.morning,
+                      isSelected: shortLeaveSession == 'morning',
+                      onTap: () =>
+                          setState(() => shortLeaveSession = 'morning'),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: _tabButton(
+                      label: AppLocalizations.of(context)!.evening,
+                      isSelected: shortLeaveSession == 'evening',
+                      onTap: () =>
+                          setState(() => shortLeaveSession = 'evening'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          const AppHairlineDivider(verticalPadding: 14),
+
+          // Step 4: Optional Note + Submit CTA
+          _buildSectionLabel(
+            '${AppLocalizations.of(context)!.noteLabel} (${AppLocalizations.of(context)!.optional})',
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppSemanticColors.surfaceSubtle,
+              borderRadius: BorderRadius.circular(AppRadius.banner),
+              border: Border.all(color: AppSemanticColors.borderSubtle),
+            ),
+            child: TextField(
+              controller: description,
+              enabled: !readOnly,
+              minLines: 2,
+              maxLines: 4,
+              style: const TextStyle(
+                color: _textDark,
+                fontWeight: FontWeight.w600,
+                fontSize: 13.5,
+              ),
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                hintText:
+                    '${AppLocalizations.of(context)!.noteLabel} (${AppLocalizations.of(context)!.optional})',
+                hintStyle: const TextStyle(
+                  color: _textMuted,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ),
+          if (!readOnly) ...[
+            const SizedBox(height: 18),
+            _buildSubmitButton(),
+            const SizedBox(height: 10),
+          ],
         ],
       ),
     );

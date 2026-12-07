@@ -93,6 +93,7 @@ All requests routed through `lib/api/custom_http.dart` automatically attach:
 | Method | Path | Query / Body | Notes & Source |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/teams/{userId}/fcm-token` | JSON: `{ fcm_token }` | Registers Firebase push token (`lib/services/fcm_service.dart#L571`) |
+| `POST` | `/me/avatar` | Multipart: `avatar` (JPEG `<= 1024x1024`, ~85% quality) | Upload/replace own profile picture after on-device ML Kit passport face validation (`docs/PROFILE_AVATAR_SPEC.md`, `lib/api/api_service.dart`, `lib/services/passport_face_validator.dart`) |
 | `HEAD`/`GET` | `/documents/view/{uid}/{fileName}?size=150-150` | Fallback: `/uploads/profile/{uid}/{fileName}` | Profile photo resolution (`lib/api/api_service.dart#L1765`) |
 
 ---

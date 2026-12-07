@@ -7,6 +7,8 @@ import 'package:cn_pocket_hr/models/hr/location_model.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:cn_pocket_hr/api/custom_http.dart' as http;
+import 'package:http/http.dart' as raw_http;
+import 'package:http_parser/http_parser.dart';
 import 'package:localstorage/localstorage.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:cn_pocket_hr/helpers/api_config.dart';
@@ -2437,6 +2439,169 @@ class APIService {
     } catch (e) {
       debugPrint('[MOBILE_SUMMARY] error: $e');
       return null;
+    }
+  }
+
+  /// Uploads / replaces the authenticated user's profile picture via
+  /// `POST /human/v2/api/me/avatar` (`multipart/form-data`, field `avatar`).
+  Future<({bool success, String? avatar, String? avatarUrl, String message, int statusCode})>
+      uploadProfileAvatar(File imageFile) async {
+    try {
+      await storage.ready;
+      await _ensureValidToken();
+
+      final uri = await _uriWithTenant('$baseUrl/me/avatar');
+      final tenant = await _resolveTenant();
+
+      Future<raw_http.Response> sendOnce() async {
+        final accessToken = SecureTokenService.getAccessTokenSync();
+        final oauthToken = SecureTokenService.getOauthTokenSync();
+
+        final req = raw_http.MultipartRequest('POST', uri);
+        req.headers['Accept'] = 'application/json';
+        if (accessToken.isNotEmpty) {
+          req.headers['Authorization'] = 'Bearer $accessToken';
+        }
+        if (oauthToken.isNotEmpty) {
+          req.headers['Oauth-Token'] = oauthToken;
+        }
+        if (tenant != null && tenant.isNotEmpty) {
+          req.headers['Tenant'] = tenant;
+        }
+
+        req.files.add(
+          await raw_http.MultipartFile.fromPath(
+            'avatar',
+            imageFile.path,
+            contentType: MediaType('image', 'jpeg'),
+          ),
+        );
+
+        final streamed = await req.send().timeout(const Duration(seconds: 30));
+        return raw_http.Response.fromStream(streamed);
+      }
+
+      var response = await sendOnce();
+      if (response.statusCode == 401) {
+        final refreshed =
+            await TokenRefreshService.instance.refreshAccessToken();
+        if (refreshed) {
+          response = await sendOnce();
+        }
+      }
+
+      Map<String, dynamic> decoded = const {};
+      try {
+        final parsed = jsonDecode(response.body);
+        if (parsed is Map) decoded = Map<String, dynamic>.from(parsed);
+      } catch (_) {}
+
+      final data = (decoded['data'] is Map)
+          ? Map<String, dynamic>.from(decoded['data'] as Map)
+          : decoded;
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        final avatar = (data['avatar'] ?? '').toString().trim();
+        final avatarUrl = (data['avatarUrl'] ?? '').toString().trim();
+        final msg = (data['message'] ??
+                decoded['message'] ??
+                'Profile picture updated successfully')
+            .toString();
+
+        // Persist updated avatar filename + me_profile.documents cf_avatar entry
+        if (avatar.isNotEmpty) {
+          await storage.setItem('profile_photo_filename', avatar);
+          try {
+            final meRaw = storage.getItem('me_profile');
+            if (meRaw is Map) {
+              final meMap = Map<String, dynamic>.from(meRaw);
+              final docs = (meMap['documents'] is List)
+                  ? List<dynamic>.from(meMap['documents'] as List)
+                  : <dynamic>[];
+              final newDoc = (data['document'] is Map)
+                  ? Map<String, dynamic>.from(data['document'] as Map)
+                  : <String, dynamic>{
+                      'input_name': 'cf_avatar',
+                      'input_value': avatar,
+                    };
+              final idx = docs.indexWhere(
+                (d) => d is Map && d['input_name']?.toString() == 'cf_avatar',
+              );
+              if (idx >= 0) {
+                docs[idx] = newDoc;
+              } else {
+                docs.add(newDoc);
+              }
+              meMap['documents'] = docs;
+              meMap['avatar'] = avatar;
+              await storage.setItem('me_profile', meMap);
+            }
+          } catch (_) {}
+        }
+
+        // Resolve full URL if backend returned relative path (e.g. /human/v2/api/documents/view/...)
+        String? resolvedUrl;
+        if (avatarUrl.isNotEmpty) {
+          if (avatarUrl.startsWith('http://') ||
+              avatarUrl.startsWith('https://')) {
+            resolvedUrl = avatarUrl;
+          } else {
+            final origin = Uri.parse(baseUrl);
+            resolvedUrl =
+                '${origin.scheme}://${origin.authority}${avatarUrl.startsWith('/') ? avatarUrl : '/$avatarUrl'}';
+          }
+        }
+
+        return (
+          success: true,
+          avatar: avatar.isNotEmpty ? avatar : null,
+          avatarUrl: resolvedUrl,
+          message: msg,
+          statusCode: response.statusCode,
+        );
+      }
+
+      final errMsg = response.statusCode == 413
+          ? 'Photo file is too large (max 10 MB). Please try another photo.'
+          : response.statusCode == 401
+              ? 'Session expired. Please sign in again.'
+              : (decoded['message'] ??
+                      data['message'] ??
+                      'Failed to update profile picture (HTTP ${response.statusCode})')
+                  .toString();
+
+      return (
+        success: false,
+        avatar: null,
+        avatarUrl: null,
+        message: errMsg,
+        statusCode: response.statusCode,
+      );
+    } on SocketException {
+      return (
+        success: false,
+        avatar: null,
+        avatarUrl: null,
+        message: 'No internet connection. Please check your network and retry.',
+        statusCode: 0,
+      );
+    } on TimeoutException {
+      return (
+        success: false,
+        avatar: null,
+        avatarUrl: null,
+        message: 'Upload timed out. Please try again.',
+        statusCode: 0,
+      );
+    } catch (e) {
+      debugPrint('[AVATAR_UPLOAD] error: $e');
+      return (
+        success: false,
+        avatar: null,
+        avatarUrl: null,
+        message: 'Failed to upload profile picture. Please try again.',
+        statusCode: 0,
+      );
     }
   }
 }

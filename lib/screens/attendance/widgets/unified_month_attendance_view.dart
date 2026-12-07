@@ -851,18 +851,61 @@ class _UnifiedMonthAttendanceViewState
   }
 
   Widget _buildLoadingSkeleton() {
-    Widget bar(double h) => Container(
-          height: h,
-          width: double.infinity,
-          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF3F0F1),
-            borderRadius: BorderRadius.circular(12),
+    Widget dayRowSkeleton() => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            children: [
+              const AppSkeletonBox(width: 44, height: 46, radius: 10),
+              const SizedBox(width: 9),
+              const AppSkeletonBox(width: 4, height: 44, radius: 4),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        AppSkeletonBox(width: 82, height: 18, radius: 10),
+                        AppSkeletonBox(width: 110, height: 13, radius: 6),
+                      ],
+                    ),
+                    SizedBox(height: 7),
+                    AppSkeletonBox(width: 150, height: 11, radius: 5),
+                  ],
+                ),
+              ),
+            ],
           ),
         );
-    return ListView(
-      padding: const EdgeInsets.only(top: 4),
-      children: [bar(58), bar(54), bar(54), bar(54), bar(54), bar(54)],
+
+    return AppShimmer(
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 100),
+        children: [
+          // KPI strip skeleton
+          const AppSkeletonBox(width: double.infinity, height: 58, radius: 14),
+          const SizedBox(height: 10),
+          // Filter chip row skeleton
+          const Row(
+            children: [
+              AppSkeletonBox(width: 68, height: 28, radius: 16),
+              SizedBox(width: 6),
+              AppSkeletonBox(width: 64, height: 28, radius: 16),
+              SizedBox(width: 6),
+              AppSkeletonBox(width: 62, height: 28, radius: 16),
+              SizedBox(width: 6),
+              AppSkeletonBox(width: 62, height: 28, radius: 16),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (int i = 0; i < 6; i++) ...[
+            dayRowSkeleton(),
+            const Divider(height: 1, thickness: 1, color: _dividerColor),
+          ],
+        ],
+      ),
     );
   }
 }

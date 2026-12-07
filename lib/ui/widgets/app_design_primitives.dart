@@ -283,6 +283,95 @@ class AppFilterChipBar extends StatelessWidget {
   }
 }
 
+/// 7. Zero-dependency 60fps Shimmer Skeleton Loader (left-to-right sweep).
+///
+/// Wrap any skeleton layout of [AppSkeletonBox] widgets inside [AppShimmer]
+/// so slow networks show realistic glowing placeholders instead of blank cards.
+class AppShimmer extends StatefulWidget {
+  final Widget child;
+  final Duration duration;
+
+  const AppShimmer({
+    super.key,
+    required this.child,
+    this.duration = const Duration(milliseconds: 1350),
+  });
+
+  @override
+  State<AppShimmer> createState() => _AppShimmerState();
+}
+
+class _AppShimmerState extends State<AppShimmer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: widget.duration)
+      ..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      child: widget.child,
+      builder: (context, child) {
+        final slide = (_controller.value * 3.0) - 1.0; // -1.0 .. 2.0
+        return ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (bounds) {
+            return LinearGradient(
+              begin: Alignment(-1.0 + slide, -0.2),
+              end: Alignment(0.2 + slide, 0.2),
+              colors: const [
+                Color(0xFFEEEAec),
+                Color(0xFFFAF8F9),
+                Color(0xFFEEEAec),
+              ],
+              stops: const [0.1, 0.5, 0.9],
+            ).createShader(bounds);
+          },
+          child: child,
+        );
+      },
+    );
+  }
+}
+
+/// Reusable rounded skeleton placeholder block for use inside [AppShimmer].
+class AppSkeletonBox extends StatelessWidget {
+  final double? width;
+  final double height;
+  final double radius;
+
+  const AppSkeletonBox({
+    super.key,
+    this.width,
+    required this.height,
+    this.radius = AppRadius.badge,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppSemanticColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+  }
+}
+
 /// 6. Unified Material 3 Modal Bottom Sheet with drag handle & SafeArea padding.
 class AppModalSheet {
   const AppModalSheet._();

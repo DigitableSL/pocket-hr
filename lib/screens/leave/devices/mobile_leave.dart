@@ -13,6 +13,7 @@ import 'package:cn_pocket_hr/screens/leave/devices/card1.dart';
 import 'package:cn_pocket_hr/screens/notifications/notifications.dart';
 import 'package:cn_pocket_hr/api/api_service.dart';
 import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
+import 'package:cn_pocket_hr/ui/widgets/app_design_primitives.dart';
 import 'package:cn_pocket_hr/helpers/design_config.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/services/fcm_service.dart';
@@ -786,13 +787,37 @@ class MobileLeaveState extends State<MobileLeave>
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting ||
             snapshot.connectionState == ConnectionState.active) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 90),
-            child: Center(
-                child: CupertinoActivityIndicator(
-              color: HRColors.orangeColor,
-              radius: 16.0,
-            )),
+          return AppShimmer(
+            child: Column(
+              children: List.generate(
+                4,
+                (_) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: [
+                      const AppSkeletonBox(width: 48, height: 52, radius: 10),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: const [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                AppSkeletonBox(width: 110, height: 14, radius: 6),
+                                AppSkeletonBox(width: 68, height: 20, radius: 10),
+                              ],
+                            ),
+                            SizedBox(height: 8),
+                            AppSkeletonBox(width: 165, height: 11, radius: 5),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           );
         }
 

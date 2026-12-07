@@ -9,7 +9,10 @@ import 'package:octo_image/octo_image.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:cn_pocket_hr/screens/notifications/notifications.dart';
 import 'package:cn_pocket_hr/api/api_service.dart';
+import 'package:cn_pocket_hr/services/passport_face_validator.dart';
 import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
+import 'package:cn_pocket_hr/ui/widgets/app_design_primitives.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:cn_pocket_hr/helpers/design_config.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/helpers/custom_blur_hash.dart';
@@ -191,24 +194,316 @@ class _MobileProfileState extends State<MobileProfile> {
     };
   }
 
-  Future<void> _pickImage() async {
-    try {
-      setState(() => _savingImage = true);
-      await Future.delayed(const Duration(seconds: 1));
-      setState(() {
-        _savingImage = false;
-      });
+  final ImagePicker _imagePicker = ImagePicker();
 
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: AutoSizeText(AppLocalizations.of(context)!.profilePictureUpdated),
-        backgroundColor: Colors.green,
-      ));
-    } catch (e) {
+  Future<void> _pickImage() async {
+    final source = await AppModalSheet.show<ImageSource>(
+      context: context,
+      title: 'Update Profile Picture',
+      builder: (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Use a clear, straight-on passport-style photo of your face.',
+            style: AppTypography.caption,
+          ),
+          const SizedBox(height: 14),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: _primaryColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(Icons.camera_alt_rounded, color: _primaryColor),
+            ),
+            title: const Text(
+              'Take Photo',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+            ),
+            subtitle: const Text(
+              'Opens front camera',
+              style: AppTypography.caption,
+            ),
+            onTap: () => Navigator.pop(ctx, ImageSource.camera),
+          ),
+          const AppHairlineDivider(verticalPadding: 4),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: _primaryColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(Icons.photo_library_rounded, color: _primaryColor),
+            ),
+            title: const Text(
+              'Choose from Gallery',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+            ),
+            subtitle: const Text(
+              'Select an existing clear face photo',
+              style: AppTypography.caption,
+            ),
+            onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+          ),
+        ],
+      ),
+    );
+
+    if (source == null || !mounted) return;
+    await _selectAndValidateImage(source);
+  }
+
+  Future<void> _selectAndValidateImage(ImageSource source) async {
+    try {
+      final picked = await _imagePicker.pickImage(
+        source: source,
+        preferredCameraDevice: CameraDevice.front,
+        maxWidth: 1600,
+        maxHeight: 1600,
+        imageQuality: 92,
+      );
+      if (picked == null || !mounted) return;
+
+      setState(() => _savingImage = true);
+      final validation =
+          await PassportFaceValidator.validateAndPrepare(File(picked.path));
+      if (!mounted) return;
       setState(() => _savingImage = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: AutoSizeText(AppLocalizations.of(context)!.failedToUpdatePicture),
-        backgroundColor: Colors.red,
-      ));
+
+      if (!validation.isValid || validation.croppedFile == null) {
+        await _showValidationErrorSheet(
+          validation.errorMessage ?? 'Please choose a clear photo of your face.',
+          source,
+        );
+        return;
+      }
+
+      await _showAvatarPreviewSheet(validation.croppedFile!, source);
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      setState(() => _savingImage = false);
+      final isDenied = e.code.toLowerCase().contains('denied') ||
+          e.code.toLowerCase().contains('permission');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isDenied
+                ? 'Camera / Photo permission is required. Please enable it in device Settings.'
+                : 'Could not open camera or gallery. Please try again.',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _savingImage = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: AutoSizeText(
+              AppLocalizations.of(context)!.failedToUpdatePicture),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _showValidationErrorSheet(
+    String message,
+    ImageSource lastSource,
+  ) async {
+    final retry = await AppModalSheet.show<bool>(
+      context: context,
+      title: 'Photo Needs Adjustment',
+      builder: (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppSemanticColors.lateBg,
+              borderRadius: BorderRadius.circular(AppRadius.tile),
+              border: Border.all(color: const Color(0xFFFDE68A)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.face_retouching_off_rounded,
+                    color: AppSemanticColors.late, size: 22),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    message,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppSemanticColors.pendingFg,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text('Cancel'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _primaryColor,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: const Text('Try Again'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (retry == true && mounted) {
+      await _selectAndValidateImage(lastSource);
+    }
+  }
+
+  Future<void> _showAvatarPreviewSheet(
+    File croppedFile,
+    ImageSource source,
+  ) async {
+    bool uploading = false;
+    String? uploadError;
+
+    final action = await AppModalSheet.show<String>(
+      context: context,
+      title: 'Preview Profile Picture',
+      isDismissible: false,
+      enableDrag: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const AppStatusPill(
+                label: 'Face Verified',
+                color: AppSemanticColors.presentStrong,
+                icon: Icons.verified_rounded,
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              ),
+              const SizedBox(height: 14),
+              ClipOval(
+                child: Image.file(
+                  croppedFile,
+                  width: 150,
+                  height: 150,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              if (uploadError != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  uploadError!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppSemanticColors.absentStrong,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: uploading
+                          ? null
+                          : () => Navigator.pop(ctx, 'retake'),
+                      child: const Text('Retake'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _primaryColor,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: uploading
+                          ? null
+                          : () async {
+                              setSheetState(() {
+                                uploading = true;
+                                uploadError = null;
+                              });
+                              final res = await _apiService
+                                  .uploadProfileAvatar(croppedFile);
+                              if (!ctx.mounted) return;
+                              if (res.success) {
+                                if (mounted) {
+                                  setState(() {
+                                    _selectedImage = croppedFile;
+                                    if (res.avatarUrl != null &&
+                                        res.avatarUrl!.isNotEmpty) {
+                                      _profilePhotoUrl =
+                                          '${res.avatarUrl}?size=200x200';
+                                    }
+                                  });
+                                }
+                                Navigator.pop(ctx, 'uploaded');
+                              } else {
+                                setSheetState(() {
+                                  uploading = false;
+                                  uploadError = res.message;
+                                });
+                              }
+                            },
+                      child: uploading
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text('Use Photo'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    if (!mounted) return;
+    if (action == 'retake') {
+      await _selectAndValidateImage(source);
+    } else if (action == 'uploaded') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: AutoSizeText(
+              AppLocalizations.of(context)!.profilePictureUpdated),
+          backgroundColor: Colors.green,
+        ),
+      );
     }
   }
 
@@ -380,20 +675,55 @@ class _MobileProfileState extends State<MobileProfile> {
         Center(
           child: GestureDetector(
             onTap: _savingImage ? null : _pickImage,
-            child: Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: size,
+                  height: size,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.08),
+                        blurRadius: 16,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: ClipOval(child: avatarImage),
+                  child: ClipOval(
+                    child: _savingImage
+                        ? Container(
+                            color: Colors.black12,
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: _primaryColor,
+                              ),
+                            ),
+                          )
+                        : avatarImage,
+                  ),
+                ),
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: _primaryColor,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: const Icon(
+                      Icons.camera_alt_rounded,
+                      size: 15,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
