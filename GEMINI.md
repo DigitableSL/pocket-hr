@@ -4,7 +4,11 @@
 - **Stack**: Flutter (Dart `^3.5.4`) mobile & tablet HR/attendance app.
 - **Target Platforms & Devices**: **iOS (`ios/` — iPhone & iPad, `TARGETED_DEVICE_FAMILY = "1,2"`) and Android (`android/` — smartphones & tablets)**. Ignore `linux/`, `macos/`, `windows/`, and `web/`.
 - **Flavors / Tenants**: `domex`, `malkey`, `mahajana`, `digitable` (entry points: `lib/main_<flavor>.dart`, config: `lib/config/flavor_config.dart`).
-- **Linux CI Case-Sensitivity Rule (CRITICAL)**: GitHub Actions builds Android on **Linux (`ubuntu-latest`)**, which has a strictly case-sensitive filesystem (unlike macOS). Always use exact Git-tracked lowercase paths in Dart `import` statements and new file paths (e.g., `package:cn_pocket_hr/screens/...` and `lib/screens/...`, NEVER `lib/Screens/...`), and use LF (`\n`) line endings + forward slashes (`/`).
+- **Linux CI Case-Sensitivity Rule (CRITICAL)**: GitHub Actions builds Android on **Linux (`ubuntu-latest`)**, which has a strictly case-sensitive filesystem (unlike macOS). Always use exact Git-tracked lowercase paths in Dart `import` statements and new file paths (e.g., `package:cn_pocket_hr/screens/...` and `lib/screens/...`, NEVER `lib/Screens/...`), verify new files with `git ls-files` (use `git mv -f` if macOS staged a capital folder name), and use LF (`\n`) line endings + forward slashes (`/`).
+- **Dart / CI Compile Guardrails**:
+  - `TokenRefreshService` uses **static** methods (`TokenRefreshService.refreshAccessToken()`, `ensureValidToken()`, `hasValidAccessToken()`, `decodeJwtPayload()`) — there is **no** `.instance` getter.
+  - Dart's `num.clamp(min, max)` returns `num`, not `int`/`double` — always chain `.toInt()` or `.toDouble()` before passing clamped values to strongly-typed parameters (e.g., `img.copyCrop`).
+  - In GitHub Actions YAML, `secrets.*` cannot be referenced directly inside step-level `if:` expressions — pass via `env:` in a step and emit a boolean output to `$GITHUB_OUTPUT`.
 
 ## 2. Token Efficiency Rules (CRITICAL)
 1. **Never read entire large files**: Use `StartLine` and `EndLine` (or `grep -n` first) on large files:
