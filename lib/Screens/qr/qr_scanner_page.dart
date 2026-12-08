@@ -9,6 +9,8 @@ import 'package:vibration/vibration.dart';
 import 'dart:math' as math;
 import 'package:geolocator/geolocator.dart';
 import 'package:cn_pocket_hr/services/security_service.dart';
+import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
+import 'package:cn_pocket_hr/ui/widgets/app_design_primitives.dart';
 
 class QrScannerPage extends StatefulWidget {
   final String? expectedValue;
@@ -512,13 +514,17 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppSemanticColors.surface,
+      appBar: const AppFullScreenModalBar(
+        title: 'Scan QR Code',
+      ),
       body: SafeArea(
+        top: false,
         child: Stack(
           children: [
             // Full screen white background
             Positioned.fill(
-              child: Container(color: Colors.white),
+              child: Container(color: AppSemanticColors.surface),
             ),
 
             // Camera preview only inside the scan box (moved to top + larger)
@@ -764,76 +770,27 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
               ),
             ),
 
-            // Close button
-            Align(
-              alignment: Alignment.topLeft,
-              child: IconButton(
-                icon: const Icon(Icons.close, color: Colors.black, size: 28),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
-
-            // Torch and camera switch buttons (top right)
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding:
-                    const EdgeInsets.only(top: 8.0, right: 8.0, bottom: 20),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: Icon(
-                        _torchOn ? Icons.flash_on : Icons.flash_off,
-                        color: Colors.black,
-                      ),
-                      onPressed: () async {
-                        try {
-                          await _controller.toggleTorch();
-                          setState(() => _torchOn = !_torchOn);
-                        } catch (_) {}
-                      },
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.cameraswitch, color: Colors.black),
-                      onPressed: () async {
-                        try {
-                          await _controller.switchCamera();
-                          setState(() => _isFrontCamera = !_isFrontCamera);
-                        } catch (_) {}
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
             // Dynamic message (error/success) directly under scan area
             if ((_message?.trim().isNotEmpty ?? false))
               Positioned(
-                left: 16,
-                right: 16,
+                left: AppSpacing.gutter,
+                right: AppSpacing.gutter,
                 top: msgTop,
                 child: Container(
                   constraints: const BoxConstraints(maxHeight: 96),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppSemanticColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.banner),
                     border: Border.all(
                       color: _isServerErrorActive
-                          ? Colors.orange
-                          : (_isError ? Colors.redAccent : Colors.green),
+                          ? AppSemanticColors.late
+                          : (_isError
+                              ? AppSemanticColors.absent
+                              : AppSemanticColors.present),
                       width: 1,
                     ),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x14000000),
-                        blurRadius: 10,
-                        offset: Offset(0, 6),
-                      )
-                    ],
                   ),
                   child: Text(
                     _message!,
@@ -851,33 +808,74 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
                 ),
               ),
 
-            // Fixed bottom instruction
+            // Bottom controls + instruction card (Design System tonal pills & 12px gutter)
             Positioned(
-              left: 16,
-              right: 16,
+              left: AppSpacing.gutter,
+              right: AppSpacing.gutter,
               bottom: bottomPad,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: Colors.black.withOpacity(0.15),
-                    width: 1,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _scannerControlPill(
+                        icon: _torchOn
+                            ? Icons.flash_on_rounded
+                            : Icons.flash_off_rounded,
+                        label: _torchOn ? 'Flash On' : 'Flash',
+                        active: _torchOn,
+                        onTap: () async {
+                          try {
+                            await _controller.toggleTorch();
+                            setState(() => _torchOn = !_torchOn);
+                          } catch (_) {}
+                        },
+                      ),
+                      const SizedBox(width: 10),
+                      _scannerControlPill(
+                        icon: Icons.cameraswitch_rounded,
+                        label: 'Flip Camera',
+                        active: _isFrontCamera,
+                        onTap: () async {
+                          try {
+                            await _controller.switchCamera();
+                            setState(() => _isFrontCamera = !_isFrontCamera);
+                          } catch (_) {}
+                        },
+                      ),
+                    ],
                   ),
-                ),
-                child: Text(
-                  AppLocalizations.of(context)!.scannText,
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: AppSemanticColors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(AppRadius.banner),
+                      border: Border.all(color: AppSemanticColors.divider),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.qr_code_scanner_rounded,
+                          size: 20,
+                          color: AppSemanticColors.textGrey,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            AppLocalizations.of(context)!.scannText,
+                            style: AppTypography.body,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  textAlign: TextAlign.center,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                ],
               ),
             ),
 
@@ -917,9 +915,47 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
     );
   }
 
-
-
-
+  Widget _scannerControlPill({
+    required IconData icon,
+    required String label,
+    required bool active,
+    required VoidCallback onTap,
+  }) {
+    final brand = HRColors.flavorIconBackgroundColor ?? HRColors.orangeColor;
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: active ? brand : AppSemanticColors.surfaceSubtle,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(
+            color: active ? brand : AppSemanticColors.borderSubtle,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 17,
+              color: active ? Colors.white : AppSemanticColors.textDark,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: active ? Colors.white : AppSemanticColors.textDark,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _Corner extends StatelessWidget {
