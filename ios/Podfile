@@ -1,5 +1,5 @@
-# Define a global platform for your project
-platform :ios, '15.0'
+# Define a global platform for your project (15.5 required by google_mlkit_face_detection)
+platform :ios, '15.5'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -63,6 +63,7 @@ post_install do |installer|
       # Do NOT set OTHER_CFLAGS/OTHER_SWIFT_FLAGS here either — those are already
       # set per-configuration in project.pbxproj. Stacking them via $(inherited)
       # across 12 flavour configs causes "Argument list too long" (E2BIG).
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.5'
       config.build_settings['CLANG_MODULE_CACHE_PATH'] = '$(TARGET_TEMP_DIR)/ModuleCache.noindex'
       config.build_settings['MODULE_CACHE_DIR'] = '$(TARGET_TEMP_DIR)/ModuleCache.noindex'
       config.build_settings.delete('CLANG_MODULES_BUILD_SESSION_FILE')
