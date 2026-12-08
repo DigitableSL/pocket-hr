@@ -1729,12 +1729,13 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
       future: _combinedFuture,
       builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: CupertinoActivityIndicator(
-                color: _accent,
-                radius: 16.0,
+          return const Padding(
+            padding: EdgeInsets.only(bottom: 14, top: 4),
+            child: AppShimmer(
+              child: AppSkeletonBox(
+                width: double.infinity,
+                height: 98,
+                radius: AppRadius.banner,
               ),
             ),
           );
@@ -1761,7 +1762,7 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
           balanceNested = Map<String, dynamic>.from(balanceData['balance']);
         }
 
-        // We filter out 0 values just keeping it clean, or show all
+        // Build high-contrast Material 3 tonal balance pills
         List<Widget> balanceChips = [];
         balanceNested.forEach((key, value) {
           balanceChips.add(
@@ -1769,8 +1770,9 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
               margin: const EdgeInsets.only(right: 8, top: 8),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(10),
+                color: AppSemanticColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.badge),
+                border: Border.all(color: AppSemanticColors.borderSubtle),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1778,16 +1780,19 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
                   AutoSizeText(
                     '${_getLeaveTypeLabel(key.toLowerCase())}: ',
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600),
+                      color: AppSemanticColors.textGrey,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   AutoSizeText(
                     value.toString(),
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w900),
+                    style: TextStyle(
+                      color: _accent,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                      fontFeatures: AppTypography.tabular,
+                    ),
                   ),
                 ],
               ),
@@ -1796,18 +1801,12 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
         });
 
         return Container(
-          margin: const EdgeInsets.only(bottom: 20, top: 10),
-          padding: const EdgeInsets.all(16),
+          margin: const EdgeInsets.only(bottom: 14, top: 4),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: HRColors.secondaryColor,  
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: HRColors.secondaryColor.withOpacity(0.28),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
-              )
-            ],
+            color: HRColors.brandLight,
+            borderRadius: BorderRadius.circular(AppRadius.banner),
+            border: Border.all(color: AppSemanticColors.divider),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1815,39 +1814,33 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
               Row(
                 children: [
                   Container(
-                    width: 48,
-                    height: 48,
+                    width: 42,
+                    height: 42,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.18),
-                      borderRadius: BorderRadius.circular(14),
+                      color: _accent.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(AppRadius.tile),
                     ),
-                    child: const Icon(
-                      Icons.history_rounded,
-                      color: Colors.white,
-                      size: 24,
+                    child: Icon(
+                      Icons.event_note_rounded,
+                      color: _accent,
+                      size: 22,
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         AutoSizeText(
                           AppLocalizations.of(context)!.leaveSummary,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w900,
-                          ),
+                          maxLines: 1,
+                          style: AppTypography.sectionTitle,
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 2),
                         AutoSizeText(
-                          "${AppLocalizations.of(context)!.totalRequests}: $totalLeavesCount • ${AppLocalizations.of(context)!.pendindingLable}: $pendingLeavesCount",
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.white.withOpacity(0.9),
-                            fontWeight: FontWeight.w600,
-                          ),
+                          "${AppLocalizations.of(context)!.totalRequests}: $totalLeavesCount  •  ${AppLocalizations.of(context)!.pendindingLable}: $pendingLeavesCount",
+                          maxLines: 1,
+                          style: AppTypography.sectionSubtitle,
                         ),
                       ],
                     ),
@@ -1855,17 +1848,12 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
                 ],
               ),
               if (balanceChips.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Container(
-                    width: double.infinity,
-                    height: 1,
-                    color: Colors.white.withOpacity(0.2)),
-                const SizedBox(height: 8),
+                const AppHairlineDivider(verticalPadding: 10),
                 AutoSizeText(
                   AppLocalizations.of(context)!.availableBalance,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 11,
-                    color: Colors.white,
+                    color: AppSemanticColors.textGrey,
                     fontWeight: FontWeight.w800,
                   ),
                 ),

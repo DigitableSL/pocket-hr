@@ -379,13 +379,8 @@ class MobileLeaveState extends State<MobileLeave>
         future: otherLeaves,
         builder: (context, snapshot) {
           if (snapshot.hasData) {
-            return SlideAnimation(
-              position: 4,
-              itemCount: _meListCount > 6 ? 6 : _meListCount,
-              slideDirection: SlideDirection.fromLeft,
-              animationController: _animationController,
-              child: Column(
-                children: [
+            return Column(
+              children: [
                   Container(
                     margin: const EdgeInsets.only(top: 20, bottom: 3, left: 16),
                     alignment: Alignment.bottomLeft,
@@ -476,8 +471,7 @@ class MobileLeaveState extends State<MobileLeave>
                     ),
                   ),
                 ],
-              ),
-            );
+              );
           } else {
             isOthers = false;
             return SizedBox();
@@ -842,18 +836,12 @@ class MobileLeaveState extends State<MobileLeave>
             );
           }
 
-          return SlideAnimation(
-            position: 4,
-            itemCount: _leaveListCount > 6 ? 6 : _leaveListCount,
-            slideDirection: SlideDirection.fromLeft,
-            animationController: _animationController,
-            child: ListView.builder(
-              padding: EdgeInsets.zero,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _leaveListCount,
-              itemBuilder: (_, i) => _leaveHistoryCard(filtered[i], direction),
-            ),
+          return ListView.builder(
+            padding: EdgeInsets.zero,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _leaveListCount,
+            itemBuilder: (_, i) => _leaveHistoryCard(filtered[i], direction),
           );
         }
 

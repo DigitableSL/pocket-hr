@@ -916,21 +916,15 @@ class _MobileAttendanceState extends State<MobileAttendance>
           _hasExpandedFirstTime = true;
         }
 
-        return SlideAnimation(
-          position: 4,
-          itemCount: 8,
-          slideDirection: SlideDirection.fromLeft,
-          animationController: _animationController,
-          child: ListView.builder(
-            padding: EdgeInsets.zero,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: data.length,
-            itemBuilder: (_, index) {
-              final record = data[index];
-              return _attendanceCard(record);
-            },
-          ),
+        return ListView.builder(
+          padding: EdgeInsets.zero,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: data.length,
+          itemBuilder: (_, index) {
+            final record = data[index];
+            return _attendanceCard(record);
+          },
         );
       },
     );
