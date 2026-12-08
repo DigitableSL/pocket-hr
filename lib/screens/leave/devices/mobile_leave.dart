@@ -615,130 +615,116 @@ class MobileLeaveState extends State<MobileLeave>
 
                 _leaveBalanceSummary(),
 
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
 
-                 // Main navigation tabs under balance card
+                // Default Leave View header + "+ Leave" CTA button
+                AppSectionHeader(
+                  title: AppLocalizations.of(context)!.leaveHistory,
+                  trailing: InkWell(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    onTap: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute(
+                          fullscreenDialog: true,
+                          builder: (_) => MobileLeaveRequestPage(
+                            isEdit: false,
+                            initial: null,
+                            isEmbed: false,
+                            onSuccess: () {
+                              if (mounted) {
+                                _loadBalance();
+                                getMyLeaves();
+                              }
+                            },
+                          ),
+                        ),
+                      );
+                      if (mounted) {
+                        _loadBalance();
+                        getMyLeaves();
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _maroon,
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.add_rounded, color: Colors.white, size: 16),
+                          SizedBox(width: 4),
+                          Text(
+                            'Leave',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                // Filter tabs (All / Approved / Pending / Rejected)
                 Container(
-                  height: 48,
+                  height: 46,
                   padding: const EdgeInsets.all(4),
-                  clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     color: HRColors.brandLight,
-                    borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius),
+                    borderRadius:
+                        BorderRadius.circular(DesignConfig.defaultBorderRadius),
                   ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _activeMainTab = 0;
-                            });
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            curve: Curves.easeInOut,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: _activeMainTab == 0 ? _maroon : Colors.transparent,
-                              borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius - 3),
-                            ),
-                            child: AutoSizeText(
-                              AppLocalizations.of(context)!.leaveRequest,
-                              style: TextStyle(
-                                color: _activeMainTab == 0 ? Colors.white : _maroon,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _activeMainTab = 1;
-                            });
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            curve: Curves.easeInOut,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: _activeMainTab == 1 ? _maroon : Colors.transparent,
-                              borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius - 3),
-                            ),
-                            child: AutoSizeText(
-                              AppLocalizations.of(context)!.leaveHistory,
-                              style: TextStyle(
-                                color: _activeMainTab == 1 ? Colors.white : _maroon,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                  child: TabBar(
+                    controller: _tab,
+                    isScrollable: true,
+                    dividerColor: Colors.transparent,
+                    indicatorColor: Colors.transparent,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    tabAlignment: TabAlignment.start,
+                    indicatorPadding:
+                        const EdgeInsets.symmetric(vertical: 0, horizontal: 2),
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 20),
+                    indicator: BoxDecoration(
+                      color: _maroon,
+                      borderRadius: BorderRadius.circular(
+                          DesignConfig.defaultBorderRadius),
+                    ),
+                    labelColor: Colors.white,
+                    unselectedLabelColor: _maroon.withOpacity(0.65),
+                    labelStyle: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 13),
+                    unselectedLabelStyle: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 13),
+                    tabs: [
+                      Tab(
+                          text:
+                              _getTabLabel(AppLocalizations.of(context)!.allLabel)),
+                      Tab(
+                          text: _getTabLabel(
+                              AppLocalizations.of(context)!.approvedLable)),
+                      Tab(
+                          text: _getTabLabel(
+                              AppLocalizations.of(context)!.pendindingLable)),
+                      Tab(
+                          text: _getTabLabel(
+                              AppLocalizations.of(context)!.rejectedLable)),
                     ],
                   ),
                 ),
 
-                const SizedBox(height: 18),
+                const SizedBox(height: 12),
 
-                if (_activeMainTab == 1) ...[
-                  // tabs
-                  Container(
-                    height: 48,
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: HRColors.brandLight,
-                      borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius),
-                    ),
-                    child: TabBar(
-                      controller: _tab,
-                      isScrollable: true,
-                      dividerColor: Colors.transparent,
-                      indicatorColor: Colors.transparent,
-                      indicatorSize: TabBarIndicatorSize.tab,
-                      tabAlignment: TabAlignment.start,
-                      indicatorPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 2),
-                      labelPadding: const EdgeInsets.symmetric(horizontal: 25),
-                      indicator: BoxDecoration(
-                        color: _maroon,
-                        borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius),
-                      ),
-                      labelColor: Colors.white,
-                      unselectedLabelColor: _maroon.withOpacity(0.65),
-                      labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                      unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                      tabs: [
-                        Tab(text: _getTabLabel(AppLocalizations.of(context)!.allLabel)),
-                        Tab(text: _getTabLabel(AppLocalizations.of(context)!.approvedLable)),
-                        Tab(text: _getTabLabel(AppLocalizations.of(context)!.pendindingLable)),
-                        Tab(text: _getTabLabel(AppLocalizations.of(context)!.rejectedLable)),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // History list
-                  showLeave(),
-                ] else ...[
-                  MobileLeaveRequestPage(
-                    isEdit: false,
-                    initial: null,
-                    isEmbed: true,
-                    onSuccess: () {
-                      _loadBalance();
-                      getMyLeaves();
-                      setState(() {
-                        _activeMainTab = 1; // Switch to Leave History tab on success
-                      });
-                    },
-                  ),
-                ],
+                // Leaves list (default view)
+                showLeave(),
               ],
             ),
           ),

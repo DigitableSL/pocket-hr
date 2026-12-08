@@ -2,6 +2,7 @@ import 'package:cn_pocket_hr/api/api_service.dart';
 import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/models/hr/attendance_model.dart';
+import 'package:cn_pocket_hr/models/hr/leave_model.dart';
 import 'package:cn_pocket_hr/models/hr/mobile_summary_model.dart';
 import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
 import 'package:cn_pocket_hr/ui/widgets/app_design_primitives.dart';
@@ -33,8 +34,13 @@ class UnifiedMonthAttendanceView extends StatefulWidget {
 class _MonthBundle {
   final MobileSummaryModel? summary;
   final List<AttendanceModel> records;
+  final List<MyLeavesModel> leaves;
 
-  const _MonthBundle({required this.summary, required this.records});
+  const _MonthBundle({
+    required this.summary,
+    required this.records,
+    required this.leaves,
+  });
 }
 
 class _UnifiedMonthAttendanceViewState
@@ -99,12 +105,53 @@ class _UnifiedMonthAttendanceViewState
       widget.apiService
           .getAttendanceForUserMonth(payroll: payroll)
           .catchError((_) => <AttendanceModel>[]),
+      widget.apiService.getMyLeaves().catchError((_) => <MyLeavesModel>[]),
     ]);
 
     return _MonthBundle(
       summary: results[0] as MobileSummaryModel?,
       records: (results[1] as List<AttendanceModel>?) ?? const [],
+      leaves: (results[2] as List<MyLeavesModel>?) ?? const [],
     );
+  }
+
+  DateTime? _parseLeaveDate(String raw) {
+    final s = raw.trim();
+    if (s.isEmpty) return null;
+    final iso = DateTime.tryParse(s);
+    if (iso != null) return DateTime(iso.year, iso.month, iso.day);
+    final parts = s.split(RegExp(r'[-/]'));
+    if (parts.length == 3) {
+      final a = int.tryParse(parts[0]);
+      final b = int.tryParse(parts[1]);
+      final c = int.tryParse(parts[2]);
+      if (a != null && b != null && c != null) {
+        // DD-MM-YYYY vs YYYY-MM-DD
+        if (c > 1900) return DateTime(c, b, a);
+        if (a > 1900) return DateTime(a, b, c);
+      }
+    }
+    return null;
+  }
+
+  Map<String, MyLeavesModel> _indexPendingLeaves(List<MyLeavesModel> leaves) {
+    final map = <String, MyLeavesModel>{};
+    for (final lv in leaves) {
+      final st = lv.status.toString().toLowerCase();
+      if (st != 'pending' && st != 'requested') continue;
+      final start = _parseLeaveDate(lv.fromDate.toString());
+      final end = _parseLeaveDate(lv.toDate.toString()) ?? start;
+      if (start == null || end == null) continue;
+      final rangeEnd = end.isBefore(start) ? start : end;
+      for (DateTime d = start;
+          !d.isAfter(rangeEnd);
+          d = d.add(const Duration(days: 1))) {
+        final key =
+            '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+        map[key] = lv;
+      }
+    }
+    return map;
   }
 
   void _goToPage(int target) {
@@ -284,9 +331,14 @@ class _UnifiedMonthAttendanceViewState
         }
 
         final bundle = snap.data ??
-            const _MonthBundle(summary: null, records: <AttendanceModel>[]);
+            const _MonthBundle(
+              summary: null,
+              records: <AttendanceModel>[],
+              leaves: <MyLeavesModel>[],
+            );
         final summary = bundle.summary;
         final records = bundle.records;
+        final pendingLeaveByDate = _indexPendingLeaves(bundle.leaves);
 
         // Index AttendanceModel records by YYYY-MM-DD for enriching each calendar day
         final Map<String, AttendanceModel> recordByDate = {};
@@ -353,13 +405,14 @@ class _UnifiedMonthAttendanceViewState
                 .length;
 
         // Build ordered day list:
-        // - Current month: hide plain upcoming days so Today is Row #1, descending (latest first).
+        // - Current month: hide plain upcoming days (unless a pending/approved leave exists) so Today is Row #1, descending.
         // - Past months: 1st -> last day ascending.
         List<MobileCalendarDay> orderedDays =
             List<MobileCalendarDay>.from(calDays);
         if (isCurrentMonth) {
           final todayDay = DateTime.now().day;
           orderedDays = orderedDays.where((d) {
+            if (pendingLeaveByDate.containsKey(d.date)) return true;
             final st = d.status.toLowerCase();
             final isPlainFuture = d.day > todayDay &&
                 (st == 'upcoming' || st == 'scheduled' || st == 'off_day');
@@ -370,11 +423,21 @@ class _UnifiedMonthAttendanceViewState
           orderedDays.sort((a, b) => a.day.compareTo(b.day));
         }
 
+        // Count pending items in this month (pending remote punches + pending leaves)
+        for (final d in orderedDays) {
+          if (pendingLeaveByDate.containsKey(d.date) &&
+              recordByDate[d.date]?.isPending != true) {
+            pendingCount++;
+          }
+        }
+
         // Apply active filter chip
         final filteredDays = orderedDays.where((d) {
           final rec = recordByDate[d.date];
+          final hasPendingLeave = pendingLeaveByDate.containsKey(d.date);
           final st = d.status.toLowerCase();
-          final hasLeave = (d.leaveType != null && d.leaveType!.isNotEmpty) ||
+          final hasLeave = hasPendingLeave ||
+              (d.leaveType != null && d.leaveType!.isNotEmpty) ||
               (d.halfPeriod != null && d.halfPeriod!.isNotEmpty) ||
               (d.shortPeriod != null && d.shortPeriod!.isNotEmpty) ||
               st.contains('leave') ||
@@ -388,7 +451,7 @@ class _UnifiedMonthAttendanceViewState
             case 'absent':
               return st == 'absent';
             case 'pending':
-              return rec?.isPending == true;
+              return rec?.isPending == true || hasPendingLeave;
             default:
               return true;
           }
@@ -452,9 +515,11 @@ class _UnifiedMonthAttendanceViewState
                         itemBuilder: (ctx, i) {
                           final day = filteredDays[i];
                           final rec = recordByDate[day.date];
+                          final pendingLeave = pendingLeaveByDate[day.date];
                           return _buildUnifiedDayRow(
                             day: day,
                             record: rec,
+                            pendingLeave: pendingLeave,
                             brandPrimary: brandPrimary,
                             brandLight: brandLight,
                           );
@@ -544,14 +609,21 @@ class _UnifiedMonthAttendanceViewState
   Widget _buildUnifiedDayRow({
     required MobileCalendarDay day,
     required AttendanceModel? record,
+    required MyLeavesModel? pendingLeave,
     required Color brandPrimary,
     required Color brandLight,
   }) {
     final isExpanded = _expandedDate == day.date;
-    final railColor = MobileSummaryModel.parseHexColor(
-      day.badgeColorHex,
-      const Color(0xFF94A3B8),
-    );
+    final hasPendingLeave = pendingLeave != null;
+    final railColor = hasPendingLeave &&
+            (day.status.toLowerCase() == 'absent' ||
+                day.status.toLowerCase() == 'upcoming' ||
+                day.status.toLowerCase() == 'scheduled')
+        ? AppSemanticColors.late
+        : MobileSummaryModel.parseHexColor(
+            day.badgeColorHex,
+            const Color(0xFF94A3B8),
+          );
     final isPending = record?.isPending == true;
     final lateMins =
         record != null ? _toInt(record.boilerPlate['lateMinutes']) : 0;
@@ -736,7 +808,14 @@ class _UnifiedMonthAttendanceViewState
                             ),
                           ),
                         ),
-                        if (isPending) ...[
+                        if (hasPendingLeave) ...[
+                          const SizedBox(width: 6),
+                          _miniChip(
+                            'Pending Leave',
+                            bg: AppSemanticColors.pendingBg,
+                            fg: AppSemanticColors.pendingFg,
+                          ),
+                        ] else if (isPending) ...[
                           const SizedBox(width: 6),
                           _miniChip(
                             'Pending',
@@ -805,6 +884,16 @@ class _UnifiedMonthAttendanceViewState
                                 style: const TextStyle(
                                   fontSize: 11,
                                   color: _textGrey,
+                                  height: 1.5,
+                                ),
+                              ),
+                            if (hasPendingLeave)
+                              Text(
+                                'Pending Leave: ${pendingLeave.leaveTitle.isNotEmpty ? pendingLeave.leaveTitle : pendingLeave.leaveType} (awaiting approval)',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFFB45309),
                                   height: 1.5,
                                 ),
                               ),

@@ -2064,24 +2064,12 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
     }
 
     return Scaffold(
-      backgroundColor: _pageBg,
+      backgroundColor: AppSemanticColors.surface,
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        backgroundColor: _pageBg,
-        surfaceTintColor: _pageBg,
-        elevation: 0,
-        centerTitle: true,
-        title: AutoSizeText(
-          readOnly
-              ? AppLocalizations.of(context)!.leaveDetailsLabel
-              : AppLocalizations.of(context)!.leaveRequestLabel,
-          style: const TextStyle(
-            fontWeight: FontWeight.w900,
-            color: _textDark,
-            fontSize: 17,
-          ),
-        ),
-        iconTheme: const IconThemeData(color: _textDark),
+      appBar: AppFullScreenModalBar(
+        title: readOnly
+            ? AppLocalizations.of(context)!.leaveDetailsLabel
+            : AppLocalizations.of(context)!.leaveRequestLabel,
       ),
       body: bodyContent,
     );

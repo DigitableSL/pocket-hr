@@ -45,6 +45,7 @@
   - `lib/helpers/logout.dart`: `LogoutHelper.logout()` and `LogoutHelper.forceLogout()` (wipes storage + secure storage).
 
 ## 4. Learning & Industry Terminology Preference (ALWAYS FOLLOW)
+- **Open every response with a brief `> **In Engineering Terms:** ...` block** (1–2 sentences) that rephrases the user's request in crisp, standard **Flutter / Android / iOS / UX engineering terminology** so the user naturally builds professional developer vocabulary from their own prompts.
 - When proposing designs, explaining architecture, or making code changes, **explicitly name and briefly explain the standard industry terms** for the UI elements, Flutter widgets/patterns, and Android/iOS platform concepts involved (e.g. *Modal Bottom Sheet*, *Progressive Disclosure / Expandable Card*, *BFF (Backend-for-Frontend) endpoint*, *Single-Flight Token Refresh*, *HTTP Interceptor*, *SafeArea / Edge-to-Edge Insets*, *MethodChannel*, *Provisioning Profile*, *Staged Rollout*, *Schema Migration*).
 - Keep explanations concise (1–2 lines per concept) so the user steadily builds practical **Flutter, Android, and iOS** engineering vocabulary alongside every change.
 

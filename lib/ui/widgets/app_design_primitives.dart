@@ -372,6 +372,62 @@ class AppSkeletonBox extends StatelessWidget {
   }
 }
 
+/// 8. Unified AppBar for Full-Screen Modal Routes (`fullscreenDialog: true`).
+///
+/// Provides consistent Close button, centered `AppTypography.pageTitle`,
+/// optional trailing actions, and a `1px` `AppSemanticColors.divider` hairline.
+class AppFullScreenModalBar extends StatelessWidget
+    implements PreferredSizeWidget {
+  final String title;
+  final List<Widget>? actions;
+  final VoidCallback? onClose;
+
+  const AppFullScreenModalBar({
+    super.key,
+    required this.title,
+    this.actions,
+    this.onClose,
+  });
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 1);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(
+      backgroundColor: AppSemanticColors.surface,
+      surfaceTintColor: AppSemanticColors.surface,
+      elevation: 0,
+      centerTitle: true,
+      leading: IconButton(
+        icon: const Icon(
+          Icons.close_rounded,
+          color: AppSemanticColors.textDark,
+          size: 24,
+        ),
+        tooltip: 'Close',
+        onPressed: onClose ?? () => Navigator.of(context).maybePop(),
+      ),
+      title: Text(
+        title,
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
+        style: AppTypography.pageTitle,
+      ),
+      actions: actions,
+      bottom: const PreferredSize(
+        preferredSize: Size.fromHeight(1),
+        child: Divider(
+          height: 1,
+          thickness: 1,
+          color: AppSemanticColors.divider,
+        ),
+      ),
+    );
+  }
+}
+
 /// 6. Unified Material 3 Modal Bottom Sheet with drag handle & SafeArea padding.
 class AppModalSheet {
   const AppModalSheet._();

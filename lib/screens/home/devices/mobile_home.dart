@@ -710,6 +710,7 @@ class _MobileHomeState extends State<MobileHome>
 
       final qr = await Navigator.of(context).push<String>(
         MaterialPageRoute(
+          fullscreenDialog: true,
           builder: (_) => QrScannerPage(
             username: usernameForQr,
             showRemoteButton: false,
@@ -1597,15 +1598,10 @@ class _MobileHomeState extends State<MobileHome>
         SliverList(
           delegate: SliverChildListDelegate(
             [
-              SlideAnimation(
-                position: 4,
-                itemCount: 8,
-                slideDirection: SlideDirection.fromBottom,
-                animationController: _animationController,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
                     // Padding(
                     //   padding: const EdgeInsets.only(top: 10),
                     //   child: Row(
@@ -1677,7 +1673,6 @@ class _MobileHomeState extends State<MobileHome>
                     const SizedBox(height: 110),
                   ],
                 ),
-              ),
             ],
           ),
         ),
