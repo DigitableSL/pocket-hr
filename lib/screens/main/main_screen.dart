@@ -90,12 +90,14 @@ class _HRMainState extends State<HRMain> with WidgetsBindingObserver {
     return WillPopScope(
       onWillPop: () async => false,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
+        // Home tab (index 0) has a dark hero photo at the top -> white status bar text.
+        // Leave / Attendance / Profile tabs have a white background -> dark (black) status bar text on BOTH iOS & Android.
         value: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
           statusBarIconBrightness:
-              Platform.isIOS ? Brightness.light : Brightness.dark,
+              selectedIndex == 0 ? Brightness.light : Brightness.dark,
           statusBarBrightness:
-              Platform.isIOS ? Brightness.dark : Brightness.light,
+              selectedIndex == 0 ? Brightness.dark : Brightness.light,
           systemStatusBarContrastEnforced: false,
           systemNavigationBarColor: Colors.transparent,
           systemNavigationBarIconBrightness: Brightness.dark,

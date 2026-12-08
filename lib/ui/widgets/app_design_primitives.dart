@@ -1,6 +1,7 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// 1. Standard `1px` hairline section divider (replaces Box-in-a-Box card borders).
 class AppHairlineDivider extends StatelessWidget {
@@ -397,6 +398,11 @@ class AppFullScreenModalBar extends StatelessWidget
     return AppBar(
       backgroundColor: AppSemanticColors.surface,
       surfaceTintColor: AppSemanticColors.surface,
+      systemOverlayStyle: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
       elevation: 0,
       centerTitle: true,
       leading: IconButton(
