@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:ui';
 import 'dart:math' as math;
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:cn_pocket_hr/Screens/qr/qr_scanner_page.dart';
+import 'package:cn_pocket_hr/screens/qr/qr_scanner_page.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
