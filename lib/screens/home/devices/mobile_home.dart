@@ -1808,9 +1808,9 @@ class _MobileHomeState extends State<MobileHome>
           child: TabletContentFrame(
             padding: EdgeInsets.fromLTRB(
               context.isExpanded ? 24 : 18,
-              16,
+              14,
               context.isExpanded ? 24 : 18,
-              32,
+              16,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1893,12 +1893,16 @@ class _MobileHomeState extends State<MobileHome>
                   ],
                 ),
 
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
 
                 // ── Tablet Hero Punch Command Card ──────────────────────────
                 LayoutBuilder(
                   builder: (context, heroConstraints) {
-                    final isCompactHero = heroConstraints.maxWidth < 660;
+                    final isCompactHero = heroConstraints.maxWidth < 580;
+                    final screenHeight = MediaQuery.sizeOf(context).height;
+                    final heroMinHeight = context.isExpanded
+                        ? (screenHeight * 0.34).clamp(255.0, 310.0)
+                        : (screenHeight * 0.28).clamp(305.0, 380.0);
                     return Container(
                       width: double.infinity,
                       clipBehavior: Clip.antiAlias,
@@ -1933,49 +1937,59 @@ class _MobileHomeState extends State<MobileHome>
                             child: DecoratedBox(
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
-                                  begin: Alignment.centerLeft,
-                                  end: Alignment.centerRight,
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  stops: const [0.0, 0.45, 1.0],
                                   colors: [
-                                    Color.lerp(primary, Colors.black, 0.55)!
+                                    Colors.black.withValues(alpha: 0.10),
+                                    Color.lerp(primary, Colors.black, 0.45)!
+                                        .withValues(alpha: 0.28),
+                                    Color.lerp(primary, Colors.black, 0.62)!
                                         .withValues(alpha: 0.88),
-                                    Color.lerp(primary, Colors.black, 0.35)!
-                                        .withValues(alpha: 0.62),
                                   ],
                                 ),
                               ),
                             ),
                           ),
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: isCompactHero ? 20 : 26,
-                              vertical: isCompactHero ? 20 : 24,
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: heroMinHeight,
                             ),
-                            child: isCompactHero
-                                ? Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      _buildWelcomeText(),
-                                      const SizedBox(height: 16),
-                                      buildActionButtons(fullWidth: true),
-                                    ],
-                                  )
-                                : Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Expanded(
-                                        flex: 5,
-                                        child: _buildWelcomeText(),
-                                      ),
-                                      const SizedBox(width: 20),
-                                      Flexible(
-                                        flex: 5,
-                                        child: buildActionButtons(
-                                            fullWidth: false),
-                                      ),
-                                    ],
-                                  ),
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                isCompactHero ? 20 : 26,
+                                24,
+                                isCompactHero ? 20 : 26,
+                                isCompactHero ? 20 : 24,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (isCompactHero) ...[
+                                    _buildWelcomeText(),
+                                    const SizedBox(height: 16),
+                                    buildActionButtons(fullWidth: true),
+                                  ] else
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        Expanded(
+                                          flex: 5,
+                                          child: _buildWelcomeText(),
+                                        ),
+                                        const SizedBox(width: 20),
+                                        Flexible(
+                                          flex: 5,
+                                          child: buildActionButtons(
+                                              fullWidth: false),
+                                        ),
+                                      ],
+                                    ),
+                                ],
+                              ),
+                            ),
                           ),
                         ],
                       ),

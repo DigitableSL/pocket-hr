@@ -728,25 +728,6 @@ class _MobileLoginState extends State<MobileLogin>
                 ),
               ),
             ),
-            // Subtle architectural circle line
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Center(
-                  child: Container(
-                    width: isLandscape ? 380 : 460,
-                    height: isLandscape ? 380 : 460,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.06),
-                        width: 1.2,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
             SafeArea(
               top: !isLandscape,
               bottom: false,
@@ -822,7 +803,7 @@ class _MobileLoginState extends State<MobileLogin>
 
                   const Spacer(),
 
-                  // Floating App Brand Emblem with soft halo
+                  // Floating App Brand Emblem
                   ScaleTransition(
                     scale: _logoScale,
                     child: AnimatedBuilder(
@@ -831,29 +812,11 @@ class _MobileLoginState extends State<MobileLogin>
                         offset: Offset(0, _floatOffset.value),
                         child: child,
                       ),
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.07),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.16),
-                            width: 1.2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.28),
-                              blurRadius: 34,
-                              offset: const Offset(0, 14),
-                            ),
-                          ],
-                        ),
-                        child: Image.asset(
-                          FlavorConfig.instance.splashLogoAsset,
-                          width: logoSize,
-                          height: logoSize,
-                          fit: BoxFit.contain,
-                        ),
+                      child: Image.asset(
+                        FlavorConfig.instance.splashLogoAsset,
+                        width: logoSize,
+                        height: logoSize,
+                        fit: BoxFit.contain,
                       ),
                     ),
                   ),
@@ -1076,34 +1039,26 @@ class _MobileLoginState extends State<MobileLogin>
 
                 const SizedBox(height: 20),
 
-                // Subtle Enterprise Trust Bar
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: HRColors.brandLight.withValues(alpha: 0.75),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: HRColors.brandBorder.withValues(alpha: 0.8),
-                    ),
-                  ),
+                // Subtle Enterprise Trust Caption (plain text, no button-like box)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
                         Icons.lock_outline_rounded,
-                        size: 17,
-                        color: primary,
+                        size: 15,
+                        color: HRColors.brandGreyText,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
+                      const SizedBox(width: 6),
+                      Flexible(
                         child: Text(
                           'Protected by Single Sign-On (SSO) authentication',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: HRColors.brandDarkText.withValues(alpha: 0.8),
+                            fontWeight: FontWeight.w500,
+                            color: HRColors.brandGreyText,
                           ),
                         ),
                       ),

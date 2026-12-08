@@ -321,27 +321,38 @@ class _MobileProfileState extends State<MobileProfile> {
     );
   }
 
-  Widget _avatarFallback() {
+  bool _hasMeaningfulValue(String value) {
+    final v = value.trim();
+    return v.isNotEmpty &&
+        v != '-' &&
+        v != '--' &&
+        v.toLowerCase() != 'null' &&
+        v.toLowerCase() != 'n/a';
+  }
+
+  Widget _avatarFallback({double fontSize = 36}) {
     final firstLetter =
         _headerFullName.isNotEmpty ? _headerFullName[0].toUpperCase() : 'H';
     return Container(
-      color: Colors.black.withOpacity(0.08),
+      color: HRColors.brandLight,
       child: Center(
         child: Text(
           firstLetter,
-          style: const TextStyle(
-            fontSize: 36,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
+          style: TextStyle(
+            fontSize: fontSize,
+            fontWeight: FontWeight.w800,
+            color: HRColors.brandPrimary,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildTopProfileHeader() {
-    const double size = 115;
-
+  Widget _buildAvatarCircle({
+    required double size,
+    bool showRing = false,
+    bool showCameraBadge = false,
+  }) {
     Widget avatarImage;
     if (_selectedImage != null) {
       avatarImage = Image.file(
@@ -351,10 +362,13 @@ class _MobileProfileState extends State<MobileProfile> {
         height: size,
       );
     } else if (_savingImage || _photoLoading) {
-      avatarImage = const Center(
-        child: CupertinoActivityIndicator(
-          color: Colors.black,
-          radius: 14,
+      avatarImage = Container(
+        color: HRColors.brandLight,
+        child: Center(
+          child: CupertinoActivityIndicator(
+            color: HRColors.brandPrimary,
+            radius: 14,
+          ),
         ),
       );
     } else if (_profilePhotoUrl.isNotEmpty) {
@@ -366,37 +380,79 @@ class _MobileProfileState extends State<MobileProfile> {
         placeholderBuilder: OctoBlurHashFix.placeHolder(
           'LRHe%pIA.m_2KjxawKNGIWkWD*M{',
         ),
-        errorBuilder: (context, error, stacktrace) => _avatarFallback(),
+        errorBuilder: (context, error, stacktrace) =>
+            _avatarFallback(fontSize: size * 0.34),
         width: size,
         height: size,
         fit: BoxFit.cover,
       );
     } else {
-      avatarImage = _avatarFallback();
+      avatarImage = _avatarFallback(fontSize: size * 0.34);
     }
+
+    return GestureDetector(
+      onTap: _savingImage ? null : _pickImage,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: size,
+            height: size,
+            padding: showRing ? const EdgeInsets.all(4) : EdgeInsets.zero,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: showRing ? 0.14 : 0.08),
+                  blurRadius: showRing ? 18 : 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: ClipOval(child: avatarImage),
+          ),
+          if (showCameraBadge)
+            Positioned(
+              right: 2,
+              bottom: 2,
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: HRColors.brandPrimary,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.16),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.camera_alt_rounded,
+                  size: 15,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTopProfileHeader() {
+    const double size = 115;
+    final hasDesignation = _hasMeaningfulValue(_designation);
+    final hasDepartment = _hasMeaningfulValue(_department);
 
     return Column(
       children: [
         const SizedBox(height: 12),
         Center(
-          child: GestureDetector(
-            onTap: _savingImage ? null : _pickImage,
-            child: Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: ClipOval(child: avatarImage),
-            ),
-          ),
+          child: _buildAvatarCircle(size: size),
         ),
         const SizedBox(height: 14),
         if (_headerFullName.isNotEmpty)
@@ -409,7 +465,7 @@ class _MobileProfileState extends State<MobileProfile> {
             ),
             textAlign: TextAlign.center,
           ),
-        if (_headerEpf.isNotEmpty) ...[
+        if (_hasMeaningfulValue(_headerEpf)) ...[
           const SizedBox(height: 4),
           AutoSizeText(
             '${AppLocalizations.of(context)!.epfLabel} $_headerEpf',
@@ -421,15 +477,15 @@ class _MobileProfileState extends State<MobileProfile> {
             textAlign: TextAlign.center,
           ),
         ],
-        if (_designation.isNotEmpty || _department.isNotEmpty) ...[
+        if (hasDesignation || hasDepartment) ...[
           const SizedBox(height: 10),
           Wrap(
             alignment: WrapAlignment.center,
             spacing: 8,
             runSpacing: 6,
             children: [
-              if (_designation.isNotEmpty) _buildBadge(_designation, null),
-              if (_department.isNotEmpty)
+              if (hasDesignation) _buildBadge(_designation, null),
+              if (hasDepartment)
                 _buildBadge(
                   _department,
                   const Icon(Icons.check_rounded, size: 12, color: Colors.black),
@@ -446,7 +502,7 @@ class _MobileProfileState extends State<MobileProfile> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.06),
+        color: Colors.black.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -572,18 +628,18 @@ class _MobileProfileState extends State<MobileProfile> {
     required String value,
   }) {
     final l10n = AppLocalizations.of(context)!;
-    final hasValue = value.trim().isNotEmpty;
+    final hasValue = _hasMeaningfulValue(value);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
       child: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               color: HRColors.brandLight,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(13),
             ),
             child: Icon(icon, size: 20, color: HRColors.brandPrimary),
           ),
@@ -604,7 +660,7 @@ class _MobileProfileState extends State<MobileProfile> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  hasValue ? value : l10n.notAdded,
+                  hasValue ? value.trim() : l10n.notAdded,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: hasValue ? FontWeight.w700 : FontWeight.w500,
@@ -637,7 +693,7 @@ class _MobileProfileState extends State<MobileProfile> {
             height: 1,
             thickness: 1,
             color: HRColors.brandBorder.withValues(alpha: 0.55),
-            indent: 76,
+            indent: 78,
             endIndent: 20,
           ),
         );
@@ -655,21 +711,67 @@ class _MobileProfileState extends State<MobileProfile> {
     );
   }
 
-  Widget _buildTabletProfile(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final isExpanded = context.isExpanded;
-    final primary = HRColors.brandPrimary;
+  Widget _buildTabletMetaPill({
+    required IconData icon,
+    required String label,
+    required Color primary,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: HRColors.brandLight,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: HRColors.brandBorder.withValues(alpha: 0.8),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: primary),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: HRColors.brandDarkText,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-    final identityCard = TabletSurfaceCard(
+  Widget _buildTabletIdentityCard(
+    BuildContext context, {
+    required bool isExpanded,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    final primary = HRColors.brandPrimary;
+    final double bannerHeight = isExpanded ? 104 : 120;
+    final double avatarSize = isExpanded ? 112 : 122;
+    final double avatarTop = bannerHeight - (avatarSize / 2);
+
+    final hasEpf = _hasMeaningfulValue(_headerEpf);
+    final hasDesignation = _hasMeaningfulValue(_designation);
+    final hasDepartment = _hasMeaningfulValue(_department);
+
+    return TabletSurfaceCard(
       padding: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
+          // Brand gradient cover header with subtle ambient circles
           Positioned(
             top: 0,
             left: 0,
             right: 0,
-            height: 78,
+            height: bannerHeight,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -677,18 +779,109 @@ class _MobileProfileState extends State<MobileProfile> {
                   end: Alignment.bottomRight,
                   colors: [
                     primary,
-                    Color.lerp(primary, HRColors.secondaryColor, 0.35)!,
+                    Color.lerp(primary, Colors.black, 0.28)!,
                   ],
                 ),
               ),
+              child: Stack(
+                children: [
+                  Positioned(
+                    right: -28,
+                    top: -32,
+                    child: Container(
+                      width: 148,
+                      height: 148,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withValues(alpha: 0.06),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: -24,
+                    bottom: -44,
+                    child: Container(
+                      width: 120,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withValues(alpha: 0.05),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
+
+          // Foreground content: ringed opaque avatar overlapping cover + metadata
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
-            child: _buildTopProfileHeader(),
+            padding: EdgeInsets.fromLTRB(24, avatarTop, 24, 24),
+            child: Column(
+              children: [
+                Center(
+                  child: _buildAvatarCircle(
+                    size: avatarSize,
+                    showRing: true,
+                    showCameraBadge: true,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                if (_headerFullName.isNotEmpty)
+                  AutoSizeText(
+                    _headerFullName,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 23,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                      color: HRColors.brandDarkText,
+                    ),
+                  ),
+                if (hasEpf || hasDesignation || hasDepartment) ...[
+                  const SizedBox(height: 10),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (hasEpf)
+                        _buildTabletMetaPill(
+                          icon: Icons.badge_outlined,
+                          label: '${l10n.epfLabel} ${_headerEpf.trim()}',
+                          primary: primary,
+                        ),
+                      if (hasDesignation)
+                        _buildTabletMetaPill(
+                          icon: Icons.work_outline_rounded,
+                          label: _designation.trim(),
+                          primary: primary,
+                        ),
+                      if (hasDepartment)
+                        _buildTabletMetaPill(
+                          icon: Icons.apartment_rounded,
+                          label: _department.trim(),
+                          primary: primary,
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildTabletProfile(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isExpanded = context.isExpanded;
+
+    final identityCard = _buildTabletIdentityCard(
+      context,
+      isExpanded: isExpanded,
     );
 
     final contactCard = _buildTabletDetailCard(
@@ -732,14 +925,14 @@ class _MobileProfileState extends State<MobileProfile> {
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: _backgroundColor,
+      backgroundColor: HRColors.backgroundColor,
       body: SafeArea(
         child: Column(
           children: [
             TabletContentFrame(
               padding: EdgeInsets.fromLTRB(
                 isExpanded ? 24 : 18,
-                16,
+                14,
                 isExpanded ? 24 : 18,
                 12,
               ),
@@ -765,12 +958,11 @@ class _MobileProfileState extends State<MobileProfile> {
                           child: SingleChildScrollView(
                             physics: const AlwaysScrollableScrollPhysics(),
                             child: TabletContentFrame(
-                              maxWidth: isExpanded ? kTabletMaxContentWidth : 760,
                               padding: EdgeInsets.fromLTRB(
                                 isExpanded ? 24 : 18,
                                 6,
                                 isExpanded ? 24 : 18,
-                                32,
+                                20,
                               ),
                               child: isExpanded
                                   ? Row(

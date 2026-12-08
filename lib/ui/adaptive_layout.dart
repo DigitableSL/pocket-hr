@@ -36,9 +36,9 @@ extension AdaptiveLayoutContext on BuildContext {
   /// True for both Medium (`600–839dp`) and Expanded (`>= 840dp`) layouts.
   bool get isTablet => !isCompact;
 
-  /// True when the permanent tablet sidebar (`>= 840dp`) is docked on the left,
-  /// so per-screen hamburger drawer buttons can be hidden cleanly.
-  bool get hasPermanentSidebar => isExpanded;
+  /// Tablet primary navigation now uses a bottom navigation bar + slide-out
+  /// drawer across all tablet orientations, so no permanent left sidebar is shown.
+  bool get hasPermanentSidebar => false;
 }
 
 /// Device-aware orientation controller:

@@ -2,6 +2,7 @@ import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/screens/notifications/notifications.dart';
 import 'package:cn_pocket_hr/services/fcm_service.dart';
 import 'package:cn_pocket_hr/ui/adaptive_layout.dart';
+import 'package:cn_pocket_hr/ui/tablet_navigation_shell.dart';
 import 'package:flutter/material.dart';
 
 /// Shared tablet spacing & max-width tokens.
@@ -48,6 +49,7 @@ class TabletPageHeader extends StatelessWidget {
     this.subtitleWidget,
     this.trailing,
     this.showNotificationBell = true,
+    this.showMenuButton = true,
   });
 
   final String title;
@@ -55,14 +57,46 @@ class TabletPageHeader extends StatelessWidget {
   final Widget? subtitleWidget;
   final List<Widget>? trailing;
   final bool showNotificationBell;
+  final bool showMenuButton;
 
   @override
   Widget build(BuildContext context) {
     final primary = HRColors.brandPrimary;
+    final canOpenDrawer =
+        showMenuButton && TabletNavigationShell.hasDrawer(context);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        if (canOpenDrawer) ...[
+          Tooltip(
+            message: 'Menu',
+            child: Material(
+              color: HRColors.cardColor,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                onTap: () => TabletNavigationShell.openDrawer(context),
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: HRColors.brandBorder.withValues(alpha: 0.85),
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.menu_rounded,
+                    color: primary,
+                    size: 22,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
+        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

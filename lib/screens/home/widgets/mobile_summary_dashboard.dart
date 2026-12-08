@@ -57,13 +57,16 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWidePane = constraints.maxWidth >= 660;
+        final isExpandedLandscape =
+            context.isExpanded && constraints.maxWidth >= 760;
         if (isTablet && !_calendarModeInitialized) {
           _showFullCalendar = true;
           _calendarModeInitialized = true;
         }
 
-        if (isWidePane) {
+        // Expanded / Landscape Tablet (`>= 840dp`):
+        // Two-Column Bento Grid: Left (Today + Monthly KPIs), Right (Full-Month Roster)
+        if (isExpandedLandscape) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -75,7 +78,7 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
                 ],
               ],
 
-              // 2. Two-Column Bento Grid: Left (Today + Monthly KPIs), Right (Full-Month Roster)
+              // 2. Two-Column Bento Grid
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -121,9 +124,53 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
           );
         }
 
-        // Portrait Tablet (`600–839dp` window where content pane < 660dp):
-        // Keep elevated surface cards instead of falling back to flat mobile layout.
+        // Portrait / Medium Tablet (`600–839dp`):
+        // Balanced 2-over-1 Bento Grid (Today's Status + Monthly Summary side-by-side
+        // above a full-width My Roster card) so cards fill the vertical viewport cleanly
+        // down to the bottom navigation bar without dead whitespace.
         if (isTablet) {
+          final canPairTopCards = constraints.maxWidth >= 560;
+          final monthSubtitle = summary.calendar.monthName.isNotEmpty
+              ? summary.calendar.monthName
+              : 'Attendance & leave overview';
+
+          final monthlyPortraitCard = TabletSurfaceCard(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Monthly Summary',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: HRColors.brandDarkText,
+                      ),
+                    ),
+                    Text(
+                      monthSubtitle,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: HRColors.brandGreyText,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                _buildMonthlySummaryCard(
+                  summary.quickMetrics,
+                  brandPrimary,
+                  brandLight,
+                ),
+              ],
+            ),
+          );
+
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -133,23 +180,38 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
                   SizedBox(height: i == summary.alerts.length - 1 ? 16 : 8),
                 ],
               ],
-              TabletSurfaceCard(
-                padding: const EdgeInsets.all(18),
-                child: _buildTodayStatusCard(summary, brandPrimary),
-              ),
-              const SizedBox(height: 16),
-              TabletSurfaceCard(
-                padding: const EdgeInsets.all(18),
-                child: _buildMonthlySummaryCard(
-                  summary.quickMetrics,
-                  brandPrimary,
-                  brandLight,
+              if (canPairTopCards)
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        flex: 6,
+                        child: TabletSurfaceCard(
+                          padding: const EdgeInsets.all(18),
+                          child: _buildTodayStatusCard(summary, brandPrimary),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        flex: 5,
+                        child: monthlyPortraitCard,
+                      ),
+                    ],
+                  ),
+                )
+              else ...[
+                TabletSurfaceCard(
+                  padding: const EdgeInsets.all(18),
+                  child: _buildTodayStatusCard(summary, brandPrimary),
                 ),
-              ),
+                const SizedBox(height: 16),
+                monthlyPortraitCard,
+              ],
               if (summary.calendar.days.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 TabletSurfaceCard(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(20),
                   child: _buildRosterCard(
                     context,
                     summary.calendar,
@@ -216,7 +278,7 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
     if (context.isTablet) {
       return LayoutBuilder(
         builder: (context, constraints) {
-          if (constraints.maxWidth >= 660) {
+          if (context.isExpanded && constraints.maxWidth >= 760) {
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -240,11 +302,21 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
           }
           return Column(
             children: [
-              TabletSurfaceCard(child: box(140)),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 6,
+                    child: TabletSurfaceCard(child: box(160)),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    flex: 5,
+                    child: TabletSurfaceCard(child: box(160)),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
-              TabletSurfaceCard(child: box(130)),
-              const SizedBox(height: 16),
-              TabletSurfaceCard(child: box(220)),
+              TabletSurfaceCard(child: box(320)),
             ],
           );
         },
