@@ -33,7 +33,7 @@ class _MobileTeamState extends State<MobileTeam>
 
   // Leaves
   List<Map<String, dynamic>> _allLeaves = [];
-  bool _loadingLeaves = false;
+  bool _loadingLeaves = true;
   String? _leaveError;
   String _leaveFilter = 'all'; // all | pending | approved | rejected
   final Map<String, Future<Map<String, dynamic>?>> _leaveBalanceFutures = {};
@@ -41,7 +41,7 @@ class _MobileTeamState extends State<MobileTeam>
   // Attendance & Pending Remote Todos
   List<Map<String, dynamic>> _attendanceData = [];
   List<TodoItem> _allRemoteTodos = [];
-  bool _loadingAttendance = false;
+  bool _loadingAttendance = true;
   String? _attendanceError;
   DateTime _selectedMonth = DateTime.now();
 

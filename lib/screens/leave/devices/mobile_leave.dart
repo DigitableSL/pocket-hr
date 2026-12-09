@@ -765,7 +765,9 @@ class MobileLeaveState extends State<MobileLeave>
     return FutureBuilder<List<MyLeavesModel>>(
       future: myLeaves,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting ||
+        if (myLeaves == null ||
+            snapshot.connectionState == ConnectionState.none ||
+            snapshot.connectionState == ConnectionState.waiting ||
             snapshot.connectionState == ConnectionState.active) {
           return AppShimmer(
             child: Column(
