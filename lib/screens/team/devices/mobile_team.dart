@@ -1,13 +1,18 @@
 import 'dart:io';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/api/api_service.dart';
+import 'package:cn_pocket_hr/models/hr/todo_model.dart';
+import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
+import 'package:cn_pocket_hr/ui/widgets/app_design_primitives.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:cn_pocket_hr/helpers/format_utils.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:cn_pocket_hr/helpers/design_config.dart';
+import 'package:intl/intl.dart';
 
 class MobileTeam extends StatefulWidget {
 //  final String ownerId;
@@ -56,6 +61,7 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
 
   // Attendance data
   List<Map<String, dynamic>> _attendanceData = [];
+  List<TodoItem> _pendingRemoteTodos = [];
   bool _loadingAttendance = false;
   String? _attendanceError;
   DateTime _selectedMonth = DateTime.now();
@@ -142,90 +148,7 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
     Duration duration = const Duration(seconds: 3),
     VoidCallback? onTap,
   }) {
-    final overlay = Overlay.of(context);
-
-    final animController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 320),
-    );
-    final animation =
-        CurvedAnimation(parent: animController, curve: Curves.easeOut);
-
-    late OverlayEntry entry;
-    entry = OverlayEntry(
-      builder: (ctx) {
-        return Positioned(
-          top: MediaQuery.of(context).padding.top + 10,
-          left: 12,
-          right: 12,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, -1),
-              end: Offset.zero,
-            ).animate(animation),
-            child: Material(
-              color: Colors.transparent,
-              child: GestureDetector(
-                onTap: () {
-                  try {
-                    animController.reverse();
-                  } catch (_) {}
-                  try {
-                    entry.remove();
-                  } catch (_) {}
-                  try {
-                    animController.dispose();
-                  } catch (_) {}
-                  if (onTap != null) onTap();
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: background ?? const Color(0xFF323232),
-                    borderRadius: BorderRadius.circular(8),
-                    boxShadow: const [
-                      BoxShadow(color: Colors.black26, blurRadius: 8),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: AutoSizeText(
-                          message,
-                          style: const TextStyle(color: Colors.white),
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      const Icon(Icons.chevron_right, color: Colors.white),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-
-    overlay.insert(entry);
-    animController.forward();
-
-    Future.delayed(duration, () async {
-      try {
-        await animController.reverse();
-      } catch (_) {}
-      try {
-        entry.remove();
-      } catch (_) {}
-      try {
-        animController.dispose();
-      } catch (_) {}
-    });
+    DesignConfig.showTopToast(context, message, background: background);
   }
 
   String _getFriendlyErrorMessage(Object? err) {
@@ -698,7 +621,178 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
     return out;
   }
 
-  // Update the _loadMemberAttendance method to filter by month
+  DateTime? _extractTodoDateTime(TodoItem item) {
+    final payload = item.payload;
+    if (payload != null && payload['checked_at'] != null) {
+      final raw = payload['checked_at'];
+      if (raw is num) {
+        final ms = raw <= 9999999999 ? (raw * 1000).toInt() : raw.toInt();
+        return DateTime.fromMillisecondsSinceEpoch(ms);
+      } else if (raw is String) {
+        final parsed = DateTime.tryParse(raw);
+        if (parsed != null) return parsed.toLocal();
+      }
+    }
+    if (item.cts != null && item.cts! > 0) {
+      final ms = item.cts! <= 9999999999 ? item.cts! * 1000 : item.cts!;
+      return DateTime.fromMillisecondsSinceEpoch(ms);
+    }
+    return null;
+  }
+
+  Map<String, dynamic>? _findLeaveForMemberDate(String? userId, DateTime dt) {
+    if (_leaveData.isEmpty) return null;
+    for (final raw in _leaveData) {
+      if (raw is! Map) continue;
+      final leaveUserId = raw['userId']?.toString();
+      if (userId != null && leaveUserId != null && leaveUserId != userId) {
+        continue;
+      }
+      final dates = raw['dates'] as List? ?? [];
+      for (final d in dates) {
+        DateTime? ld;
+        if (d is num) {
+          final ms = d <= 9999999999 ? (d * 1000).toInt() : d.toInt();
+          ld = DateTime.fromMillisecondsSinceEpoch(ms);
+        } else if (d is String) {
+          ld = DateTime.tryParse(d)?.toLocal();
+        }
+        if (ld != null &&
+            ld.year == dt.year &&
+            ld.month == dt.month &&
+            ld.day == dt.day) {
+          return Map<String, dynamic>.from(raw);
+        }
+      }
+    }
+    return null;
+  }
+
+  Future<void> _approveRemoteTodo(TodoItem todo) async {
+    if (await AppOfflineAlert.isOffline()) {
+      if (!mounted) return;
+      await AppOfflineAlert.show(
+        context,
+        message:
+            'Approving remote attendance requires an active internet connection. Please reconnect and try again.',
+        onRetry: () => _approveRemoteTodo(todo),
+      );
+      return;
+    }
+
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => Center(
+          child: CupertinoActivityIndicator(
+            radius: 16.0,
+            color: HRColors.darkOrangeColor,
+          ),
+        ),
+      );
+      final response = await _apiService.approveTodo(todo.id);
+      if (mounted) Navigator.of(context, rootNavigator: true).pop();
+      if (!mounted) return;
+      if (response['success'] == true) {
+        showTopToast(
+          AppLocalizations.of(context)!.todoApproveSuccess,
+          background: AppSemanticColors.success,
+        );
+        await _loadMemberAttendance();
+      } else {
+        showTopToast(
+          DesignConfig.getFriendlyErrorMessage(
+            context,
+            response['message']?.toString() ??
+                AppLocalizations.of(context)!.todoApproveFailed,
+          ),
+          background: AppSemanticColors.danger,
+        );
+      }
+    } catch (e) {
+      if (mounted) Navigator.of(context, rootNavigator: true).pop();
+      if (!mounted) return;
+      if (AppOfflineAlert.isConnectionError(e)) {
+        await AppOfflineAlert.show(
+          context,
+          title: 'Connection Failed',
+          message:
+              'Could not reach the server to approve this remote attendance punch. Please check your connection and try again.',
+          onRetry: () => _approveRemoteTodo(todo),
+        );
+      } else {
+        showTopToast(
+          DesignConfig.getFriendlyErrorMessage(context, e),
+          background: AppSemanticColors.danger,
+        );
+      }
+    }
+  }
+
+  Future<void> _rejectRemoteTodo(TodoItem todo, String reason) async {
+    if (await AppOfflineAlert.isOffline()) {
+      if (!mounted) return;
+      await AppOfflineAlert.show(
+        context,
+        message:
+            'Rejecting remote attendance requires an active internet connection. Please reconnect and try again.',
+        onRetry: () => _rejectRemoteTodo(todo, reason),
+      );
+      return;
+    }
+
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => Center(
+          child: CupertinoActivityIndicator(
+            radius: 16.0,
+            color: HRColors.darkOrangeColor,
+          ),
+        ),
+      );
+      final response = await _apiService.rejectTodo(todo.id, reason);
+      if (mounted) Navigator.of(context, rootNavigator: true).pop();
+      if (!mounted) return;
+      if (response['success'] == true) {
+        showTopToast(
+          AppLocalizations.of(context)!.todoRejectSuccess,
+          background: AppSemanticColors.warningDark,
+        );
+        await _loadMemberAttendance();
+      } else {
+        showTopToast(
+          DesignConfig.getFriendlyErrorMessage(
+            context,
+            response['message']?.toString() ??
+                AppLocalizations.of(context)!.todoRejectFailed,
+          ),
+          background: AppSemanticColors.danger,
+        );
+      }
+    } catch (e) {
+      if (mounted) Navigator.of(context, rootNavigator: true).pop();
+      if (!mounted) return;
+      if (AppOfflineAlert.isConnectionError(e)) {
+        await AppOfflineAlert.show(
+          context,
+          title: 'Connection Failed',
+          message:
+              'Could not reach the server to reject this remote attendance punch. Please check your connection and try again.',
+          onRetry: () => _rejectRemoteTodo(todo, reason),
+        );
+      } else {
+        showTopToast(
+          DesignConfig.getFriendlyErrorMessage(context, e),
+          background: AppSemanticColors.danger,
+        );
+      }
+    }
+  }
+
+  // Update the _loadMemberAttendance method to filter by month & merge pending remote todos
   Future<void> _loadMemberAttendance() async {
     setState(() {
       _loadingAttendance = true;
@@ -706,10 +800,38 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
     });
 
     try {
-      final response = await _apiService.getTeamMemberAttendance('');
+      final results = await Future.wait<dynamic>([
+        _apiService.getTeamMemberAttendance(''),
+        _apiService
+            .getTodos(approvableByMe: true)
+            .catchError((_) => <TodoItem>[]),
+      ]);
+      final Map<String, dynamic> response =
+          results[0] as Map<String, dynamic>;
+      final List<TodoItem> allTodos = results[1] as List<TodoItem>;
+
+      // Filter pending remote_attendance todos for selected member & month
+      final pendingRemote = allTodos.where((t) {
+        if (t.type != 'remote_attendance' || t.completed) return false;
+        if (_selectedUserId != null && t.user?.id != _selectedUserId) {
+          return false;
+        }
+        final dt = _extractTodoDateTime(t);
+        if (dt == null) return true;
+        return dt.year == _selectedMonth.year &&
+            dt.month == _selectedMonth.month;
+      }).toList()
+        ..sort((a, b) {
+          final da = _extractTodoDateTime(a)?.millisecondsSinceEpoch ?? 0;
+          final db = _extractTodoDateTime(b)?.millisecondsSinceEpoch ?? 0;
+          return db.compareTo(da);
+        });
+
       if (response['success'] != true || response['data'] == null) {
+        if (!mounted) return;
         setState(() {
           _attendanceData = [];
+          _pendingRemoteTodos = pendingRemote;
           _loadingAttendance = false;
         });
         return;
@@ -837,12 +959,25 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
           }
         }
 
+        // Extract optional late/leave fields if provided by API
+        int lateMinutes = 0;
+        final rawLate = record['lateMinutes'] ??
+            record['late_minutes'] ??
+            record['lateByMinutes'] ??
+            record['late_by_minutes'];
+        if (rawLate is num) {
+          lateMinutes = rawLate.toInt();
+        } else if (rawLate is String) {
+          lateMinutes = int.tryParse(rawLate) ?? 0;
+        }
+
         processed.add({
           'date': attendanceDate.millisecondsSinceEpoch ~/ 1000,
           'checkIn': checkIn ?? '',
           'checkOut': checkOut ?? '',
           'status': status,
           'workHoursDisplay': workHoursDisplay,
+          'lateMinutes': lateMinutes,
           'memberName': memberName,
           'epf': epf,
           'userId': userId,
@@ -856,8 +991,10 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
         return db.compareTo(da);
       });
 
+      if (!mounted) return;
       setState(() {
         _attendanceData = processed;
+        _pendingRemoteTodos = pendingRemote;
         _loadingAttendance = false;
       });
 
@@ -885,6 +1022,17 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
   }
 
   Future<void> _approveLeave(String leaveId) async {
+    if (await AppOfflineAlert.isOffline()) {
+      if (!mounted) return;
+      await AppOfflineAlert.show(
+        context,
+        message:
+            'Approving leave requests requires an active internet connection. Please reconnect and try again.',
+        onRetry: () => _approveLeave(leaveId),
+      );
+      return;
+    }
+
     try {
       showDialog(
         context: context,
@@ -907,7 +1055,7 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
       if (response['success'] == true) {
         showTopToast(
           AppLocalizations.of(context)!.leaveApproved,
-          background: Colors.green,
+          background: AppSemanticColors.success,
         );
         await _loadMemberLeaves();
       } else {
@@ -917,7 +1065,7 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
             response['message']?.toString() ??
                 AppLocalizations.of(context)!.leaveApproveFailed,
           ),
-          background: Colors.red,
+          background: AppSemanticColors.danger,
         );
       }
     } catch (e, st) {
@@ -929,14 +1077,35 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
       debugPrint('[APPROVE][ERROR] $e');
       debugPrint('$st');
 
-      showTopToast(
-        DesignConfig.getFriendlyErrorMessage(context, e),
-        background: Colors.red,
-      );
+      if (AppOfflineAlert.isConnectionError(e)) {
+        await AppOfflineAlert.show(
+          context,
+          title: 'Connection Failed',
+          message:
+              'Could not reach the server to approve this leave request. Please check your connection and try again.',
+          onRetry: () => _approveLeave(leaveId),
+        );
+      } else {
+        showTopToast(
+          DesignConfig.getFriendlyErrorMessage(context, e),
+          background: AppSemanticColors.danger,
+        );
+      }
     }
   }
 
   Future<void> _rejectLeave(String leaveId, String reason) async {
+    if (await AppOfflineAlert.isOffline()) {
+      if (!mounted) return;
+      await AppOfflineAlert.show(
+        context,
+        message:
+            'Rejecting leave requests requires an active internet connection. Please reconnect and try again.',
+        onRetry: () => _rejectLeave(leaveId, reason),
+      );
+      return;
+    }
+
     try {
       showDialog(
         context: context,
@@ -959,7 +1128,7 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
       if (response['success'] == true) {
         showTopToast(
           AppLocalizations.of(context)!.leaveReject,
-          background: Colors.orange,
+          background: AppSemanticColors.warningDark,
         );
         await _loadMemberLeaves();
       } else {
@@ -969,7 +1138,7 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
             response['message']?.toString() ??
                 AppLocalizations.of(context)!.leaveRejectFailed,
           ),
-          background: Colors.red,
+          background: AppSemanticColors.danger,
         );
       }
     } catch (e, st) {
@@ -981,97 +1150,124 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
       debugPrint('[REJECT][ERROR] $e');
       debugPrint('$st');
 
-      showTopToast(
-        DesignConfig.getFriendlyErrorMessage(context, e),
-        background: Colors.red,
-      );
+      if (AppOfflineAlert.isConnectionError(e)) {
+        await AppOfflineAlert.show(
+          context,
+          title: 'Connection Failed',
+          message:
+              'Could not reach the server to reject this leave request. Please check your connection and try again.',
+          onRetry: () => _rejectLeave(leaveId, reason),
+        );
+      } else {
+        showTopToast(
+          DesignConfig.getFriendlyErrorMessage(context, e),
+          background: AppSemanticColors.danger,
+        );
+      }
     }
   }
 
 
 
   Future<bool?> _showApproveConfirmation(
-      BuildContext context, String leaveId, String employeeName) {
-    return showDialog<bool>(
+    BuildContext context,
+    String itemId,
+    String employeeName, {
+    String? title,
+    String? itemLabel,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    final resolvedTitle = title ?? l10n.approveLeave;
+    final resolvedItem = itemLabel ?? 'leave request';
+    return AppModalSheet.show<bool>(
       context: context,
-      builder: (BuildContext ctx) {
-        return AlertDialog(
-          backgroundColor: _surface,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Row(
-            children: [
-              const Icon(Icons.check_circle_outline, color: Colors.green),
-              const SizedBox(width: 8),
-              Text(AppLocalizations.of(context)!.approveLeave,
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
-            ],
-          ),
-          content: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 160),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+      builder: (ctx) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppSemanticColors.success.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.check_circle_outline_rounded,
+                    color: AppSemanticColors.success,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    resolvedTitle,
+                    style: AppTypography.sectionTitle,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            RichText(
+              text: TextSpan(
+                style: AppTypography.body.copyWith(height: 1.4),
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: RichText(
-                      text: TextSpan(
-                        style: const TextStyle(color: Colors.black87),
-                        children: [
-                          const TextSpan(
-                              text: "Are you sure you want to approve "),
-                          TextSpan(
-                            text: employeeName,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: Colors.green),
-                          ),
-                          const TextSpan(text: "'s leave request?"),
-                        ],
-                      ),
+                  const TextSpan(text: 'Approve '),
+                  TextSpan(
+                    text: employeeName,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: AppSemanticColors.textDark,
                     ),
                   ),
-                  const SizedBox(height: _g12),
+                  TextSpan(text: "'s $resolvedItem?"),
                 ],
               ),
             ),
-          ),
-          actionsPadding: EdgeInsets.fromLTRB(_g12, 8, _g12, _g12),
-          actions: [
-            OutlinedButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.grey[800],
-                side: BorderSide(color: Colors.grey.shade300),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              ),
-              child: Text(
-                AppLocalizations.of(context)!.cancelLabel,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(ctx).pop(true);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-              ),
-              child: Text(
-                AppLocalizations.of(context)!.approveAction,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white),
-              ),
+            const SizedBox(height: AppSpacing.xl),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(ctx).pop(false),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppSemanticColors.textDark,
+                      side: const BorderSide(
+                          color: AppSemanticColors.borderSubtle),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.card),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                    ),
+                    child: Text(
+                      l10n.cancelLabel,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.of(ctx).pop(true),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppSemanticColors.success,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.card),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                    ),
+                    child: Text(
+                      l10n.approveAction,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         );
@@ -1080,131 +1276,160 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
   }
 
   Future<String?> _showRejectConfirmation(
-      BuildContext context, String leaveId, String employeeName) {
+    BuildContext context,
+    String itemId,
+    String employeeName, {
+    String? title,
+    String? itemLabel,
+  }) {
     _reasonController.clear();
-    return showDialog<String>(
+    final l10n = AppLocalizations.of(context)!;
+    final resolvedTitle = title ?? l10n.rejectLeave;
+    final resolvedItem = itemLabel ?? 'leave request';
+    return AppModalSheet.show<String>(
       context: context,
-      builder: (BuildContext ctx) {
+      builder: (ctx) {
         return StatefulBuilder(
-          builder: (context, setState) {
+          builder: (context, setModalState) {
             final isValid = _reasonController.text.trim().isNotEmpty;
-            return AlertDialog(
-              backgroundColor:
-                  _surface, // use page surface color for popup background
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
-              title: Row(
-                children: [
-                  const Icon(Icons.cancel_outlined, color: Colors.red),
-                  const SizedBox(width: 8),
-                  Text(AppLocalizations.of(context)!.rejectLeave,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                ],
-              ),
-              content: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 220),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: AppSemanticColors.danger.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.cancel_outlined,
+                        color: AppSemanticColors.danger,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        resolvedTitle,
+                        style: AppTypography.sectionTitle,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                RichText(
+                  text: TextSpan(
+                    style: AppTypography.body.copyWith(height: 1.4),
                     children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: RichText(
-                          text: TextSpan(
-                            style: const TextStyle(color: Colors.black87),
-                            children: [
-                              const TextSpan(
-                                  text: "Are you sure you want to reject "),
-                              TextSpan(
-                                text: employeeName,
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    color: HRColors.darkOrangeColor),
-                              ),
-                              const TextSpan(text: "'s leave request?"),
-                            ],
-                          ),
+                      const TextSpan(text: 'Reject '),
+                      TextSpan(
+                        text: employeeName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: AppSemanticColors.textDark,
                         ),
                       ),
-                      SizedBox(height: _g12),
-
-                      // Small boxed reason input with background using _surface
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: _surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.black12),
-                        ),
-                        child: TextField(
-                          controller: _reasonController,
-                          maxLines: 3,
-                          maxLength: 300,
-                          onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(
-                            hintText: 'Reason for rejection *',
-                            counterText: '',
-                            border: InputBorder.none,
-                            isCollapsed: true,
-                          ),
-                          textInputAction: TextInputAction.done,
-                        ),
-                      ),
-
-                      const SizedBox(height: _g8),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          '${_reasonController.text.trim().length}/300',
-                          style:
-                              const TextStyle(fontSize: 11, color: Colors.grey),
-                        ),
-                      ),
+                      TextSpan(text: "'s $resolvedItem?"),
                     ],
                   ),
                 ),
-              ),
-              actionsPadding: EdgeInsets.fromLTRB(_g12, 8, _g12, _g12),
-              actions: [
-                OutlinedButton(
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.grey[800],
-                    side: BorderSide(color: Colors.grey.shade300),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
+                const SizedBox(height: AppSpacing.md),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
                   ),
-                  child: Text(
-                    AppLocalizations.of(context)!.cancelLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  decoration: BoxDecoration(
+                    color: AppSemanticColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(color: AppSemanticColors.borderSubtle),
+                  ),
+                  child: TextField(
+                    controller: _reasonController,
+                    maxLines: 3,
+                    maxLength: 300,
+                    onChanged: (_) => setModalState(() {}),
+                    style: AppTypography.body,
+                    decoration: const InputDecoration(
+                      hintText:
+                          'Briefly explain why this request is rejected...',
+                      hintStyle: TextStyle(
+                        fontSize: 13,
+                        color: AppSemanticColors.textMuted,
+                      ),
+                      counterText: '',
+                      border: InputBorder.none,
+                      isCollapsed: true,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
+                    onTapOutside: (_) =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
                   ),
                 ),
-                ElevatedButton(
-                  onPressed: isValid
-                      ? () {
-                          final reason = _reasonController.text.trim();
-                          Navigator.of(ctx).pop(reason);
-                        }
-                      : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    disabledBackgroundColor: Colors.red.withOpacity(0.45),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 12),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                const SizedBox(height: 6),
+                Text(
+                  '${_reasonController.text.trim().length}/300',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppSemanticColors.textMuted,
                   ),
-                  child: Text(
-                    AppLocalizations.of(context)!.rejectAction,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white),
-                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppSemanticColors.textDark,
+                          side: const BorderSide(
+                            color: AppSemanticColors.borderSubtle,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.card),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                        ),
+                        child: Text(
+                          l10n.cancelLabel,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: isValid
+                            ? () {
+                                final reason = _reasonController.text.trim();
+                                Navigator.of(ctx).pop(reason);
+                              }
+                            : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppSemanticColors.danger,
+                          disabledBackgroundColor:
+                              AppSemanticColors.danger.withOpacity(0.35),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.card),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                        ),
+                        child: Text(
+                          l10n.rejectAction,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             );
@@ -1308,28 +1533,31 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
 
     final bool isExpanded = _expandedLeaveId == leaveId;
 
+    final Color railColor = status == 'approved'
+        ? AppSemanticColors.success
+        : (status == 'rejected'
+            ? AppSemanticColors.danger
+            : AppSemanticColors.warning);
+
     Widget card = Container(
-      margin: const EdgeInsets.symmetric(horizontal: _g12, vertical: _g8),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.gutter,
+        vertical: 5,
+      ),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: AppSemanticColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppSemanticColors.divider),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         child: Slidable(
           key: ValueKey(leaveId),
           enabled: isPending,
           startActionPane: isPending
               ? ActionPane(
                   motion: const BehindMotion(),
-                  extentRatio: 0.6,
+                  extentRatio: 0.34,
                   dismissible: DismissiblePane(
                     confirmDismiss: () async {
                       final confirmed = await _showApproveConfirmation(
@@ -1350,14 +1578,10 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
                         );
                         if (confirmed == true) await _approveLeave(leaveId);
                       },
-                      backgroundColor: Colors.green,
+                      backgroundColor: AppSemanticColors.success,
                       foregroundColor: Colors.white,
-                      icon: Icons.check,
+                      icon: Icons.check_rounded,
                       label: l10n.approveAction,
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(15),
-                        bottomLeft: Radius.circular(15),
-                      ),
                     ),
                   ],
                 )
@@ -1365,7 +1589,7 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
           endActionPane: isPending
               ? ActionPane(
                   motion: const BehindMotion(),
-                  extentRatio: 0.26,
+                  extentRatio: 0.34,
                   dismissible: DismissiblePane(
                     confirmDismiss: () async {
                       final reason = await _showRejectConfirmation(
@@ -1386,173 +1610,126 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
                         );
                         if (reason != null) await _rejectLeave(leaveId, reason);
                       },
-                      backgroundColor: Colors.red,
+                      backgroundColor: AppSemanticColors.danger,
                       foregroundColor: Colors.white,
-                      icon: Icons.close,
+                      icon: Icons.close_rounded,
                       label: l10n.rejectAction,
-                      borderRadius: const BorderRadius.only(
-                        topRight: Radius.circular(15),
-                        bottomRight: Radius.circular(15),
-                      ),
                     ),
                   ],
                 )
               : null,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                setState(() {
-                  if (_expandedLeaveId == leaveId) {
-                    _expandedLeaveId = null;
-                  } else {
-                    _expandedLeaveId = leaveId;
-                  }
-                });
-              },
-              child: Padding(
-                padding: const EdgeInsets.all(_g12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                               if (nickname.isNotEmpty) ...[
-                                 _buildMemberNameAndEpf(
-                                   nickname,
-                                   finalEpf,
-                                   '',
-                                   nameSize: 15,
-                                   textColor: Colors.black87,
-                                 ),
-                               ],
-                               const SizedBox(height: 8),
-                               Row(
-                                 children: [
-                                   Flexible(
-                                     child: AutoSizeText(
-                                       _getLeaveTypeLabel(context, type),
-                                       maxLines: 1,
-                                       minFontSize: 10,
-                                       overflow: TextOverflow.ellipsis,
-                                       style: TextStyle(
-                                         fontSize: 13,
-                                         fontWeight: FontWeight.bold,
-                                         color: _burgundy,
-                                       ),
-                                     ),
-                                   ),
-                                   const SizedBox(width: 8),
-                                   Container(
-                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                     decoration: BoxDecoration(
-                                       color: isShortLeave
-                                           ? const Color(0xFFE0F2FE)
-                                           : (isHalfDay
-                                               ? const Color(0xFFFFF3E0)
-                                               : const Color(0xFFE8F5E9)),
-                                       borderRadius: BorderRadius.circular(6),
-                                     ),
-                                     child: Text(
-                                       dateText,
-                                       style: TextStyle(
-                                         fontSize: 11,
-                                         fontWeight: FontWeight.bold,
-                                         color: isShortLeave
-                                             ? const Color(0xFF0369A1)
-                                             : (isHalfDay
-                                                 ? const Color(0xFFE65100)
-                                                 : const Color(0xFF2E7D32)),
-                                       ),
-                                     ),
-                                   ),
-                                 ],
-                               ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: status == 'approved'
-                                    ? const Color(0xFFE8F5E9)
-                                    : (status == 'rejected'
-                                        ? const Color(0xFFFFEBEE)
-                                        : const Color(0xFFFFF3E0)),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    status == 'approved'
-                                        ? Icons.check_circle
-                                        : (status == 'rejected'
-                                            ? Icons.cancel
-                                            : Icons.hourglass_bottom),
-                                    size: 13,
-                                    color: status == 'approved'
-                                        ? const Color(0xFF2E7D32)
-                                        : (status == 'rejected'
-                                            ? const Color(0xFFC62828)
-                                            : const Color(0xFFE65100)),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  AutoSizeText(
-                                    status == 'approved'
-                                        ? 'Approved'
-                                        : (status == 'rejected'
-                                            ? 'Rejected'
-                                            : l10n.pendingLabel),
-                                    maxLines: 1,
-                                    minFontSize: 9,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                      color: status == 'approved'
-                                          ? const Color(0xFF2E7D32)
-                                          : (status == 'rejected'
-                                              ? const Color(0xFFC62828)
-                                              : const Color(0xFFE65100)),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (isPending && !isExpanded) ...[
-                              const SizedBox(height: 10),
-                              const Icon(
-                                Icons.swipe_left_rounded,
-                                color: Colors.grey,
-                                size: 18,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ],
-                    ),
-                    if (isExpanded) ...[
-                      const SizedBox(height: _g12),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: _burgundyLight,
-                          borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius),
-                        ),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(width: 4, color: railColor),
+                Expanded(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        setState(() {
+                          if (_expandedLeaveId == leaveId) {
+                            _expandedLeaveId = null;
+                          } else {
+                            _expandedLeaveId = leaveId;
+                          }
+                        });
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      if (nickname.isNotEmpty) ...[
+                                        _buildMemberNameAndEpf(
+                                          nickname,
+                                          finalEpf,
+                                          '',
+                                          nameSize: 14.5,
+                                          textColor: AppSemanticColors.textDark,
+                                        ),
+                                      ],
+                                      const SizedBox(height: 6),
+                                      Row(
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              _getLeaveTypeLabel(context, type),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w700,
+                                                color: _burgundy,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          AppStatusPill(
+                                            label: dateText,
+                                            color: isShortLeave
+                                                ? AppSemanticColors.info
+                                                : (isHalfDay
+                                                    ? AppSemanticColors.warning
+                                                    : AppSemanticColors.success),
+                                            fontSize: 10.5,
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    AppStatusPill(
+                                      label: status == 'approved'
+                                          ? 'Approved'
+                                          : (status == 'rejected'
+                                              ? 'Rejected'
+                                              : l10n.pendingLabel),
+                                      color: railColor,
+                                      icon: status == 'approved'
+                                          ? Icons.check_circle_rounded
+                                          : (status == 'rejected'
+                                              ? Icons.cancel_rounded
+                                              : Icons.schedule_rounded),
+                                    ),
+                                    if (isPending && !isExpanded) ...[
+                                      const SizedBox(height: 6),
+                                      const Icon(
+                                        Icons.swipe_rounded,
+                                        color: AppSemanticColors.textMuted,
+                                        size: 16,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ],
+                            ),
+                            if (isExpanded) ...[
+                              const SizedBox(height: 10),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: AppSemanticColors.surfaceMuted,
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.card),
+                                  border: Border.all(
+                                      color: AppSemanticColors.divider),
+                                ),
+                                child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (fullName.isNotEmpty) ...[
@@ -1814,6 +1991,10 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
               ),
             ),
           ),
+              ),
+            ],
+          ),
+        ),
         ),
       ),
     );
@@ -1885,196 +2066,477 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
     );
   }
 
+  Widget _buildListSkeleton({int count = 6}) {
+    return AppShimmer(
+      child: ListView.separated(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.gutter,
+          vertical: 8,
+        ),
+        itemCount: count,
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemBuilder: (_, __) => Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppSemanticColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(color: AppSemanticColors.divider),
+          ),
+          child: const Row(
+            children: [
+              AppSkeletonBox(width: 44, height: 44, radius: 10),
+              SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppSkeletonBox(width: 140, height: 14),
+                    SizedBox(height: 8),
+                    AppSkeletonBox(width: 200, height: 11),
+                  ],
+                ),
+              ),
+              SizedBox(width: 10),
+              AppSkeletonBox(width: 64, height: 22, radius: AppRadius.pill),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPendingRemoteCard(TodoItem todo) {
+    final l10n = AppLocalizations.of(context)!;
+    final dt = _extractTodoDateTime(todo);
+    final dayNum = dt != null ? dt.day.toString().padLeft(2, '0') : '--';
+    final dow = dt != null ? _getLocalizedDow(context, _getWeekdayString(dt.weekday)) : '';
+    final timeStr = dt != null ? DateFormat('h:mm a').format(dt) : '--:--';
+    final punchRaw = (todo.payload?['type'] ?? '').toString().toUpperCase();
+    final isCheckOut = punchRaw.contains('OUT');
+    final punchLabel = isCheckOut ? l10n.checkOut : l10n.checkIn;
+    final employeeName = todo.user?.name ?? 'Employee';
+    final address = (todo.payload?['address'] ?? todo.payload?['location'] ?? '')
+        .toString()
+        .trim();
+    final canAct = !todo.waitingForPreviousStage;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.gutter,
+        vertical: 4,
+      ),
+      decoration: BoxDecoration(
+        color: AppSemanticColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppSemanticColors.warning.withOpacity(0.45)),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: Slidable(
+          key: ValueKey('remote_${todo.id}'),
+          enabled: canAct,
+          startActionPane: canAct
+              ? ActionPane(
+                  motion: const BehindMotion(),
+                  extentRatio: 0.34,
+                  dismissible: DismissiblePane(
+                    confirmDismiss: () async {
+                      final confirmed = await _showApproveConfirmation(
+                        context,
+                        todo.id,
+                        employeeName,
+                        title: l10n.todoApproveTitle,
+                        itemLabel: 'remote $punchLabel',
+                      );
+                      if (confirmed == true) await _approveRemoteTodo(todo);
+                      return false;
+                    },
+                    onDismissed: () {},
+                  ),
+                  children: [
+                    SlidableAction(
+                      onPressed: (_) async {
+                        Slidable.of(_)?.close();
+                        final confirmed = await _showApproveConfirmation(
+                          context,
+                          todo.id,
+                          employeeName,
+                          title: l10n.todoApproveTitle,
+                          itemLabel: 'remote $punchLabel',
+                        );
+                        if (confirmed == true) await _approveRemoteTodo(todo);
+                      },
+                      backgroundColor: AppSemanticColors.success,
+                      foregroundColor: Colors.white,
+                      icon: Icons.check_rounded,
+                      label: l10n.approveAction,
+                    ),
+                  ],
+                )
+              : null,
+          endActionPane: canAct
+              ? ActionPane(
+                  motion: const BehindMotion(),
+                  extentRatio: 0.34,
+                  dismissible: DismissiblePane(
+                    confirmDismiss: () async {
+                      final reason = await _showRejectConfirmation(
+                        context,
+                        todo.id,
+                        employeeName,
+                        title: l10n.todoRejectTitle,
+                        itemLabel: 'remote $punchLabel',
+                      );
+                      if (reason != null) await _rejectRemoteTodo(todo, reason);
+                      return false;
+                    },
+                    onDismissed: () {},
+                  ),
+                  children: [
+                    SlidableAction(
+                      onPressed: (_) async {
+                        Slidable.of(_)?.close();
+                        final reason = await _showRejectConfirmation(
+                          context,
+                          todo.id,
+                          employeeName,
+                          title: l10n.todoRejectTitle,
+                          itemLabel: 'remote $punchLabel',
+                        );
+                        if (reason != null) await _rejectRemoteTodo(todo, reason);
+                      },
+                      backgroundColor: AppSemanticColors.danger,
+                      foregroundColor: Colors.white,
+                      icon: Icons.close_rounded,
+                      label: l10n.rejectAction,
+                    ),
+                  ],
+                )
+              : null,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(width: 4, color: AppSemanticColors.warning),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: AppSemanticColors.warning.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                dayNum,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppSemanticColors.warningDark,
+                                  height: 1.05,
+                                ),
+                              ),
+                              if (dow.isNotEmpty)
+                                Text(
+                                  dow.toUpperCase(),
+                                  style: const TextStyle(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppSemanticColors.warningDark,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  AppStatusPill(
+                                    label: 'Remote $punchLabel',
+                                    color: isCheckOut
+                                        ? AppSemanticColors.warning
+                                        : AppSemanticColors.info,
+                                    fontSize: 10.5,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    timeStr,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppSemanticColors.textDark,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                _selectedUserId == null
+                                    ? (address.isNotEmpty
+                                        ? '$employeeName · $address'
+                                        : employeeName)
+                                    : (address.isNotEmpty
+                                        ? address
+                                        : 'Swipe right to approve · left to reject'),
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: AppSemanticColors.textGrey,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            AppStatusPill(
+                              label: todo.waitingForPreviousStage
+                                  ? 'Waiting'
+                                  : l10n.pendingLabel,
+                              color: AppSemanticColors.warning,
+                              showDot: true,
+                              fontSize: 10,
+                            ),
+                            if (canAct) ...[
+                              const SizedBox(height: 4),
+                              const Icon(
+                                Icons.swipe_rounded,
+                                size: 15,
+                                color: AppSemanticColors.textMuted,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildAttendanceCard(Map<String, dynamic> attendance, int index) {
     final date = attendance['date'] ?? 0;
-    final checkIn = attendance['checkIn'] ?? '';
-    final checkOut = attendance['checkOut'] ?? '';
-    final workHoursDisplay = attendance['workHoursDisplay'] ?? '';
-    final memberName = attendance['memberName'] ?? '';
+    final checkIn = (attendance['checkIn'] ?? '').toString();
+    final checkOut = (attendance['checkOut'] ?? '').toString();
+    final workHoursDisplay = (attendance['workHoursDisplay'] ?? '').toString();
+    final memberName = (attendance['memberName'] ?? '').toString();
+    final status = (attendance['status'] ?? 'present').toString();
+    final int lateMinutes = (attendance['lateMinutes'] as int?) ?? 0;
 
     final String? userId = attendance['userId']?.toString();
     final String? epf = attendance['epf']?.toString();
     final member = _findMember(userId, epf);
 
     final dt = DateTime.fromMillisecondsSinceEpoch(date * 1000);
-    final String dayNumber = dt.day.toString();
-    final String dow = _getWeekdayString(dt.weekday);
+    final String dayNumber = dt.day.toString().padLeft(2, '0');
+    final String dow = _getLocalizedDow(context, _getWeekdayString(dt.weekday));
 
-    String inTime = checkIn.isNotEmpty ? checkIn : ' - ';
-    String outTime = checkOut.isNotEmpty ? checkOut : ' - ';
-    String workedHrs = workHoursDisplay.isNotEmpty ? workHoursDisplay : ' - ';
+    final matchedLeave = _findLeaveForMemberDate(userId, dt);
+    String? leaveBadge;
+    Color leaveColor = AppSemanticColors.info;
+    if (matchedLeave != null) {
+      final rawType =
+          (matchedLeave['type'] ?? matchedLeave['leave_type'] ?? 'Leave')
+              .toString();
+      final leaveStatus =
+          (matchedLeave['status'] ?? '').toString().toLowerCase();
+      final leaveLabel = _getLeaveTypeLabel(context, rawType);
+      leaveBadge = leaveStatus == 'pending'
+          ? '$leaveLabel · Pending'
+          : leaveLabel;
+      leaveColor = leaveStatus == 'pending'
+          ? AppSemanticColors.warning
+          : AppSemanticColors.info;
+    }
 
-    Widget cardContent = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final bool hasIn = checkIn.isNotEmpty;
+    final bool hasOut = checkOut.isNotEmpty;
+    final Color railColor = status == 'present'
+        ? (lateMinutes > 0
+            ? AppSemanticColors.warning
+            : AppSemanticColors.success)
+        : (hasIn || hasOut
+            ? AppSemanticColors.warning
+            : AppSemanticColors.danger);
+
+    final String timeLine = hasIn && hasOut
+        ? '$checkIn  →  $checkOut'
+        : (hasIn
+            ? '$checkIn  →  --:--'
+            : (hasOut ? '--:--  →  $checkOut' : 'No punch recorded'));
+
+    return Container(
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.gutter,
+        vertical: 4,
+      ),
+      decoration: BoxDecoration(
+        color: AppSemanticColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppSemanticColors.divider),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 54,
-                    height: 66,
-                    decoration: BoxDecoration(
-                      color: _burgundy,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          dayNumber,
-                          style: const TextStyle(
-                            fontSize: 21,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            height: 1.1,
-                          ),
-                        ),
-                        Text(
-                          _getLocalizedDow(context, dow),
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white.withOpacity(0.8),
-                          ),
-                        ),
-                      ],
-                    ),
+              Container(width: 4, color: railColor),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              AutoSizeText(
-                                inTime,
-                                maxLines: 1,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.black,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              AutoSizeText(
-                                AppLocalizations.of(context)!.checkIn,
-                                maxLines: 1,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                  color: _textGrey,
-                                ),
-                              ),
-                            ],
-                          ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: AppSemanticColors.surfaceMuted,
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        _verticalDivider(),
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              AutoSizeText(
-                                outTime,
-                                maxLines: 1,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.black,
-                                ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              dayNumber,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: AppSemanticColors.textDark,
+                                height: 1.05,
                               ),
-                              const SizedBox(height: 4),
-                              AutoSizeText(
-                                AppLocalizations.of(context)!.checkOut,
-                                maxLines: 1,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                  color: _textGrey,
-                                ),
+                            ),
+                            Text(
+                              dow.toUpperCase(),
+                              style: const TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppSemanticColors.textGrey,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        _verticalDivider(),
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              AutoSizeText(
-                                workedHrs,
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w900,
-                                  color: HRColors.brandAccent,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    timeLine,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppSemanticColors.textDark,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures()
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 4),
-                              AutoSizeText(
-                                AppLocalizations.of(context)!.workingHrs,
-                                maxLines: 1,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                  color: _textGrey,
-                                ),
-                              ),
-                            ],
-                          ),
+                                if (workHoursDisplay.isNotEmpty) ...[
+                                  const SizedBox(width: 6),
+                                  AppStatusPill(
+                                    label: workHoursDisplay,
+                                    color: _burgundy,
+                                    fontSize: 10.5,
+                                  ),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                if (_selectedUserId == null &&
+                                    memberName.isNotEmpty) ...[
+                                  Flexible(
+                                    child: Text(
+                                      member != null
+                                          ? _getMemberNickname(member)
+                                          : memberName,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppSemanticColors.textGrey,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                ],
+                                if (lateMinutes > 0) ...[
+                                  AppStatusPill(
+                                    label: 'Late ${lateMinutes}m',
+                                    color: AppSemanticColors.warning,
+                                    fontSize: 10,
+                                  ),
+                                  const SizedBox(width: 6),
+                                ],
+                                if (leaveBadge != null)
+                                  Flexible(
+                                    child: AppStatusPill(
+                                      label: leaveBadge,
+                                      color: leaveColor,
+                                      fontSize: 10,
+                                    ),
+                                  )
+                                else if (!hasOut && hasIn)
+                                  const AppStatusPill(
+                                    label: 'Missing Out',
+                                    color: AppSemanticColors.warning,
+                                    fontSize: 10,
+                                  ),
+                              ],
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              if (_selectedUserId == null && memberName.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                _buildMemberNameAndEpf(
-                  member != null ? _getMemberNickname(member) : memberName,
-                  member != null ? _getMemberEPF(member) : (epf ?? ''),
-                  member != null ? _getMemberName(member) : memberName,
                 ),
-              ],
+              ),
             ],
           ),
         ),
       ),
     );
-
-    // Animation wrapper
-    final animation = _attendanceAnimationControllers[index];
-    if (animation != null && !animation.isDismissed) {
-      cardContent = SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(-0.3, 0),
-          end: Offset.zero,
-        ).animate(
-            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
-        child: FadeTransition(
-          opacity: animation,
-          child: cardContent,
-        ),
-      );
-    }
-
-    return cardContent;
   }
 
   @override
@@ -2082,9 +2544,7 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
     Widget body;
 
     if (_loadingTeam) {
-      body = Center(
-          child: CupertinoActivityIndicator(
-              radius: 16.0, color: HRColors.darkOrangeColor));
+      body = _buildListSkeleton();
     } else if (_teamError != null) {
       body = DesignConfig.buildErrorState(
         context,
@@ -2096,450 +2556,428 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
         controller: _tabController,
         children: [
           RefreshIndicator(
-              onRefresh: _loadMemberLeaves, child: _buildLeavesContent()),
+            onRefresh: _loadMemberLeaves,
+            child: _buildLeavesContent(),
+          ),
           RefreshIndicator(
-              onRefresh: _loadMemberAttendance,
-              child: _buildAttendanceContent()),
+            onRefresh: _loadMemberAttendance,
+            child: _buildAttendanceContent(),
+          ),
         ],
       );
     }
 
-    return Scaffold(
-      backgroundColor: _pageBg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(_g12, _g12, _g12, 0),
-              child: Row(
-                children: [
-                  InkWell(
-                    onTap: () => Navigator.of(context).maybePop(),
-                    borderRadius: BorderRadius.circular(40),
-                    child: Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color:
-                            HRColors.flavorIconBackgroundColor ?? Colors.white,
-                        borderRadius: BorderRadius.circular(40),
-                        border:
-                            Border.all(color: Colors.black.withOpacity(0.06)),
-                      ),
-                      child: Icon(Icons.navigate_before,
-                          color: HRColors.flavorIconColor),
-                    ),
-                  ),
-                  const SizedBox(width: _g12),
-                  Expanded(
-                    child: AutoSizeText(AppLocalizations.of(context)!.myTeam,
-                        style: TextStyle(
-                            color: _textBurgundy,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800)),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: _g16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: _g12),
-              child: Container(
-                padding: const EdgeInsets.all(_g12),
-                decoration: BoxDecoration(
-                  color: _burgundyLight,
-                  borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      child: AutoSizeText(
-                        AppLocalizations.of(context)!.selectTeamMember,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: _textBurgundy,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: _g8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius - 3),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String?>(
-                          value: _selectedUserId == null
-                              ? null
-                              : (_teamMembers.any((m) =>
-                                      (m['_id'] ?? m['id'])?.toString() ==
-                                      _selectedUserId)
-                                  ? _selectedUserId
-                                  : null),
-                          isExpanded: true,
-                          dropdownColor: Colors.white,
-                          borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius),
-                          menuMaxHeight: 320,
-                          icon: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade100,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: Colors.black54,
-                            ),
-                          ),
-                          selectedItemBuilder: (context) {
-                            return [
-                              // Selected view for "All team members"
-                              Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 16,
-                                    backgroundColor:
-                                        _burgundy.withOpacity(0.12),
-                                    child: Icon(
-                                      Icons.group,
-                                      size: 18,
-                                      color: _burgundy,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        AutoSizeText(
-                                          AppLocalizations.of(context)!
-                                              .allTeamMembers,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 14,
-                                            color: Colors.black87,
-                                          ),
-                                        ),
-                                        AutoSizeText(
-                                          '${_teamMembers.length} ${AppLocalizations.of(context)!.members}',
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontSize: 11,
-                                            color: Colors.grey,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              // Selected view for each member
-                              ..._teamMembers.where((member) {
-                                final m = member as Map<String, dynamic>;
-                                return (m['_id'] ?? m['id']) != null;
-                              }).map<Widget>((member) {
-                                final m = member as Map<String, dynamic>;
-                                final name = _getMemberName(m);
-                                final epf = _getMemberEPF(m);
-
-                                String initials() {
-                                  final parts = name
-                                      .trim()
-                                      .split(' ')
-                                      .where((e) => e.isNotEmpty)
-                                      .toList();
-                                  if (parts.length >= 2) {
-                                    return '${parts[0][0]}${parts[1][0]}'
-                                        .toUpperCase();
-                                  }
-                                  if (name.isNotEmpty) return name[0].toUpperCase();
-                                  return '?';
-                                }
-
-                                return Row(
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 16,
-                                      backgroundColor: _burgundyLight,
-                                      child: AutoSizeText(
-                                        initials(),
-                                        style: TextStyle(
-                                          color: _textBurgundy,
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: _buildMemberNameAndEpf(
-                                        _getMemberNickname(m),
-                                        epf,
-                                        name,
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              }).toList(),
-                            ];
-                          },
-                          onChanged: (selected) {
-                            setState(() {
-                              _selectedUserId = selected;
-                              _selectedUserLabel = selected == null
-                                  ? 'All'
-                                  : _getMemberName(
-                                      (_teamMembers.firstWhere(
-                                        (m) =>
-                                            (m['_id'] ?? m['id'])?.toString() ==
-                                            selected,
-                                        orElse: () => <String, dynamic>{},
-                                      ) as Map<String, dynamic>),
-                                    );
-                            });
-                            _loadTabData();
-                          },
-                          items: <DropdownMenuItem<String?>>[
-                            // Opened menu item for "All team members"
-                            DropdownMenuItem<String?>(
-                              value: null,
-                              child: Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 18,
-                                    backgroundColor:
-                                        _burgundy.withOpacity(0.12),
-                                    child: Icon(
-                                      Icons.group,
-                                      color: _burgundy,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        AutoSizeText(
-                                          AppLocalizations.of(context)!
-                                              .allTeamMembers,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        AutoSizeText(
-                                          '${_teamMembers.length} ${AppLocalizations.of(context)!.members}',
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.grey,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  if (_selectedUserId == null)
-                                    const Icon(Icons.check_circle,
-                                        color: Colors.green),
-                                ],
-                              ),
-                            ),
-
-                            // Opened menu items for members
-                            ..._teamMembers.where((member) {
-                              final m = member as Map<String, dynamic>;
-                              final id = (m['_id'] ?? m['id'])?.toString();
-                              return id != null;
-                            }).map<DropdownMenuItem<String?>>((member) {
-                              final m = member as Map<String, dynamic>;
-                              final id = (m['_id'] ?? m['id'])?.toString();
-                              final name = _getMemberName(m);
-                              final epf = _getMemberEPF(m);
-
-                              String initials() {
-                                final parts = name
-                                    .trim()
-                                    .split(' ')
-                                    .where((e) => e.isNotEmpty)
-                                    .toList();
-                                if (parts.length >= 2) {
-                                  return '${parts[0][0]}${parts[1][0]}'
-                                      .toUpperCase();
-                                }
-                                if (name.isNotEmpty) return name[0].toUpperCase();
-                                return '?';
-                              }
-
-                              return DropdownMenuItem<String?>(
-                                value: id,
-                                child: Row(
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 18,
-                                      backgroundColor: _burgundyLight,
-                                      child: AutoSizeText(
-                                        initials(),
-                                        style: TextStyle(
-                                          color: _textBurgundy,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: _buildMemberNameAndEpf(
-                                        _getMemberNickname(m),
-                                        epf,
-                                        name,
-                                      ),
-                                    ),
-                                    if (id != null && id == _selectedUserId)
-                                      const Icon(Icons.check_circle,
-                                          color: Colors.green),
-                                  ],
-                                ),
-                              );
-                            }).toList(),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: _g12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: _g12),
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: _burgundyLight,
-                  borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
+      child: Scaffold(
+        backgroundColor: AppSemanticColors.surface,
+        body: SafeArea(
+          child: Column(
+            children: [
+              // Compact Design System Header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.gutter,
+                  8,
+                  AppSpacing.gutter,
+                  8,
                 ),
                 child: Row(
                   children: [
-                    // Tab 1: Leaves
-                    Expanded(
-                      child: InkWell(
-                        onTap: () {
-                          if (_tabController.index != 0) {
-                            _tabController.animateTo(0);
-                            _loadTabData();
-                            _resetAnimations();
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius - 3),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(
-                            color: _tabController.index == 0
-                                ? _burgundy
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius - 3),
-                            boxShadow: _tabController.index == 0
-                                ? [
-                                    BoxShadow(
-                                      color: _burgundy.withOpacity(0.2),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 4),
-                                    )
-                                  ]
-                                : [],
-                          ),
-                          child: Center(
-                            child: AutoSizeText(
-                              AppLocalizations.of(context)!.teamLeavesText,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
-                                color: _tabController.index == 0
-                                    ? Colors.white
-                                    : _burgundy.withOpacity(0.6),
-                              ),
-                            ),
-                          ),
+                    InkWell(
+                      onTap: () => Navigator.of(context).maybePop(),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: AppSemanticColors.surfaceMuted,
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                          border: Border.all(color: AppSemanticColors.divider),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 16,
+                          color: AppSemanticColors.textDark,
                         ),
                       ),
                     ),
-                    // Tab 2: Attendance
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: InkWell(
-                        onTap: () {
-                          if (_tabController.index != 1) {
-                            _tabController.animateTo(1);
-                            _loadTabData();
-                            _resetAnimations();
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius - 3),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          decoration: BoxDecoration(
-                            color: _tabController.index == 1
-                                ? _burgundy
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(DesignConfig.defaultBorderRadius - 3),
-                            boxShadow: _tabController.index == 1
-                                ? [
-                                    BoxShadow(
-                                      color: _burgundy.withOpacity(0.2),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 4),
-                                    )
-                                  ]
-                                : [],
-                          ),
-                          child: Center(
-                            child: AutoSizeText(
-                              AppLocalizations.of(context)!.teamAttendanceText,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
-                                 color: _tabController.index == 1
-                                     ? Colors.white
-                                     : _burgundy.withOpacity(0.6),
-                              ),
-                            ),
-                          ),
-                        ),
+                      child: Text(
+                        AppLocalizations.of(context)!.myTeam,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.pageTitle,
                       ),
                     ),
+                    if (!_loadingTeam && _teamMembers.isNotEmpty)
+                      AppStatusPill(
+                        label:
+                            '${_teamMembers.length} ${AppLocalizations.of(context)!.members}',
+                        color: _burgundy,
+                      ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: _g12),
-            Expanded(child: body),
-          ],
+
+              // Compact inline tonal member selector (no redundant wrapper box)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.gutter,
+                ),
+                child: Container(
+                  height: 48,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: AppSemanticColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(color: AppSemanticColors.divider),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String?>(
+                      value: _selectedUserId == null
+                          ? null
+                          : (_teamMembers.any((m) =>
+                                  (m['_id'] ?? m['id'])?.toString() ==
+                                  _selectedUserId)
+                              ? _selectedUserId
+                              : null),
+                      isExpanded: true,
+                      dropdownColor: AppSemanticColors.surface,
+                      borderRadius: BorderRadius.circular(AppRadius.card),
+                      menuMaxHeight: 340,
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: AppSemanticColors.textGrey,
+                        size: 20,
+                      ),
+                      selectedItemBuilder: (context) {
+                        return [
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 14,
+                                backgroundColor: _burgundy.withOpacity(0.12),
+                                child: Icon(
+                                  Icons.group_rounded,
+                                  size: 16,
+                                  color: _burgundy,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  AppLocalizations.of(context)!.allTeamMembers,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13.5,
+                                    color: AppSemanticColors.textDark,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          ..._teamMembers.where((member) {
+                            final m = member as Map<String, dynamic>;
+                            return (m['_id'] ?? m['id']) != null;
+                          }).map<Widget>((member) {
+                            final m = member as Map<String, dynamic>;
+                            final name = _getMemberName(m);
+                            final epf = _getMemberEPF(m);
+                            final parts = name
+                                .trim()
+                                .split(' ')
+                                .where((e) => e.isNotEmpty)
+                                .toList();
+                            final init = parts.length >= 2
+                                ? '${parts[0][0]}${parts[1][0]}'.toUpperCase()
+                                : (name.isNotEmpty
+                                    ? name[0].toUpperCase()
+                                    : '?');
+                            return Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 14,
+                                  backgroundColor: _burgundy.withOpacity(0.12),
+                                  child: Text(
+                                    init,
+                                    style: TextStyle(
+                                      color: _burgundy,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _buildMemberNameAndEpf(
+                                    _getMemberNickname(m),
+                                    epf,
+                                    name,
+                                    nameSize: 13.5,
+                                  ),
+                                ),
+                              ],
+                            );
+                          }),
+                        ];
+                      },
+                      onChanged: (selected) {
+                        setState(() {
+                          _selectedUserId = selected;
+                          _selectedUserLabel = selected == null
+                              ? 'All'
+                              : _getMemberName(
+                                  (_teamMembers.firstWhere(
+                                    (m) =>
+                                        (m['_id'] ?? m['id'])?.toString() ==
+                                        selected,
+                                    orElse: () => <String, dynamic>{},
+                                  ) as Map<String, dynamic>),
+                                );
+                        });
+                        _loadTabData();
+                      },
+                      items: <DropdownMenuItem<String?>>[
+                        DropdownMenuItem<String?>(
+                          value: null,
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 15,
+                                backgroundColor: _burgundy.withOpacity(0.12),
+                                child: Icon(
+                                  Icons.group_rounded,
+                                  size: 16,
+                                  color: _burgundy,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  '${AppLocalizations.of(context)!.allTeamMembers} (${_teamMembers.length})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13.5,
+                                  ),
+                                ),
+                              ),
+                              if (_selectedUserId == null)
+                                const Icon(
+                                  Icons.check_circle_rounded,
+                                  color: AppSemanticColors.success,
+                                  size: 18,
+                                ),
+                            ],
+                          ),
+                        ),
+                        ..._teamMembers.where((member) {
+                          final m = member as Map<String, dynamic>;
+                          return (m['_id'] ?? m['id']) != null;
+                        }).map<DropdownMenuItem<String?>>((member) {
+                          final m = member as Map<String, dynamic>;
+                          final id = (m['_id'] ?? m['id'])?.toString();
+                          final name = _getMemberName(m);
+                          final epf = _getMemberEPF(m);
+                          final parts = name
+                              .trim()
+                              .split(' ')
+                              .where((e) => e.isNotEmpty)
+                              .toList();
+                          final init = parts.length >= 2
+                              ? '${parts[0][0]}${parts[1][0]}'.toUpperCase()
+                              : (name.isNotEmpty ? name[0].toUpperCase() : '?');
+                          return DropdownMenuItem<String?>(
+                            value: id,
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: _burgundy.withOpacity(0.12),
+                                  child: Text(
+                                    init,
+                                    style: TextStyle(
+                                      color: _burgundy,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _buildMemberNameAndEpf(
+                                    _getMemberNickname(m),
+                                    epf,
+                                    name,
+                                    nameSize: 13.5,
+                                  ),
+                                ),
+                                if (id != null && id == _selectedUserId)
+                                  const Icon(
+                                    Icons.check_circle_rounded,
+                                    color: AppSemanticColors.success,
+                                    size: 18,
+                                  ),
+                              ],
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              // Compact tonal segmented TabBar
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.gutter,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: AppSemanticColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(color: AppSemanticColors.divider),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: InkWell(
+                          onTap: () {
+                            if (_tabController.index != 0) {
+                              _tabController.animateTo(0);
+                              _loadTabData();
+                              _resetAnimations();
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(AppRadius.badge),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(vertical: 9),
+                            decoration: BoxDecoration(
+                              color: _tabController.index == 0
+                                  ? _burgundy
+                                  : Colors.transparent,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.badge),
+                            ),
+                            child: Center(
+                              child: Text(
+                                AppLocalizations.of(context)!.teamLeavesText,
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                  color: _tabController.index == 0
+                                      ? Colors.white
+                                      : AppSemanticColors.textGrey,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: InkWell(
+                          onTap: () {
+                            if (_tabController.index != 1) {
+                              _tabController.animateTo(1);
+                              _loadTabData();
+                              _resetAnimations();
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(AppRadius.badge),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(vertical: 9),
+                            decoration: BoxDecoration(
+                              color: _tabController.index == 1
+                                  ? _burgundy
+                                  : Colors.transparent,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.badge),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    AppLocalizations.of(context)!
+                                        .teamAttendanceText,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13,
+                                      color: _tabController.index == 1
+                                          ? Colors.white
+                                          : AppSemanticColors.textGrey,
+                                    ),
+                                  ),
+                                ),
+                                if (_pendingRemoteTodos.isNotEmpty) ...[
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 1,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _tabController.index == 1
+                                          ? Colors.white.withOpacity(0.22)
+                                          : AppSemanticColors.warning
+                                              .withOpacity(0.18),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.pill,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      '${_pendingRemoteTodos.length}',
+                                      style: TextStyle(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: _tabController.index == 1
+                                            ? Colors.white
+                                            : AppSemanticColors.warningDark,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Divider(
+                height: 1,
+                thickness: 1,
+                color: AppSemanticColors.divider,
+              ),
+              Expanded(child: body),
+            ],
+          ),
         ),
       ),
     );
@@ -2547,9 +2985,7 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
 
   Widget _buildLeavesContent() {
     if (_loadingLeaves) {
-      return Center(
-          child: CupertinoActivityIndicator(
-              radius: 16.0, color: HRColors.darkOrangeColor));
+      return _buildListSkeleton();
     }
     if (_leaveError != null) {
       return DesignConfig.buildErrorState(
@@ -2563,16 +2999,22 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.event_busy, size: 64, color: Colors.grey),
-            SizedBox(height: 16),
-            AutoSizeText(AppLocalizations.of(context)!.noRecords,
-                style: TextStyle(color: Colors.black54)),
+            const Icon(
+              Icons.event_busy_rounded,
+              size: 48,
+              color: AppSemanticColors.textMuted,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              AppLocalizations.of(context)!.noRecords,
+              style: AppTypography.bodyMuted,
+            ),
           ],
         ),
       );
     }
     return ListView.builder(
-      padding: const EdgeInsets.only(top: 8, bottom: 20),
+      padding: const EdgeInsets.only(top: 6, bottom: 24),
       itemCount: _leaveData.length,
       itemBuilder: (context, index) =>
           _buildLeaveCard(_leaveData[index], index),
@@ -2581,9 +3023,7 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
 
   Widget _buildAttendanceContent() {
     if (_loadingAttendance) {
-      return Center(
-          child: CupertinoActivityIndicator(
-              radius: 16.0, color: HRColors.darkOrangeColor));
+      return _buildListSkeleton();
     }
     if (_attendanceError != null) {
       return DesignConfig.buildErrorState(
@@ -2593,40 +3033,63 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
       );
     }
 
+    final monthLabel = DateFormat('MMMM yyyy').format(_selectedMonth);
+    final bool hasAnyData =
+        _pendingRemoteTodos.isNotEmpty || _attendanceData.isNotEmpty;
+
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: _g12, vertical: _g8),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.gutter,
+            8,
+            AppSpacing.gutter,
+            6,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              IconButton(
-                onPressed: () => _changeMonth(-1),
-                icon: const Icon(Icons.chevron_left, size: 20),
-                style: IconButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  padding: const EdgeInsets.all(8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+              InkWell(
+                onTap: () => _changeMonth(-1),
+                borderRadius: BorderRadius.circular(AppRadius.badge),
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: AppSemanticColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(AppRadius.badge),
+                    border: Border.all(color: AppSemanticColors.divider),
+                  ),
+                  child: const Icon(
+                    Icons.chevron_left_rounded,
+                    size: 20,
+                    color: AppSemanticColors.textDark,
                   ),
                 ),
               ),
-              AutoSizeText(
-                '${_selectedMonth.year} - ${_selectedMonth.month.toString().padLeft(2, '0')}',
+              Text(
+                monthLabel,
                 style: const TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
+                  fontWeight: FontWeight.w800,
+                  color: AppSemanticColors.textDark,
                 ),
               ),
-              IconButton(
-                onPressed: () => _changeMonth(1),
-                icon: const Icon(Icons.chevron_right, size: 20),
-                style: IconButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  padding: const EdgeInsets.all(8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+              InkWell(
+                onTap: () => _changeMonth(1),
+                borderRadius: BorderRadius.circular(AppRadius.badge),
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: AppSemanticColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(AppRadius.badge),
+                    border: Border.all(color: AppSemanticColors.divider),
+                  ),
+                  child: const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: AppSemanticColors.textDark,
                   ),
                 ),
               ),
@@ -2634,33 +3097,76 @@ class _MobileTeamState extends State<MobileTeam> with TickerProviderStateMixin {
           ),
         ),
         Expanded(
-          child: _attendanceData.isEmpty
+          child: !hasAnyData
               ? Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        Icons.calendar_today,
-                        size: 64,
-                        color: Colors.grey.shade400,
+                      const Icon(
+                        Icons.calendar_today_rounded,
+                        size: 44,
+                        color: AppSemanticColors.textMuted,
                       ),
-                      const SizedBox(height: 16),
-                      AutoSizeText(
-                        '${AppLocalizations.of(context)!.noRecords} ${_selectedMonth.year} - ${_selectedMonth.month.toString().padLeft(2, '0')}',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey.shade600,
-                        ),
+                      const SizedBox(height: 12),
+                      Text(
+                        '${AppLocalizations.of(context)!.noRecords} ($monthLabel)',
+                        style: AppTypography.bodyMuted,
                         textAlign: TextAlign.center,
                       ),
                     ],
                   ),
                 )
-              : ListView.builder(
-                  padding: const EdgeInsets.only(top: 8, bottom: 20),
-                  itemCount: _attendanceData.length,
-                  itemBuilder: (context, index) =>
-                      _buildAttendanceCard(_attendanceData[index], index),
+              : ListView(
+                  padding: const EdgeInsets.only(top: 4, bottom: 24),
+                  children: [
+                    if (_pendingRemoteTodos.isNotEmpty) ...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.gutter,
+                          4,
+                          AppSpacing.gutter,
+                          6,
+                        ),
+                        child: AppSectionHeader(
+                          title: 'Pending Remote Punches',
+                          subtitle: 'Swipe right to approve · left to reject',
+                          trailing: AppStatusPill(
+                            label: '${_pendingRemoteTodos.length} Pending',
+                            color: AppSemanticColors.warning,
+                            showDot: true,
+                          ),
+                        ),
+                      ),
+                      ..._pendingRemoteTodos.map(_buildPendingRemoteCard),
+                      if (_attendanceData.isNotEmpty)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppSpacing.gutter,
+                          ),
+                          child: AppHairlineDivider(verticalPadding: 10),
+                        ),
+                    ],
+                    if (_attendanceData.isNotEmpty) ...[
+                      if (_pendingRemoteTodos.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.gutter,
+                            0,
+                            AppSpacing.gutter,
+                            6,
+                          ),
+                          child: AppSectionHeader(
+                            title: 'Attendance Log',
+                            trailing: AppStatusPill(
+                              label: '${_attendanceData.length} Days',
+                              color: _burgundy,
+                            ),
+                          ),
+                        ),
+                      for (int i = 0; i < _attendanceData.length; i++)
+                        _buildAttendanceCard(_attendanceData[i], i),
+                    ],
+                  ],
                 ),
         ),
       ],

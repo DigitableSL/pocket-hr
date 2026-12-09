@@ -14,6 +14,7 @@ import 'package:cn_pocket_hr/screens/todos/todos_screen.dart';
 import 'package:cn_pocket_hr/api/api_service.dart';
 import 'package:cn_pocket_hr/helpers/logout.dart';
 import 'package:cn_pocket_hr/config/flavor_config.dart';
+import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:cn_pocket_hr/screens/team/team.dart';
 
@@ -72,34 +73,81 @@ class DesignConfig {
     required String message,
     required VoidCallback onRetry,
   }) {
+    final lower = message.toLowerCase();
+    final bool isOffline = lower.contains('connect') ||
+        lower.contains('internet') ||
+        lower.contains('network') ||
+        lower.contains('offline') ||
+        lower.contains('timed out');
+    final Color accent =
+        isOffline ? AppSemanticColors.warningDark : AppSemanticColors.danger;
+
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AutoSizeText(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.red,
-                fontSize: 14,
-                fontWeight: FontWeight.normal,
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: AppSemanticColors.surfaceMuted,
+            borderRadius: BorderRadius.circular(AppRadius.banner),
+            border: Border.all(color: AppSemanticColors.divider),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: accent.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  isOffline
+                      ? Icons.wifi_off_rounded
+                      : Icons.error_outline_rounded,
+                  color: accent,
+                  size: 26,
+                ),
               ),
-              maxLines: 3,
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: onRetry,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: HRColors.orangeColor,
+              const SizedBox(height: 12),
+              Text(
+                isOffline ? 'Connection Unavailable' : 'Something Went Wrong',
+                textAlign: TextAlign.center,
+                style: AppTypography.sectionTitle,
               ),
-              child: AutoSizeText(
-                AppLocalizations.of(context)!.retryLabel,
-                style: const TextStyle(color: Colors.white),
+              const SizedBox(height: 6),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.bodyMuted.copyWith(height: 1.4),
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: Text(
+                  AppLocalizations.of(context)!.retryLabel,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: HRColors.brandPrimary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 11,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -725,40 +773,78 @@ class DesignConfig {
     );
   }
 
-  // ==================== FIXED showTopToast (No more TickerProvider error) ====================
-  static void showTopToast(BuildContext context, String message,
-      {Color? background}) {
+  // ==================== Design System Top Toast Banner ====================
+  static void showTopToast(
+    BuildContext context,
+    String message, {
+    Color? background,
+    IconData? icon,
+  }) {
     final overlay = Overlay.of(context);
+    final Color bg = background ?? AppSemanticColors.textDark;
+    IconData resolvedIcon = icon ?? Icons.info_outline_rounded;
+    if (icon == null) {
+      if (bg == Colors.green || bg == AppSemanticColors.success) {
+        resolvedIcon = Icons.check_circle_rounded;
+      } else if (bg == Colors.red || bg == AppSemanticColors.danger) {
+        resolvedIcon = Icons.error_outline_rounded;
+      } else if (bg == Colors.orange ||
+          bg == AppSemanticColors.warning ||
+          bg == AppSemanticColors.warningDark) {
+        resolvedIcon = Icons.warning_amber_rounded;
+      }
+    }
 
-    final entry = OverlayEntry(
+    late OverlayEntry entry;
+    entry = OverlayEntry(
       builder: (ctx) => Positioned(
-        top: MediaQuery.of(context).padding.top + 20,
-        left: 16,
-        right: 16,
+        top: MediaQuery.of(context).padding.top + 10,
+        left: AppSpacing.gutter,
+        right: AppSpacing.gutter,
         child: Material(
           color: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              color: background ?? const Color(0xFF323232),
-              borderRadius: BorderRadius.circular(10),
-              boxShadow: [
-                const BoxShadow(color: Colors.black26, blurRadius: 10)
-              ],
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: AutoSizeText(
-                    message,
-                    style: const TextStyle(color: Colors.white, fontSize: 15),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+          child: GestureDetector(
+            onTap: () {
+              if (entry.mounted) entry.remove();
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(AppRadius.banner),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.14),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
                   ),
-                ),
-                const SizedBox(width: 8),
-                const Icon(Icons.chevron_right, color: Colors.white),
-              ],
+                ],
+              ),
+              child: Row(
+                children: [
+                  Icon(resolvedIcon, color: Colors.white, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      message,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        height: 1.3,
+                      ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    Icons.close_rounded,
+                    color: Colors.white.withOpacity(0.8),
+                    size: 18,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -767,7 +853,6 @@ class DesignConfig {
 
     overlay.insert(entry);
 
-    // Auto dismiss after 3 seconds
     Future.delayed(const Duration(seconds: 3), () {
       if (entry.mounted) {
         entry.remove();

@@ -1047,6 +1047,9 @@ class _MobileOrganizationState extends State<MobileOrganization>
             ),
             child: TextField(
               controller: _searchController,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+              onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
               decoration: InputDecoration(
                 hintText: 'Search user, branch, role or department...',
                 hintStyle: TextStyle(color: Colors.grey[500], fontSize: 13.5),

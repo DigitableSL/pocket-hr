@@ -1,5 +1,6 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -489,6 +490,142 @@ class AppModalSheet {
               ],
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+/// 9. Proactive Offline & Connection-Failure Guard + Modal Bottom Sheet Alert.
+///
+/// Use before online-only mutations (such as Leave / Todo approvals) or in
+/// network `catch` blocks so users get a consistent Material 3 alert with an
+/// optional Retry action instead of silent failures or raw exceptions.
+class AppOfflineAlert {
+  const AppOfflineAlert._();
+
+  static Future<bool> isOffline() async {
+    try {
+      final results = await Connectivity().checkConnectivity();
+      return results.isEmpty ||
+          results.every((r) => r == ConnectivityResult.none);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static bool isConnectionError(Object? error) {
+    if (error == null) return false;
+    final lower = error.toString().toLowerCase();
+    return lower.contains('socketexception') ||
+        lower.contains('timeoutexception') ||
+        lower.contains('timed out') ||
+        lower.contains('failed host lookup') ||
+        lower.contains('clientexception') ||
+        lower.contains('handshakeexception') ||
+        lower.contains('connectexception') ||
+        lower.contains('network is unreachable') ||
+        lower.contains('connection reset') ||
+        lower.contains('software caused connection abort');
+  }
+
+  static Future<void> show(
+    BuildContext context, {
+    String title = 'No Internet Connection',
+    String? message,
+    VoidCallback? onRetry,
+  }) {
+    final resolvedMessage = message ??
+        'This action requires an active internet connection. Please check your Wi-Fi or mobile data and try again.';
+    return AppModalSheet.show<void>(
+      context: context,
+      builder: (ctx) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppSemanticColors.warning.withOpacity(0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.wifi_off_rounded,
+                    color: AppSemanticColors.warningDark,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: AppTypography.sectionTitle,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              resolvedMessage,
+              style: AppTypography.body.copyWith(
+                color: AppSemanticColors.textGrey,
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppSemanticColors.textDark,
+                      side: const BorderSide(
+                        color: AppSemanticColors.borderSubtle,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.card),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                    ),
+                    child: const Text(
+                      'Dismiss',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+                if (onRetry != null) ...[
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.of(ctx).pop();
+                        onRetry();
+                      },
+                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      label: const Text(
+                        'Try Again',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppSemanticColors.warningDark,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.card),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 13),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
         );
       },
     );

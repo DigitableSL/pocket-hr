@@ -1730,11 +1730,11 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
       builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Padding(
-            padding: EdgeInsets.only(bottom: 14, top: 4),
+            padding: EdgeInsets.only(bottom: 12, top: 2),
             child: AppShimmer(
               child: AppSkeletonBox(
                 width: double.infinity,
-                height: 98,
+                height: 68,
                 radius: AppRadius.banner,
               ),
             ),
@@ -1762,13 +1762,13 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
           balanceNested = Map<String, dynamic>.from(balanceData['balance']);
         }
 
-        // Build high-contrast Material 3 tonal balance pills
-        List<Widget> balanceChips = [];
+        // Compact inline balance pills
+        final List<Widget> balanceChips = [];
         balanceNested.forEach((key, value) {
           balanceChips.add(
             Container(
-              margin: const EdgeInsets.only(right: 8, top: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              margin: const EdgeInsets.only(right: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
               decoration: BoxDecoration(
                 color: AppSemanticColors.surface,
                 borderRadius: BorderRadius.circular(AppRadius.badge),
@@ -1777,19 +1777,19 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AutoSizeText(
-                    '${_getLeaveTypeLabel(key.toLowerCase())}: ',
+                  Text(
+                    '${_getLeaveTypeLabel(key.toLowerCase())} ',
                     style: const TextStyle(
                       color: AppSemanticColors.textGrey,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  AutoSizeText(
+                  Text(
                     value.toString(),
                     style: TextStyle(
                       color: _accent,
-                      fontSize: 12,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w900,
                       fontFeatures: AppTypography.tabular,
                     ),
@@ -1801,8 +1801,8 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
         });
 
         return Container(
-          margin: const EdgeInsets.only(bottom: 14, top: 4),
-          padding: const EdgeInsets.all(14),
+          margin: const EdgeInsets.only(bottom: 12, top: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: HRColors.brandLight,
             borderRadius: BorderRadius.circular(AppRadius.banner),
@@ -1813,52 +1813,37 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: _accent.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(AppRadius.tile),
-                    ),
-                    child: Icon(
-                      Icons.event_note_rounded,
-                      color: _accent,
-                      size: 22,
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context)!.availableBalance,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: AppSemanticColors.textDark,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AutoSizeText(
-                          AppLocalizations.of(context)!.leaveSummary,
-                          maxLines: 1,
-                          style: AppTypography.sectionTitle,
-                        ),
-                        const SizedBox(height: 2),
-                        AutoSizeText(
-                          "${AppLocalizations.of(context)!.totalRequests}: $totalLeavesCount  •  ${AppLocalizations.of(context)!.pendindingLable}: $pendingLeavesCount",
-                          maxLines: 1,
-                          style: AppTypography.sectionSubtitle,
-                        ),
-                      ],
+                  const SizedBox(width: 8),
+                  Text(
+                    '${AppLocalizations.of(context)!.totalRequests}: $totalLeavesCount  •  ${AppLocalizations.of(context)!.pendindingLable}: $pendingLeavesCount',
+                    maxLines: 1,
+                    softWrap: false,
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      color: AppSemanticColors.textGrey,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
               ),
               if (balanceChips.isNotEmpty) ...[
-                const AppHairlineDivider(verticalPadding: 10),
-                AutoSizeText(
-                  AppLocalizations.of(context)!.availableBalance,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppSemanticColors.textGrey,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Wrap(
-                  children: balanceChips,
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(children: balanceChips),
                 ),
               ],
             ],
@@ -1872,10 +1857,14 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
   Widget build(BuildContext context) {
     final readOnly = widget.isEdit;
 
-    final Widget bodyContent = SingleChildScrollView(
-      physics: widget.isEmbed
-          ? const NeverScrollableScrollPhysics()
-          : const AlwaysScrollableScrollPhysics(),
+    final Widget bodyContent = GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        physics: widget.isEmbed
+            ? const NeverScrollableScrollPhysics()
+            : const AlwaysScrollableScrollPhysics(),
       padding: widget.isEmbed
           ? const EdgeInsets.only(top: 6, bottom: 12)
           : const EdgeInsets.fromLTRB(
@@ -2021,16 +2010,19 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
               enabled: !readOnly,
               minLines: 2,
               maxLines: 4,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => FocusScope.of(context).unfocus(),
+              onTapOutside: (_) => FocusScope.of(context).unfocus(),
               style: const TextStyle(
                 color: _textDark,
                 fontWeight: FontWeight.w600,
                 fontSize: 13.5,
               ),
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 border: InputBorder.none,
                 hintText:
-                    '${AppLocalizations.of(context)!.noteLabel} (${AppLocalizations.of(context)!.optional})',
-                hintStyle: const TextStyle(
+                    'Add a brief reason for your manager (e.g. appointment, family event)...',
+                hintStyle: TextStyle(
                   color: _textMuted,
                   fontWeight: FontWeight.w500,
                   fontSize: 13,
@@ -2045,6 +2037,7 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
           ],
         ],
       ),
+      ),
     );
 
     if (widget.isEmbed) {
@@ -2053,7 +2046,7 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
 
     return Scaffold(
       backgroundColor: AppSemanticColors.surface,
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true,
       appBar: AppFullScreenModalBar(
         title: readOnly
             ? AppLocalizations.of(context)!.leaveDetailsLabel

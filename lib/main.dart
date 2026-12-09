@@ -324,9 +324,12 @@ class PocketHR extends StatelessWidget {
                     maxScaleFactor: 1.15,
                   ),
                 ),
-                child: Stack(
-                  children: [
-                    if (widget != null) widget,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                  child: Stack(
+                    children: [
+                      if (widget != null) widget,
                     if (!conn.isOnline && !conn.showBanner)
                       Positioned(
                         top: mediaQuery.padding.top,
@@ -385,6 +388,7 @@ class PocketHR extends StatelessWidget {
                         ),
                       ),
                   ],
+                  ),
                 ),
               );
             },
