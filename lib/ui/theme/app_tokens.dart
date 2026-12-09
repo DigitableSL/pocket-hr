@@ -29,6 +29,7 @@ class AppRadius {
 
   static const double badge = 10;
   static const double tile = 12;
+  static const double card = tile;
   static const double banner = 14;
   static const double sheet = 18;
   static const double pill = 999;
@@ -45,6 +46,14 @@ class AppSemanticColors {
   static const Color borderSubtle = Color(0xFFECE7E9);
   static const Color textDark = Color(0xFF1F2937);
   static const Color textGrey = Color(0xFF6B7280);
+  static const Color textMuted = Color(0xFF9CA3AF);
+
+  // Standard semantic aliases (mapped to attendance/leave palette)
+  static const Color success = present;
+  static const Color danger = absent;
+  static const Color warning = halfDay;
+  static const Color warningDark = late;
+  static const Color info = holiday;
 
   // Semantic attendance & leave palette
   static const Color present = Color(0xFF10B981);
@@ -140,6 +149,12 @@ class AppTypography {
   static const TextStyle caption = TextStyle(
     fontSize: 11.5,
     fontWeight: FontWeight.w600,
+    color: AppSemanticColors.textGrey,
+  );
+
+  static const TextStyle bodyMuted = TextStyle(
+    fontSize: 12.5,
+    fontWeight: FontWeight.w500,
     color: AppSemanticColors.textGrey,
   );
 }
