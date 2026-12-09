@@ -1,18 +1,17 @@
-import 'package:auto_size_text/auto_size_text.dart';
-import 'package:cn_pocket_hr/helpers/hr_colors.dart';
-import 'package:cn_pocket_hr/models/hr/todo_model.dart';
 import 'package:cn_pocket_hr/api/api_service.dart';
 import 'package:cn_pocket_hr/helpers/design_config.dart';
+import 'package:cn_pocket_hr/helpers/hr_colors.dart';
+import 'package:cn_pocket_hr/l10n/app_localizations.dart';
+import 'package:cn_pocket_hr/models/hr/todo_model.dart';
 import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
 import 'package:cn_pocket_hr/ui/widgets/app_design_primitives.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:cn_pocket_hr/l10n/app_localizations.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:geocoding/geocoding.dart';
-
 
 class MobileTodosScreen extends StatefulWidget {
   const MobileTodosScreen({super.key});
@@ -24,37 +23,36 @@ class MobileTodosScreen extends StatefulWidget {
 class _MobileTodosScreenState extends State<MobileTodosScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tab;
-  final AutoSizeGroup _tabGroup = AutoSizeGroup();
+  final _reasonController = TextEditingController();
+
   bool _loading = true;
   String? _error;
   List<TodoItem> _remoteAttendanceTodos = [];
   List<TodoItem> _otherTodos = [];
+  String _statusFilter = 'pending'; // pending | completed | all
 
-  static const double _g8 = 8;
-  static const double _g12 = 12;
-  static const double _g16 = 16;
-  static const double _g20 = 20;
-  static const double _g24 = 24;
-
-  static const Color _pageBg = Color.fromARGB(255, 248, 250, 252);
-  static const Color _surface = Color.fromARGB(255, 248, 250, 252);
-  static Color get _burgundy => HRColors.brandPrimary;
-  static Color get _burgundyLight => HRColors.brandLight;
-  static Color get _textBurgundy => HRColors.brandDarkText;
-  static const Color _textGrey = Color(0xFF7D6C6F); // Soft grey text
+  Color get _brand => HRColors.brandPrimary;
 
   @override
   void initState() {
     super.initState();
     _tab = TabController(length: 2, vsync: this);
+    _tab.addListener(() {
+      if (mounted) setState(() {});
+    });
     _load();
   }
 
   @override
   void dispose() {
     _tab.dispose();
+    _reasonController.dispose();
     super.dispose();
   }
+
+  // ---------------------------------------------------------------------------
+  // Data Loading
+  // ---------------------------------------------------------------------------
 
   Future<void> _load() async {
     if (!mounted) return;
@@ -65,14 +63,16 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
     try {
       final results = await APIService().getTodos(approvableByMe: true);
       if (!mounted) return;
+      final remote = results.where((e) => e.type == 'remote_attendance').toList()
+        ..sort((a, b) => _sortTs(b).compareTo(_sortTs(a)));
+      final others = results.where((e) => e.type != 'remote_attendance').toList()
+        ..sort((a, b) => _sortTs(b).compareTo(_sortTs(a)));
       setState(() {
-        _remoteAttendanceTodos = results.where((e) => e.type == 'remote_attendance').toList();
-        _otherTodos = results.where((e) => e.type != 'remote_attendance').toList();
+        _remoteAttendanceTodos = remote;
+        _otherTodos = others;
         _loading = false;
       });
-    } catch (e, st) {
-      debugPrint('[TODOS][ERROR] $e');
-      debugPrint('$st');
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _error = DesignConfig.getFriendlyErrorMessage(context, e);
@@ -80,6 +80,30 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
       });
     }
   }
+
+  int _sortTs(TodoItem item) =>
+      _extractDateTime(item)?.millisecondsSinceEpoch ?? 0;
+
+  DateTime? _extractDateTime(TodoItem item) {
+    final checked = item.payload?['checked_at'];
+    if (checked is num) {
+      final ms = checked <= 9999999999 ? (checked * 1000).toInt() : checked.toInt();
+      return DateTime.fromMillisecondsSinceEpoch(ms);
+    }
+    if (checked is String) {
+      final parsed = DateTime.tryParse(checked);
+      if (parsed != null) return parsed.toLocal();
+    }
+    if (item.cts != null && item.cts! > 0) {
+      final ms = item.cts! <= 9999999999 ? item.cts! * 1000 : item.cts!;
+      return DateTime.fromMillisecondsSinceEpoch(ms);
+    }
+    return null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Approve / Reject Mutations (with Offline Pre-Flight & Retry Alert)
+  // ---------------------------------------------------------------------------
 
   Future<void> _approveTodoItem(String todoId) async {
     if (await AppOfflineAlert.isOffline()) {
@@ -93,29 +117,18 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
       return;
     }
 
+    _showProgressOverlay();
     try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => const Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
-
       final response = await APIService().approveTodo(todoId);
+      _hideProgressOverlay();
       if (!mounted) return;
-
-      if (Navigator.canPop(context)) {
-        Navigator.pop(context);
-      }
-
       if (response['success'] == true) {
         DesignConfig.showTopToast(
           context,
           AppLocalizations.of(context)!.todoApproveSuccess,
           background: AppSemanticColors.success,
         );
-        _load();
+        await _load();
       } else {
         DesignConfig.showTopToast(
           context,
@@ -128,11 +141,8 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
         );
       }
     } catch (e) {
+      _hideProgressOverlay();
       if (!mounted) return;
-      if (Navigator.canPop(context)) {
-        Navigator.pop(context);
-      }
-
       if (AppOfflineAlert.isConnectionError(e)) {
         await AppOfflineAlert.show(
           context,
@@ -163,29 +173,18 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
       return;
     }
 
+    _showProgressOverlay();
     try {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => const Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
-
       final response = await APIService().rejectTodo(todoId, reason);
+      _hideProgressOverlay();
       if (!mounted) return;
-
-      if (Navigator.canPop(context)) {
-        Navigator.pop(context);
-      }
-
       if (response['success'] == true) {
         DesignConfig.showTopToast(
           context,
           AppLocalizations.of(context)!.todoRejectSuccess,
           background: AppSemanticColors.warningDark,
         );
-        _load();
+        await _load();
       } else {
         DesignConfig.showTopToast(
           context,
@@ -198,11 +197,8 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
         );
       }
     } catch (e) {
+      _hideProgressOverlay();
       if (!mounted) return;
-      if (Navigator.canPop(context)) {
-        Navigator.pop(context);
-      }
-
       if (AppOfflineAlert.isConnectionError(e)) {
         await AppOfflineAlert.show(
           context,
@@ -221,7 +217,27 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
     }
   }
 
-  Future<bool?> _showApproveConfirmation(TodoItem item) {
+  void _showProgressOverlay() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => Center(
+        child: CupertinoActivityIndicator(radius: 16, color: _brand),
+      ),
+    );
+  }
+
+  void _hideProgressOverlay() {
+    if (mounted && Navigator.of(context, rootNavigator: true).canPop()) {
+      Navigator.of(context, rootNavigator: true).pop();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Modal Bottom Sheets (Confirm Approve, Confirm Reject, Structured Details)
+  // ---------------------------------------------------------------------------
+
+  Future<bool?> _showApproveSheet(TodoItem item) {
     final l10n = AppLocalizations.of(context)!;
     final employeeName = item.user?.name ?? 'Employee';
     return AppModalSheet.show<bool>(
@@ -258,7 +274,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
             const SizedBox(height: AppSpacing.md),
             Text(
               l10n.todoApproveConfirmMessage(employeeName),
-              style: AppTypography.body.copyWith(height: 1.4),
+              style: AppTypography.body.copyWith(height: 1.45),
             ),
             const SizedBox(height: AppSpacing.xl),
             Row(
@@ -295,7 +311,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                       padding: const EdgeInsets.symmetric(vertical: 13),
                     ),
                     child: Text(
-                      l10n.approvedLable,
+                      l10n.approveAction,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -308,16 +324,16 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
     );
   }
 
-  Future<String?> _showRejectConfirmation(TodoItem item) {
+  Future<String?> _showRejectSheet(TodoItem item) {
     final l10n = AppLocalizations.of(context)!;
-    final reasonController = TextEditingController();
+    _reasonController.clear();
     final employeeName = item.user?.name ?? 'Employee';
     return AppModalSheet.show<String>(
       context: context,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setModalState) {
-            final isValid = reasonController.text.trim().isNotEmpty;
+            final isValid = _reasonController.text.trim().isNotEmpty;
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -349,22 +365,20 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   l10n.todoRejectConfirmMessage(employeeName),
-                  style: AppTypography.body.copyWith(height: 1.4),
+                  style: AppTypography.body.copyWith(height: 1.45),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
                     color: AppSemanticColors.surfaceMuted,
                     borderRadius: BorderRadius.circular(AppRadius.card),
                     border: Border.all(color: AppSemanticColors.borderSubtle),
                   ),
                   child: TextField(
-                    controller: reasonController,
+                    controller: _reasonController,
                     maxLines: 3,
                     maxLength: 300,
                     onChanged: (_) => setModalState(() {}),
@@ -388,7 +402,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '${reasonController.text.trim().length}/300',
+                  '${_reasonController.text.trim().length}/300',
                   style: const TextStyle(
                     fontSize: 11,
                     color: AppSemanticColors.textMuted,
@@ -403,8 +417,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppSemanticColors.textDark,
                           side: const BorderSide(
-                            color: AppSemanticColors.borderSubtle,
-                          ),
+                              color: AppSemanticColors.borderSubtle),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(AppRadius.card),
                           ),
@@ -420,10 +433,8 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                     Expanded(
                       child: ElevatedButton(
                         onPressed: isValid
-                            ? () {
-                                final reason = reasonController.text.trim();
-                                Navigator.of(ctx).pop(reason);
-                              }
+                            ? () => Navigator.of(ctx)
+                                .pop(_reasonController.text.trim())
                             : null,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppSemanticColors.danger,
@@ -437,7 +448,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                           padding: const EdgeInsets.symmetric(vertical: 13),
                         ),
                         child: Text(
-                          l10n.rejectedLable,
+                          l10n.rejectAction,
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -452,1076 +463,607 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
     );
   }
 
-  void _showTodoDetailsBottomSheet(TodoItem item) {
-    if (item.type == 'remote_attendance') {
-      _showRemoteAttendanceBottomSheet(item);
-    } else if (item.type == 'profile_unlock') {
-      _showProfileUnlockBottomSheet(item);
-    } else {
-      _showOtherTodoBottomSheet(item);
+  Future<String?> _resolveAddress(double lat, double lng) async {
+    try {
+      final places = await placemarkFromCoordinates(lat, lng);
+      if (places.isEmpty) return null;
+      final p = places.first;
+      final parts = [
+        p.street,
+        p.subLocality,
+        p.locality,
+        p.administrativeArea,
+      ].where((e) => e != null && e.trim().isNotEmpty).cast<String>().toList();
+      return parts.isNotEmpty ? parts.join(', ') : null;
+    } catch (_) {
+      return null;
     }
   }
 
-  String _formatDateTime(int? timestamp) {
-    if (timestamp == null || timestamp <= 0) return '-';
-    int milliseconds = timestamp;
-    if (timestamp <= 9999999999) {
-      milliseconds = timestamp * 1000;
-    }
-    final dt = DateTime.fromMillisecondsSinceEpoch(milliseconds);
-    return DateFormat('yyyy-MM-dd hh:mm a').format(dt);
-  }
-
-  String _stripPlusCode(String text) {
-    final trimmed = text.trim();
-    if (trimmed.isEmpty) return '';
-    // Strip leading Plus Code (e.g., "VW7X+55P, Bandarawela" -> "Bandarawela")
-    final stripped = trimmed.replaceAll(RegExp(r'^[A-Z0-9]{2,8}\+[A-Z0-9]{2,4}\s*,?\s*'), '').trim();
-    if (stripped.contains('+') && RegExp(r'^[A-Z0-9]{2,8}\+[A-Z0-9]{2,4}$').hasMatch(stripped)) {
-      return '';
-    }
-    return stripped;
-  }
-
-  Future<String> _resolveAddress(Map<String, dynamic> p) async {
-    final rawAddr = p['address']?.toString().trim() ?? '';
-    if (rawAddr.isNotEmpty && rawAddr != '-') {
-      final cleaned = _stripPlusCode(rawAddr);
-      if (cleaned.isNotEmpty) return cleaned;
-    }
-
-    final latStr = p['lat']?.toString() ?? '';
-    final lngStr = p['lng']?.toString() ?? '';
-    final lat = double.tryParse(latStr);
-    final lng = double.tryParse(lngStr);
-
-    if (lat != null && lng != null && lat != 0.0 && lng != 0.0) {
-      try {
-        final placemarks = await placemarkFromCoordinates(lat, lng);
-        if (placemarks.isNotEmpty) {
-          final place = placemarks.first;
-          final parts = <String>[];
-          
-          void addPart(String? val) {
-            if (val == null) return;
-            final cleaned = _stripPlusCode(val);
-            if (cleaned.isNotEmpty && !parts.contains(cleaned)) {
-              parts.add(cleaned);
-            }
-          }
-
-          addPart(place.street);
-          addPart(place.subLocality);
-          addPart(place.locality);
-          addPart(place.administrativeArea);
-          addPart(place.country);
-
-          if (parts.isNotEmpty) {
-            return parts.join(', ');
-          }
-        }
-      } catch (e) {
-        debugPrint('Reverse geocode error: $e');
-      }
-      return '$lat, $lng';
-    }
-    return '-';
-  }
-
-  void _showRemoteAttendanceBottomSheet(TodoItem item) {
-    final statusColor = item.completed
-        ? Colors.green
-        : (item.waitingForPreviousStage ? Colors.red : Colors.orange);
-    final isPending = !item.completed;
-    final displayStatus = item.completed
-        ? AppLocalizations.of(context)!.completedLabel
-        : (item.waitingForPreviousStage
-            ? AppLocalizations.of(context)!.todoWaitingForPreviousStage
-            : AppLocalizations.of(context)!.todoPending);
+  void _openTodoDetailsSheet(TodoItem item) {
     final l10n = AppLocalizations.of(context)!;
-    final p = item.payload ?? {};
+    final dt = _extractDateTime(item);
+    final dateStr = dt != null ? DateFormat('dd MMM yyyy').format(dt) : '-';
+    final timeStr = dt != null ? DateFormat('hh:mm a').format(dt) : '-';
+    final isRemote = item.type == 'remote_attendance';
+    final punchRaw = (item.payload?['type'] ?? '').toString().toUpperCase();
+    final isOut = punchRaw.contains('OUT');
+    final heading = isRemote
+        ? (isOut ? 'Remote Check Out' : 'Remote Check In')
+        : _todoTypeLabel(item.type);
 
-    final punchTypeRaw = p['type']?.toString().toUpperCase() ?? '-';
-    String punchType = punchTypeRaw;
-    Color punchColor = HRColors.orangeColor;
-    IconData punchIcon = Icons.login;
-    if (punchTypeRaw == 'CHECK_IN' || punchTypeRaw == 'CHECKIN' || punchTypeRaw == 'IN') {
-      punchType = l10n.checkIn;
-      punchColor = Colors.green;
-      punchIcon = Icons.login;
-    } else if (punchTypeRaw == 'CHECK_OUT' || punchTypeRaw == 'CHECKOUT' || punchTypeRaw == 'OUT') {
-      punchType = l10n.checkOut;
-      punchColor = Colors.blue;
-      punchIcon = Icons.logout;
-    }
+    final empName = item.user?.name ?? 'Employee';
+    final epf = item.user?.epfPretty ?? '';
+    final canAct = !item.completed && !item.waitingForPreviousStage;
 
-    final checkedAtRaw = p['checked_at'];
-    String checkedAt = '-';
-    if (checkedAtRaw != null) {
-      if (checkedAtRaw is int) {
-        checkedAt = _formatDateTime(checkedAtRaw);
-      } else if (checkedAtRaw is String) {
-        final parsed = DateTime.tryParse(checkedAtRaw);
-        if (parsed != null) {
-          checkedAt = DateFormat('yyyy-MM-dd hh:mm a').format(parsed.toLocal());
-        } else {
-          checkedAt = checkedAtRaw;
-        }
-      } else {
-        checkedAt = checkedAtRaw.toString();
-      }
-    }
-
-    final rawAccuracy = p['location_accuracy'];
-    String accuracy = '-';
-    if (rawAccuracy != null) {
-      final parsed = double.tryParse(rawAccuracy.toString());
-      if (parsed != null) {
-        accuracy = parsed.toStringAsFixed(2);
-      } else {
-        accuracy = rawAccuracy.toString();
-      }
-    }
-    final battery = p['battery_level']?.toString() ?? '-';
-    final lat = p['lat']?.toString() ?? '-';
-    final lng = p['lng']?.toString() ?? '-';
-    final deviceId = p['device_id']?.toString() ?? '-';
-
-    final completedByJson = item.raw['completed_by'];
-    TodoUser? completedBy = completedByJson is Map ? TodoUser.fromJson(Map<String, dynamic>.from(completedByJson)) : null;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        final sheetHeight = MediaQuery.of(ctx).size.height * 0.82;
-        return Container(
-          height: sheetHeight,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-          ),
-          child: Column(
-            children: [
-              Center(
-                child: Container(
-                  margin: const EdgeInsets.only(top: 10, bottom: 6),
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.title.contains(':') ? item.title.split(':').first.trim() : item.title,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: statusColor.withOpacity(0.12),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              displayStatus.toUpperCase(),
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: statusColor,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Divider(height: 24, thickness: 1),
-                      Text(
-                        l10n.employeeDetails,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      _buildEmployeeCard(item),
-                      const SizedBox(height: 20),
-                      Text(
-                        l10n.todoRequestDetails,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: _burgundyLight,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: punchColor.withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(punchIcon, size: 16, color: punchColor),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        punchType,
-                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: punchColor),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const Spacer(),
-                                Icon(Icons.pin_drop_outlined, size: 14, color: Colors.grey[600]),
-                                const SizedBox(width: 4),
-                                Text(
-                                  item.zone,
-                                  style: TextStyle(fontSize: 12, color: Colors.grey[700], fontWeight: FontWeight.w500),
-                                ),
-                              ],
-                            ),
-                            const Divider(height: 20, thickness: 1),
-                            _buildInfoRow(Icons.schedule, l10n.todoDetailCheckedAt, checkedAt),
-                            _buildInfoRow(Icons.devices, l10n.todoDetailDeviceId, deviceId),
-                            _buildInfoRow(Icons.calendar_today_outlined, l10n.todoDetailRequestedAt, _formatDateTime(item.cts)),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _buildBadge(Icons.my_location, l10n.todoDetailAccuracy, '$accuracy m'),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: _buildBadge(Icons.battery_std, l10n.todoDetailBattery, '$battery%'),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            FutureBuilder<String>(
-                              future: _resolveAddress(p),
-                              builder: (context, snapshot) {
-                                final locationText = snapshot.data ??
-                                    (p['address']?.toString().isNotEmpty == true
-                                        ? p['address'].toString()
-                                        : (lat != '-' && lng != '-' ? '$lat, $lng' : '-'));
-                                return _buildClickableInfoRow(
-                                  Icons.location_on_outlined,
-                                  'Location Address',
-                                  locationText,
-                                  onTap: () async {
-                                    if (lat != '-' && lng != '-') {
-                                      final url = 'https://www.google.com/maps/search/?api=1&query=$lat,$lng';
-                                      final uri = Uri.parse(url);
-                                      if (await canLaunchUrl(uri)) {
-                                        await launchUrl(uri, mode: LaunchMode.externalApplication);
-                                      }
-                                    }
-                                  },
-                                );
-                              },
-                            ),
-                            if (completedBy != null) ...[
-                              const Divider(height: 20, thickness: 1),
-                              _buildInfoRow(
-                                Icons.person_outline,
-                                l10n.todoDetailCompletedBy,
-                                completedBy.name,
-                              ),
-                              _buildInfoRow(Icons.done_all, l10n.todoDetailCompletedAt, _formatDateTime(item.uts)),
-                            ],
-                          ],
-                        ),
-                      ),
-                      if (isPending) ...[
-                        const SizedBox(height: 20),
-                        Text(
-                          l10n.todoActionsTitle,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        _buildActionButtons(item, ctx),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  void _showProfileUnlockBottomSheet(TodoItem item) {
     final statusColor = item.completed
-        ? Colors.green
-        : (item.waitingForPreviousStage ? Colors.red : Colors.orange);
-    final isPending = !item.completed;
-    final displayStatus = item.completed
-        ? AppLocalizations.of(context)!.completedLabel
+        ? AppSemanticColors.success
         : (item.waitingForPreviousStage
-            ? AppLocalizations.of(context)!.todoWaitingForPreviousStage
-            : AppLocalizations.of(context)!.todoPending);
-    final l10n = AppLocalizations.of(context)!;
-    final m = item.meta ?? {};
-    final reason = m['reason']?.toString() ?? m['summary']?.toString() ?? '-';
-    final summary = m['summary']?.toString() ?? '-';
-    final action = m['action']?.toString() ?? '-';
-
-    TodoUser? requestedForUser = item.user;
-    if (requestedForUser == null && item.meta != null && item.meta!['user_id'] != null) {
-      requestedForUser = TodoUser(
-        id: item.meta!['user_id']?.toString() ?? '',
-        name: item.meta!['user_name']?.toString() ?? item.meta!['user_email']?.toString() ?? '',
-        email: item.meta!['user_email']?.toString() ?? '',
-        epfPretty: item.meta!['user_epf_no']?.toString(),
-      );
-    }
-
-    TodoUser? requestedByUser = item.by;
-    if (requestedByUser == null && item.meta != null && item.meta!['requested_by_user_id'] != null) {
-      requestedByUser = TodoUser(
-        id: item.meta!['requested_by_user_id']?.toString() ?? '',
-        name: item.meta!['requested_by_name']?.toString() ?? item.meta!['requested_by_email']?.toString() ?? '',
-        email: item.meta!['requested_by_email']?.toString() ?? '',
-        epfPretty: null,
-      );
-    }
-
-    final completedByJson = item.raw['completed_by'];
-    TodoUser? completedBy = completedByJson is Map ? TodoUser.fromJson(Map<String, dynamic>.from(completedByJson)) : null;
-    final epfPretty = requestedForUser?.epfPretty;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        final sheetHeight = MediaQuery.of(ctx).size.height * 0.82;
-        return Container(
-          height: sheetHeight,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-          ),
-          child: Column(
-            children: [
-              Center(
-                child: Container(
-                  margin: const EdgeInsets.only(top: 10, bottom: 6),
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.title,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: statusColor.withOpacity(0.12),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              displayStatus.toUpperCase(),
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: statusColor,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Divider(height: 24, thickness: 1),
-                      Text(
-                        l10n.todoDetailRequestedFor,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: _burgundyLight,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.person_outline, size: 20, color: Colors.black54),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  AutoSizeText(
-                                    requestedForUser?.name ?? 'Unknown User',
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.black87,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (epfPretty != null)
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[100],
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: Colors.black12),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    const Text('EPF', style: TextStyle(fontSize: 8, color: Colors.black54)),
-                                    const SizedBox(height: 2),
-                                    Text(epfPretty, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        l10n.todoRequestDetails,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: _burgundyLight,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildInfoRow(Icons.layers_outlined, l10n.todoDetailCategory, item.type.toUpperCase()),
-                            _buildInfoRow(Icons.pin_drop_outlined, l10n.todoDetailZone, item.zone),
-                            _buildInfoRow(Icons.info_outline, l10n.todoDetailSummary, summary),
-                            _buildInfoRow(Icons.touch_app_outlined, 'Action', action),
-                            if (requestedByUser != null)
-                              _buildInfoRow(
-                                Icons.person,
-                                l10n.todoDetailRequestedBy,
-                                requestedByUser.name,
-                              ),
-                            _buildInfoRow(Icons.calendar_today_outlined, l10n.todoDetailRequestedAt, _formatDateTime(item.cts)),
-                            if (completedBy != null) ...[
-                              const Divider(height: 20, thickness: 1),
-                              _buildInfoRow(
-                                Icons.person_outline,
-                                l10n.todoDetailCompletedBy,
-                                completedBy.name,
-                              ),
-                              _buildInfoRow(Icons.done_all, l10n.todoDetailCompletedAt, _formatDateTime(item.uts)),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        l10n.todoDetailReason,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: _burgundyLight,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Icon(Icons.format_quote, color: Colors.orange, size: 24),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                reason,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.black87,
-                                  fontStyle: FontStyle.italic,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (isPending) ...[
-                        const SizedBox(height: 20),
-                        Text(
-                          l10n.todoActionsTitle,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        _buildActionButtons(item, ctx),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  void _showOtherTodoBottomSheet(TodoItem item) {
-    final statusColor = item.completed
-        ? Colors.green
-        : (item.waitingForPreviousStage ? Colors.red : Colors.orange);
-    final isPending = !item.completed;
-    final displayStatus = item.completed
-        ? AppLocalizations.of(context)!.completedLabel
+            ? AppSemanticColors.danger
+            : AppSemanticColors.warning);
+    final statusLabel = item.completed
+        ? l10n.completedLabel
         : (item.waitingForPreviousStage
-            ? AppLocalizations.of(context)!.todoWaitingForPreviousStage
-            : AppLocalizations.of(context)!.todoPending);
-    final l10n = AppLocalizations.of(context)!;
+            ? l10n.todoWaitingForPreviousStage
+            : l10n.todoPending);
 
-    final completedByJson = item.raw['completed_by'];
-    TodoUser? completedBy = completedByJson is Map ? TodoUser.fromJson(Map<String, dynamic>.from(completedByJson)) : null;
+    final rawLat = item.payload?['lat'] ?? item.payload?['latitude'];
+    final rawLng = item.payload?['lng'] ?? item.payload?['longitude'];
+    final double? lat =
+        rawLat is num ? rawLat.toDouble() : double.tryParse('$rawLat');
+    final double? lng =
+        rawLng is num ? rawLng.toDouble() : double.tryParse('$rawLng');
+    final payloadAddress =
+        (item.payload?['address'] ?? item.payload?['location'] ?? '')
+            .toString()
+            .trim();
+    final Future<String?>? addressFuture =
+        (isRemote && payloadAddress.isEmpty && lat != null && lng != null)
+            ? _resolveAddress(lat, lng)
+            : null;
+    final note =
+        (item.payload?['reason'] ?? item.payload?['note'] ?? item.title)
+            .toString()
+            .trim();
 
-    showModalBottomSheet(
+    AppModalSheet.show<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
-        final sheetHeight = MediaQuery.of(ctx).size.height * 0.82;
-        return Container(
-          height: sheetHeight,
-          decoration: BoxDecoration(
-            color: HRColors.backgroundColor,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(24),
-              topRight: Radius.circular(24),
-            ),
-          ),
+        return SingleChildScrollView(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Container(
-                  margin: const EdgeInsets.only(top: 10, bottom: 6),
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(2),
+              // Header
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: statusColor.withOpacity(0.13),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      _todoTypeIcon(item.type),
+                      color: statusColor == AppSemanticColors.warning
+                          ? AppSemanticColors.warningDark
+                          : statusColor,
+                      size: 20,
+                    ),
                   ),
-                ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.title,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: statusColor.withOpacity(0.12),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              displayStatus.toUpperCase(),
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: statusColor,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Divider(height: 24, thickness: 1),
-                      Text(
-                        l10n.employeeDetails,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      _buildEmployeeCard(item),
-                      const SizedBox(height: 20),
-                      Text(
-                        l10n.todoRequestDetails,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: HRColors.lightOrangeColor,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Column(
-                          children: [
-                            _buildInfoRow(Icons.layers_outlined, l10n.todoDetailCategory, item.type.toUpperCase()),
-                            _buildInfoRow(Icons.pin_drop_outlined, l10n.todoDetailZone, item.zone),
-                            if (item.by != null)
-                              _buildInfoRow(
-                                Icons.person,
-                                l10n.todoDetailRequestedBy,
-                                item.by!.name,
-                              ),
-                            _buildInfoRow(Icons.calendar_today_outlined, l10n.todoDetailRequestedAt, _formatDateTime(item.cts)),
-                            if (item.type == 'attendance' && item.meta != null) ...[
-                              const Divider(height: 20, thickness: 1),
-                              if (item.meta!['rates'] is Map) ...[
-                                _buildInfoRow(
-                                  Icons.lock_clock_outlined,
-                                  l10n.todoDetailPunctualityIncentive,
-                                  item.meta!['rates']['punctuality_incentive'] == true ? l10n.yesLabel : l10n.noLabel,
-                                ),
-                                _buildInfoRow(
-                                  Icons.payments_outlined,
-                                  l10n.todoDetailAttendanceAllowance,
-                                  item.meta!['rates']['attendance_allowance'] == true ? l10n.yesLabel : l10n.noLabel,
-                                ),
-                              ] else ...[
-                                _buildInfoRow(Icons.payments_outlined, l10n.todoDetailRatesInfo, item.meta!['rates']?.toString() ?? '-'),
-                              ]
-                            ],
-                            if (completedBy != null) ...[
-                              const Divider(height: 20, thickness: 1),
-                              _buildInfoRow(
-                                Icons.person_outline,
-                                l10n.todoDetailCompletedBy,
-                                completedBy.name,
-                              ),
-                              _buildInfoRow(Icons.done_all, l10n.todoDetailCompletedAt, _formatDateTime(item.uts)),
-                            ],
-                          ],
-                        ),
-                      ),
-                      if (isPending) ...[
-                        const SizedBox(height: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(heading, style: AppTypography.sectionTitle),
                         Text(
-                          l10n.todoActionsTitle,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black87,
-                          ),
+                          epf.isNotEmpty ? '$empName · $epf' : empName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.sectionSubtitle,
                         ),
-                        const SizedBox(height: 8),
-                        _buildActionButtons(item, ctx),
                       ],
-                    ],
+                    ),
                   ),
+                  AppStatusPill(
+                    label: statusLabel,
+                    color: statusColor,
+                    showDot: !item.completed,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+
+              // 2-Column Key-Value Grid
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppSemanticColors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: Border.all(color: AppSemanticColors.divider),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: _kvItem('DATE', dateStr)),
+                        const SizedBox(width: 12),
+                        Expanded(child: _kvItem('TIME', timeStr)),
+                      ],
+                    ),
+                    if (isRemote &&
+                        (payloadAddress.isNotEmpty ||
+                            (lat != null && lng != null))) ...[
+                      const SizedBox(height: 10),
+                      if (payloadAddress.isNotEmpty)
+                        _kvItem('LOCATION', payloadAddress)
+                      else if (addressFuture != null)
+                        FutureBuilder<String?>(
+                          future: addressFuture,
+                          builder: (_, snap) {
+                            final resolved = snap.data;
+                            final display = (resolved != null &&
+                                    resolved.isNotEmpty)
+                                ? resolved
+                                : '${lat!.toStringAsFixed(5)}, ${lng!.toStringAsFixed(5)}';
+                            return _kvItem('LOCATION', display);
+                          },
+                        ),
+                    ],
+                  ],
                 ),
               ),
-            ],
-          ),
-        );
-      },
-    );
-  }
 
-  Widget _buildEmployeeCard(TodoItem item) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: _surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black.withOpacity(0.04)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.person_outline, size: 20, color: Colors.black54),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AutoSizeText(
-                  item.user?.name ?? 'Unknown User',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black87,
+              if (isRemote && lat != null && lng != null) ...[
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      final uri = Uri.parse(
+                        'https://www.google.com/maps/search/?api=1&query=$lat,$lng',
+                      );
+                      if (await canLaunchUrl(uri)) {
+                        await launchUrl(uri,
+                            mode: LaunchMode.externalApplication);
+                      }
+                    },
+                    icon: const Icon(Icons.map_outlined, size: 17),
+                    label: const Text(
+                      'Open Location in Maps',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppSemanticColors.textDark,
+                      side: const BorderSide(
+                          color: AppSemanticColors.borderSubtle),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.card),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 11),
+                    ),
                   ),
                 ),
               ],
-            ),
-          ),
-          if (item.user?.epfPretty != null)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.black12),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  const Text('EPF', style: TextStyle(fontSize: 8, color: Colors.black54)),
-                  const SizedBox(height: 2),
-                  Text(item.user!.epfPretty!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildInfoRow(IconData icon, String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 16, color: Colors.black38),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 110,
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Colors.black54,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontSize: 12,
-                color: Colors.black87,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+              if (!isRemote && note.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppSemanticColors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(color: AppSemanticColors.divider),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('DETAILS', style: AppTypography.metricLabel),
+                      const SizedBox(height: 4),
+                      Text(
+                        note,
+                        style: AppTypography.body.copyWith(
+                          fontWeight: FontWeight.w500,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
 
-  Widget _buildClickableInfoRow(
-    IconData icon,
-    String label,
-    String value, {
-    required VoidCallback onTap,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 16, color: Colors.black38),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 110,
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Colors.black54,
-              ),
-            ),
-          ),
-          Expanded(
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(4),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 2),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              if (canAct) ...[
+                const SizedBox(height: 14),
+                Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        value,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: HRColors.orangeColor,
-                          fontWeight: FontWeight.w600,
-                          decoration: TextDecoration.underline,
-                          decorationColor: HRColors.orangeColor,
+                      child: OutlinedButton(
+                        onPressed: () async {
+                          Navigator.of(ctx).pop();
+                          final reason = await _showRejectSheet(item);
+                          if (reason != null) {
+                            await _rejectTodoItem(item.id, reason);
+                          }
+                        },
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: AppSemanticColors.absentBg,
+                          foregroundColor: AppSemanticColors.absentStrong,
+                          side: BorderSide(
+                            color: AppSemanticColors.danger.withOpacity(0.35),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.card),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                        ),
+                        child: Text(
+                          l10n.rejectAction,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Icon(
-                        Icons.open_in_new,
-                        size: 13,
-                        color: HRColors.orangeColor,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          Navigator.of(ctx).pop();
+                          final ok = await _showApproveSheet(item);
+                          if (ok == true) await _approveTodoItem(item.id);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppSemanticColors.success,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.card),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                        ),
+                        child: Text(
+                          l10n.approveAction,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBadge(IconData icon, String label, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.black.withOpacity(0.03)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 14, color: Colors.black45),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(fontSize: 8, color: Colors.black54, fontWeight: FontWeight.w500),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: const TextStyle(fontSize: 11, color: Colors.black87, fontWeight: FontWeight.bold),
-                ),
               ],
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildActionButtons(TodoItem item, BuildContext ctx) {
-    final l10n = AppLocalizations.of(context)!;
-    final isEnabled = !item.waitingForPreviousStage;
-    return Row(
+  Widget _kvItem(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: isEnabled ? () async {
-              final navigator = Navigator.of(ctx);
-              final reason = await _showRejectConfirmation(item);
-              if (reason != null) {
-                navigator.pop();
-                await _rejectTodoItem(item.id, reason);
-              }
-            } : null,
-            icon: const Icon(Icons.close, size: 18),
-            label: AutoSizeText(
-              l10n.rejectAction,
-              maxLines: 1,
-              minFontSize: 10,
-              overflow: TextOverflow.ellipsis,
-            ),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: isEnabled ? Colors.red.shade700 : Colors.grey,
-              side: BorderSide(color: isEnabled ? Colors.red.shade400 : Colors.grey),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: ElevatedButton.icon(
-            onPressed: isEnabled ? () async {
-              final navigator = Navigator.of(ctx);
-              final confirmed = await _showApproveConfirmation(item);
-              if (confirmed == true) {
-                navigator.pop();
-                await _approveTodoItem(item.id);
-              }
-            } : null,
-            icon: Icon(Icons.check, size: 18, color: isEnabled ? Colors.white : Colors.grey),
-            label: AutoSizeText(
-              l10n.approveAction,
-              maxLines: 1,
-              minFontSize: 10,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: isEnabled ? Colors.white : Colors.grey, fontWeight: FontWeight.bold),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: isEnabled ? _burgundy : Colors.grey.shade300,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
+        Text(label, style: AppTypography.metricLabel),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            color: AppSemanticColors.textDark,
           ),
         ),
       ],
     );
   }
 
-  Widget _tabBody(List<TodoItem> list) {
-    if (list.isEmpty) {
-      return ListView(
-        children: [
-          const SizedBox(height: 80),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.assignment_turned_in_outlined, size: 48, color: Colors.black26),
-                  const SizedBox(height: 16),
-                  AutoSizeText(
-                    AppLocalizations.of(context)!.noTodosFound,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    minFontSize: 12,
-                    style: const TextStyle(color: Colors.black45, fontSize: 14),
-                  ),
-                ],
+  // ---------------------------------------------------------------------------
+  // Unified Flat List Row (Same Anatomy as My Team!)
+  // ---------------------------------------------------------------------------
+
+  IconData _todoTypeIcon(String type) {
+    if (type == 'remote_attendance') return Icons.location_on_rounded;
+    if (type == 'profile_unlock') return Icons.lock_open_rounded;
+    if (type == 'attendance') return Icons.calendar_today_rounded;
+    return Icons.assignment_outlined;
+  }
+
+  String _todoTypeLabel(String type) {
+    if (type == 'profile_unlock') return 'Profile Unlock';
+    if (type == 'attendance') return 'Attendance';
+    if (type == 'remote_attendance') return 'Remote Attendance';
+    return type
+        .replaceAll('_', ' ')
+        .split(' ')
+        .map((s) => s.isEmpty ? '' : '${s[0].toUpperCase()}${s.substring(1)}')
+        .join(' ');
+  }
+
+  Widget _buildTodoRow(TodoItem item) {
+    final l10n = AppLocalizations.of(context)!;
+    final isRemote = item.type == 'remote_attendance';
+    final canAct = !item.completed && !item.waitingForPreviousStage;
+    final railColor = item.completed
+        ? AppSemanticColors.success
+        : (item.waitingForPreviousStage
+            ? AppSemanticColors.danger
+            : AppSemanticColors.warning);
+
+    final empName = item.user?.name ?? 'Unknown User';
+    final epf = item.user?.epfPretty ?? '';
+    final dt = _extractDateTime(item);
+    final dtCompact = dt != null ? DateFormat('dd MMM · hh:mm a').format(dt) : '-';
+
+    final punchRaw = (item.payload?['type'] ?? '').toString().toUpperCase();
+    final isOut = punchRaw.contains('OUT');
+    final punchLabel = isOut ? 'Check Out' : 'Check In';
+    final address = (item.payload?['address'] ?? item.payload?['location'] ?? '')
+        .toString()
+        .trim();
+
+    final statusLabel = item.completed
+        ? l10n.completedLabel
+        : (item.waitingForPreviousStage
+            ? l10n.todoWaitingForPreviousStage
+            : l10n.todoPending);
+
+    return Slidable(
+      key: ValueKey('todo_${item.id}'),
+      enabled: canAct,
+      startActionPane: canAct
+          ? ActionPane(
+              motion: const BehindMotion(),
+              extentRatio: 0.32,
+              dismissible: DismissiblePane(
+                confirmDismiss: () async {
+                  final ok = await _showApproveSheet(item);
+                  if (ok == true) await _approveTodoItem(item.id);
+                  return false;
+                },
+                onDismissed: () {},
               ),
+              children: [
+                SlidableAction(
+                  onPressed: (slidableCtx) async {
+                    Slidable.of(slidableCtx)?.close();
+                    final ok = await _showApproveSheet(item);
+                    if (ok == true) await _approveTodoItem(item.id);
+                  },
+                  backgroundColor: AppSemanticColors.success,
+                  foregroundColor: Colors.white,
+                  icon: Icons.check_rounded,
+                  label: l10n.approveAction,
+                ),
+              ],
+            )
+          : null,
+      endActionPane: canAct
+          ? ActionPane(
+              motion: const BehindMotion(),
+              extentRatio: 0.32,
+              dismissible: DismissiblePane(
+                confirmDismiss: () async {
+                  final reason = await _showRejectSheet(item);
+                  if (reason != null) await _rejectTodoItem(item.id, reason);
+                  return false;
+                },
+                onDismissed: () {},
+              ),
+              children: [
+                SlidableAction(
+                  onPressed: (slidableCtx) async {
+                    Slidable.of(slidableCtx)?.close();
+                    final reason = await _showRejectSheet(item);
+                    if (reason != null) await _rejectTodoItem(item.id, reason);
+                  },
+                  backgroundColor: AppSemanticColors.danger,
+                  foregroundColor: Colors.white,
+                  icon: Icons.close_rounded,
+                  label: l10n.rejectAction,
+                ),
+              ],
+            )
+          : null,
+      child: InkWell(
+        onTap: () => _openTodoDetailsSheet(item),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: AppSemanticColors.surface,
+            border: Border(
+              bottom: BorderSide(color: AppSemanticColors.divider),
             ),
           ),
-        ],
-      );
-    }
-    return ListView.builder(
-      padding: const EdgeInsets.only(top: 10, bottom: 30),
-      itemCount: list.length,
-      itemBuilder: (_, i) => TodoCardWidget(
-        item: list[i],
-        onTap: () => _showTodoDetailsBottomSheet(list[i]),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(width: 4, color: railColor),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 11, 12, 11),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: item.completed
+                                ? AppSemanticColors.presentBg
+                                : (isRemote
+                                    ? AppSemanticColors.lateBg
+                                    : _brand.withOpacity(0.10)),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            item.completed
+                                ? Icons.check_rounded
+                                : _todoTypeIcon(item.type),
+                            size: 19,
+                            color: item.completed
+                                ? AppSemanticColors.presentStrong
+                                : (isRemote
+                                    ? AppSemanticColors.warningDark
+                                    : _brand),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      empName,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppSemanticColors.textDark,
+                                      ),
+                                    ),
+                                  ),
+                                  if (epf.isNotEmpty) ...[
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      epf,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      style: const TextStyle(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppSemanticColors.textMuted,
+                                        fontFeatures: AppTypography.tabular,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 3),
+                              Row(
+                                children: [
+                                  if (!isRemote) ...[
+                                    Text(
+                                      _todoTypeLabel(item.type),
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: _brand,
+                                      ),
+                                    ),
+                                    const Text(
+                                      ' • ',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: AppSemanticColors.textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                  Flexible(
+                                    child: Text(
+                                      isRemote && address.isNotEmpty
+                                          ? '$dtCompact • $address'
+                                          : dtCompact,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppSemanticColors.textGrey,
+                                        fontFeatures: AppTypography.tabular,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (isRemote && !item.completed)
+                              AppStatusPill(
+                                label: punchLabel,
+                                color: isOut
+                                    ? AppSemanticColors.warning
+                                    : AppSemanticColors.success,
+                                fontSize: 10.5,
+                              )
+                            else
+                              AppStatusPill(
+                                label: statusLabel,
+                                color: railColor,
+                                showDot: !item.completed,
+                                fontSize: 10.5,
+                              ),
+                            if (canAct) ...[
+                              const SizedBox(height: 4),
+                              const Text(
+                                '⇄ swipe',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppSemanticColors.textMuted,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildTodosSkeleton() {
     return AppShimmer(
-      child: ListView.separated(
+      child: ListView.builder(
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.gutter,
-          vertical: 8,
-        ),
-        itemCount: 6,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemCount: 7,
         itemBuilder: (_, __) => Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppSemanticColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(color: AppSemanticColors.divider),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.gutter,
+            vertical: 12,
+          ),
+          decoration: const BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: AppSemanticColors.divider),
+            ),
           ),
           child: const Row(
             children: [
-              AppSkeletonBox(width: 38, height: 38, radius: 10),
-              SizedBox(width: 12),
+              AppSkeletonBox(width: 40, height: 40, radius: 10),
+              SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppSkeletonBox(width: 150, height: 14),
-                    SizedBox(height: 8),
-                    AppSkeletonBox(width: 190, height: 11),
+                    AppSkeletonBox(width: 140, height: 13),
+                    SizedBox(height: 7),
+                    AppSkeletonBox(width: 185, height: 11),
                   ],
                 ),
               ),
               SizedBox(width: 10),
-              AppSkeletonBox(width: 68, height: 22, radius: AppRadius.pill),
+              AppSkeletonBox(width: 64, height: 20, radius: AppRadius.pill),
             ],
           ),
         ),
@@ -1529,35 +1071,97 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
     );
   }
 
+  Widget _buildTabList(List<TodoItem> source, {required bool isRemote}) {
+    final pendingCnt = source.where((e) => !e.completed).length;
+    final completedCnt = source.where((e) => e.completed).length;
+    final items = source.where((e) {
+      if (_statusFilter == 'pending') return !e.completed;
+      if (_statusFilter == 'completed') return e.completed;
+      return true;
+    }).toList();
+
+    return Column(
+      children: [
+        const SizedBox(height: 6),
+        AppFilterChipBar(
+          selectedId: _statusFilter,
+          activeColor: AppSemanticColors.textDark,
+          onSelected: (id) => setState(() => _statusFilter = id),
+          options: [
+            AppFilterOption(id: 'pending', label: 'Pending ($pendingCnt)'),
+            AppFilterOption(id: 'completed', label: 'Completed ($completedCnt)'),
+            AppFilterOption(id: 'all', label: 'All (${source.length})'),
+          ],
+        ),
+        const Divider(height: 1, thickness: 1, color: AppSemanticColors.divider),
+        Expanded(
+          child: items.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.check_circle_outline_rounded,
+                        size: 44,
+                        color: AppSemanticColors.textMuted,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        AppLocalizations.of(context)!.noRecords,
+                        style: AppTypography.bodyMuted,
+                      ),
+                    ],
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  itemCount: items.length + 1,
+                  itemBuilder: (ctx, i) {
+                    if (i == 0) {
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              _statusFilter == 'completed'
+                                  ? 'COMPLETED'
+                                  : 'NEEDS YOUR APPROVAL',
+                              style: AppTypography.metricLabel,
+                            ),
+                            Text(
+                              isRemote
+                                  ? 'Swipe or tap for map'
+                                  : 'Swipe or tap for details',
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppSemanticColors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    return _buildTodoRow(items[i - 1]);
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Main Build
+  // ---------------------------------------------------------------------------
+
   @override
   Widget build(BuildContext context) {
-    Widget content;
-    if (_loading) {
-      content = _buildTodosSkeleton();
-    } else if (_error != null) {
-      content = DesignConfig.buildErrorState(
-        context,
-        message: _error!,
-        onRetry: _load,
-      );
-    } else {
-      content = TabBarView(
-        controller: _tab,
-        children: [
-          RefreshIndicator(
-            onRefresh: _load,
-            child: _tabBody(_remoteAttendanceTodos),
-          ),
-          RefreshIndicator(
-            onRefresh: _load,
-            child: _tabBody(_otherTodos),
-          ),
-        ],
-      );
-    }
-
-    final totalPending = _remoteAttendanceTodos.where((e) => !e.completed).length +
-        _otherTodos.where((e) => !e.completed).length;
+    final l10n = AppLocalizations.of(context)!;
+    final remotePending =
+        _remoteAttendanceTodos.where((e) => !e.completed).length;
+    final otherPending = _otherTodos.where((e) => !e.completed).length;
+    final totalPending = remotePending + otherPending;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -1570,6 +1174,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
         body: SafeArea(
           child: Column(
             children: [
+              // Compact Header
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.gutter,
@@ -1600,7 +1205,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        AppLocalizations.of(context)!.todos,
+                        l10n.todos,
                         maxLines: 1,
                         softWrap: false,
                         overflow: TextOverflow.ellipsis,
@@ -1616,6 +1221,8 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                   ],
                 ),
               ),
+
+              // Segmented Tabs with live pending counters
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.gutter,
@@ -1627,339 +1234,122 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                     borderRadius: BorderRadius.circular(AppRadius.card),
                     border: Border.all(color: AppSemanticColors.divider),
                   ),
-                  child: TabBar(
-                    controller: _tab,
-                    dividerColor: Colors.transparent,
-                    indicatorColor: Colors.transparent,
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    indicatorPadding: EdgeInsets.zero,
-                    indicator: BoxDecoration(
-                      color: _burgundy,
-                      borderRadius: BorderRadius.circular(AppRadius.badge),
-                    ),
-                    labelColor: Colors.white,
-                    unselectedLabelColor: AppSemanticColors.textGrey,
-                    tabs: [
-                      Tab(
-                        height: 36,
-                        child: AutoSizeText(
-                          AppLocalizations.of(context)!.todoTabRemoteAttendance,
-                          maxLines: 1,
-                          minFontSize: 11,
-                          group: _tabGroup,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                  child: Row(
+                    children: [
+                      _segmentedTab(
+                        index: 0,
+                        label: l10n.todoTabRemoteAttendance,
+                        badgeCount: remotePending,
                       ),
-                      Tab(
-                        height: 36,
-                        child: AutoSizeText(
-                          AppLocalizations.of(context)!.todoTabOthers,
-                          maxLines: 1,
-                          minFontSize: 11,
-                          group: _tabGroup,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                      _segmentedTab(
+                        index: 1,
+                        label: l10n.todoTabOthers,
+                        badgeCount: otherPending,
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: AppSemanticColors.divider,
+
+              const SizedBox(height: 4),
+
+              // Body
+              Expanded(
+                child: _loading
+                    ? _buildTodosSkeleton()
+                    : (_error != null
+                        ? DesignConfig.buildErrorState(
+                            context,
+                            message: _error!,
+                            onRetry: _load,
+                          )
+                        : TabBarView(
+                            controller: _tab,
+                            children: [
+                              RefreshIndicator(
+                                onRefresh: _load,
+                                child: _buildTabList(
+                                  _remoteAttendanceTodos,
+                                  isRemote: true,
+                                ),
+                              ),
+                              RefreshIndicator(
+                                onRefresh: _load,
+                                child: _buildTabList(
+                                  _otherTodos,
+                                  isRemote: false,
+                                ),
+                              ),
+                            ],
+                          )),
               ),
-              Expanded(child: content),
             ],
           ),
         ),
       ),
     );
   }
-}
 
-class TodoCardWidget extends StatelessWidget {
-  final TodoItem item;
-  final VoidCallback onTap;
-
-  const TodoCardWidget({
-    super.key,
-    required this.item,
-    required this.onTap,
-  });
-
-  DateTime? _getTimestamp(int? cts, Map<String, dynamic>? payload) {
-    final raw = payload?['checked_at'];
-    if (raw != null) {
-      if (raw is int) {
-        int ms = raw <= 9999999999 ? raw * 1000 : raw;
-        return DateTime.fromMillisecondsSinceEpoch(ms);
-      } else if (raw is String) {
-        final parsed = DateTime.tryParse(raw);
-        if (parsed != null) return parsed.toLocal();
-      }
-    }
-    if (cts != null && cts > 0) {
-      int ms = cts <= 9999999999 ? cts * 1000 : cts;
-      return DateTime.fromMillisecondsSinceEpoch(ms);
-    }
-    return null;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    Color badgeColor = const Color(0xFFFFF3E0);
-    Color textColor = const Color(0xFFE65100);
-    IconData statusIcon = Icons.hourglass_bottom;
-    
-    if (item.completed) {
-      badgeColor = const Color(0xFFE8F5E9);
-      textColor = const Color(0xFF2E7D32);
-      statusIcon = Icons.check_circle;
-    } else if (item.waitingForPreviousStage) {
-      badgeColor = const Color(0xFFFFEBEE);
-      textColor = const Color(0xFFC62828);
-      statusIcon = Icons.hourglass_bottom;
-    }
-
-    final String displayStatus = item.completed
-        ? AppLocalizations.of(context)!.completedLabel
-        : (item.waitingForPreviousStage
-            ? AppLocalizations.of(context)!.todoWaitingForPreviousStage
-            : AppLocalizations.of(context)!.todoPending);
-
-    IconData typeIcon = Icons.assignment_outlined;
-    if (item.type == 'remote_attendance') {
-      typeIcon = Icons.fingerprint;
-    } else if (item.type == 'profile_unlock') {
-      typeIcon = Icons.lock_open_outlined;
-    } else if (item.type == 'attendance') {
-      typeIcon = Icons.calendar_today_outlined;
-    }
-
-    final String userName = item.user?.name ?? 'Unknown User';
-    final isRemoteAttendance = item.type == 'remote_attendance';
-
-    String punchDetails = '';
-    if (isRemoteAttendance && item.payload != null) {
-      final punchType = item.payload!['type']?.toString().toUpperCase() ?? '';
-      if (punchType.isNotEmpty) {
-        punchDetails = (punchType == 'CHECK_IN' || punchType == 'CHECKIN' || punchType == 'IN')
-            ? 'Check In'
-            : 'Check Out';
-      }
-    }
-
-    String todoTypeLabel = '';
-    if (isRemoteAttendance) {
-      todoTypeLabel = '';
-    } else if (item.type == 'profile_unlock') {
-      todoTypeLabel = 'Profile Unlock';
-    } else if (item.type == 'attendance') {
-      todoTypeLabel = 'Attendance';
-    } else {
-      todoTypeLabel = item.type.replaceAll('_', ' ').split(' ').map((str) => str.isEmpty ? '' : '${str[0].toUpperCase()}${str.substring(1)}').join(' ');
-    }
-
-    final dt = _getTimestamp(item.cts, item.payload);
-    final dateStr = dt != null ? DateFormat('yyyy-MM-dd').format(dt) : '-';
-    final timeStr = dt != null ? DateFormat('hh:mm a').format(dt) : '-';
-    final fullDateTimeStr = dt != null ? DateFormat('yyyy-MM-dd hh:mm a').format(dt) : '-';
-
-    final Color railColor = item.completed
-        ? AppSemanticColors.success
-        : (item.waitingForPreviousStage
-            ? AppSemanticColors.danger
-            : AppSemanticColors.warning);
-
-    final cardWidget = Container(
-      decoration: BoxDecoration(
-        color: AppSemanticColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppSemanticColors.divider),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        child: IntrinsicHeight(
+  Widget _segmentedTab({
+    required int index,
+    required String label,
+    required int badgeCount,
+  }) {
+    final active = _tab.index == index;
+    return Expanded(
+      child: InkWell(
+        onTap: () {
+          if (_tab.index != index) _tab.animateTo(index);
+        },
+        borderRadius: BorderRadius.circular(AppRadius.badge),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          decoration: BoxDecoration(
+            color: active ? _brand : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.badge),
+          ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(width: 4, color: railColor),
-              Expanded(
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: onTap,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: HRColors.brandPrimary.withOpacity(0.10),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(
-                              typeIcon,
-                              color: HRColors.brandPrimary,
-                              size: 19,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Expanded(
-                                      child: Row(
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              userName,
-                                              maxLines: 1,
-                                              softWrap: false,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                fontSize: 14.5,
-                                                fontWeight: FontWeight.w800,
-                                                color:
-                                                    AppSemanticColors.textDark,
-                                              ),
-                                            ),
-                                          ),
-                                          if (item.user?.epfPretty != null) ...[
-                                            const SizedBox(width: 6),
-                                            AppStatusPill(
-                                              label: item.user!.epfPretty!,
-                                              color: HRColors.brandPrimary,
-                                              fontSize: 10,
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    if (isRemoteAttendance &&
-                                        punchDetails.isNotEmpty) ...[
-                                      AppStatusPill(
-                                        label: punchDetails,
-                                        color: punchDetails
-                                                .toUpperCase()
-                                                .contains('OUT')
-                                            ? AppSemanticColors.warning
-                                            : AppSemanticColors.success,
-                                        fontSize: 10.5,
-                                      ),
-                                      if (item.completed ||
-                                          item.waitingForPreviousStage) ...[
-                                        const SizedBox(width: 4),
-                                        AppStatusPill(
-                                          label: displayStatus,
-                                          color: railColor,
-                                          icon: statusIcon,
-                                          fontSize: 10,
-                                        ),
-                                      ],
-                                    ] else ...[
-                                      AppStatusPill(
-                                        label: displayStatus,
-                                        color: railColor,
-                                        icon: statusIcon,
-                                        fontSize: 10,
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
-                                if (isRemoteAttendance) ...[
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        dateStr,
-                                        style: const TextStyle(
-                                          color: AppSemanticColors.textGrey,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      Text(
-                                        timeStr,
-                                        style: const TextStyle(
-                                          color: AppSemanticColors.textDark,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                          fontFeatures: [
-                                            FontFeature.tabularFigures()
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ] else ...[
-                                  Row(
-                                    children: [
-                                      if (todoTypeLabel.isNotEmpty) ...[
-                                        Text(
-                                          todoTypeLabel,
-                                          style: TextStyle(
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: HRColors.brandPrimary,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                      ],
-                                      Expanded(
-                                        child: Text(
-                                          fullDateTimeStr,
-                                          maxLines: 1,
-                                          softWrap: false,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: AppSemanticColors.textGrey,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: active ? Colors.white : AppSemanticColors.textGrey,
                   ),
                 ),
               ),
+              if (badgeCount > 0) ...[
+                const SizedBox(width: 6),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: active
+                        ? Colors.white.withOpacity(0.22)
+                        : AppSemanticColors.warning.withOpacity(0.18),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Text(
+                    '$badgeCount',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: active ? Colors.white : AppSemanticColors.pendingFg,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
       ),
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.gutter,
-        vertical: 5,
-      ),
-      child: cardWidget,
     );
   }
 }
