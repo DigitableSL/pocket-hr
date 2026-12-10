@@ -31,9 +31,13 @@ class _MobileTeamState extends State<MobileTeam>
   List<Map<String, dynamic>> _teamMembers = [];
   String? _selectedUserId; // null = All
 
-  // Leaves
+  // Leaves (server-side filtered & paginated)
+  static const int _leavesPageSize = 20;
   List<Map<String, dynamic>> _allLeaves = [];
   bool _loadingLeaves = true;
+  bool _loadingMoreLeaves = false;
+  int _leavesPage = 1;
+  bool _leavesHasMore = false;
   String? _leaveError;
   String _leaveFilter = 'all'; // all | pending | approved | rejected
   final Map<String, Future<Map<String, dynamic>?>> _leaveBalanceFutures = {};
@@ -116,45 +120,65 @@ class _MobileTeamState extends State<MobileTeam>
     }
   }
 
-  Future<void> _loadMemberLeaves() async {
-    _leaveBalanceFutures.clear();
+  Future<void> _loadMemberLeaves({bool reset = true}) async {
     if (!mounted) return;
-    setState(() {
-      _loadingLeaves = true;
-      _leaveError = null;
-    });
+    if (reset) {
+      _leaveBalanceFutures.clear();
+      setState(() {
+        _loadingLeaves = true;
+        _leaveError = null;
+        _leavesPage = 1;
+      });
+    } else {
+      if (_loadingMoreLeaves || !_leavesHasMore) return;
+      setState(() => _loadingMoreLeaves = true);
+    }
 
+    final nextPage = reset ? 1 : _leavesPage + 1;
     try {
-      final response = await _apiService.getTeamMemberLeaves('');
+      final response = await _apiService.getTeamMemberLeaves(
+        _selectedUserId ?? '',
+        status: _leaveFilter == 'all' ? null : _leaveFilter,
+        page: nextPage,
+        limit: _leavesPageSize,
+      );
       if (!mounted) return;
-      if (response['success'] == true && response['data'] != null) {
+      if (response['success'] == true && response['data'] is List) {
         final raw = response['data'] as List<dynamic>;
         final leaves = raw
             .whereType<Map>()
             .map((e) => Map<String, dynamic>.from(e))
             .toList();
 
-        leaves.sort((a, b) {
-          final aMax = _maxTimestamp(a['dates'] as List? ?? []);
-          final bMax = _maxTimestamp(b['dates'] as List? ?? []);
-          return bMax.compareTo(aMax);
-        });
+        final pag = response['pagination'] is Map
+            ? Map<String, dynamic>.from(response['pagination'] as Map)
+            : null;
+        final resPage = _parseInt(pag?['page']) ?? nextPage;
+        final resPages = _parseInt(pag?['pages']) ?? 1;
+        final hasMore =
+            pag?['hasMore'] == true || (pag != null && resPage < resPages);
 
         setState(() {
-          _allLeaves = leaves;
+          _allLeaves = reset ? leaves : [..._allLeaves, ...leaves];
+          _leavesPage = resPage;
+          _leavesHasMore = hasMore;
           _loadingLeaves = false;
+          _loadingMoreLeaves = false;
         });
       } else {
         setState(() {
-          _allLeaves = [];
+          if (reset) _allLeaves = [];
+          _leavesHasMore = false;
           _loadingLeaves = false;
+          _loadingMoreLeaves = false;
         });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _leaveError = DesignConfig.getFriendlyErrorMessage(context, e);
+        if (reset) _leaveError = DesignConfig.getFriendlyErrorMessage(context, e);
         _loadingLeaves = false;
+        _loadingMoreLeaves = false;
       });
     }
   }
@@ -166,11 +190,26 @@ class _MobileTeamState extends State<MobileTeam>
       _attendanceError = null;
     });
 
+    final monthStart = DateTime(_selectedMonth.year, _selectedMonth.month, 1);
+    final monthEnd =
+        DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0, 23, 59, 59);
+    final fromIso = DateFormat('yyyy-MM-dd').format(monthStart);
+    final toIso = DateFormat('yyyy-MM-dd').format(monthEnd);
+
     try {
       final results = await Future.wait<dynamic>([
         _apiService.getTeamMemberAttendance(''),
         _apiService
-            .getTodos(approvableByMe: true)
+            .getTodosPaginated(
+              type: 'remote_attendance',
+              status: 'pending',
+              approvableByMe: true,
+              userId: _selectedUserId,
+              fromDate: fromIso,
+              toDate: toIso,
+              limit: 50,
+            )
+            .then((r) => r.todos)
             .catchError((_) => <TodoItem>[]),
       ]);
       if (!mounted) return;
@@ -1017,7 +1056,15 @@ class _MobileTeamState extends State<MobileTeam>
     final durationLabel = _leaveDurationLabel(context, leave);
     final datesList = (leave['dates'] as List?) ?? [];
     final datesStr = _leaveDatesCompact(datesList);
+    final appliedDt = _parseAnyDate(leave['cts']);
+    final appliedStr = appliedDt != null
+        ? DateFormat('dd MMM, hh:mm a').format(appliedDt)
+        : statusLabel;
     final reason = (leave['reason'] ?? '').toString().trim();
+    final rejectionReason =
+        (leave['rejection_reason'] ?? leave['rejectionReason'] ?? '')
+            .toString()
+            .trim();
 
     AppModalSheet.show<void>(
       context: context,
@@ -1100,8 +1147,7 @@ class _MobileTeamState extends State<MobileTeam>
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: _kvItem('STATUS', statusLabel,
-                              valueColor: statusColor),
+                          child: _kvItem('APPLIED ON', appliedStr),
                         ),
                       ],
                     ),
@@ -1183,6 +1229,45 @@ class _MobileTeamState extends State<MobileTeam>
                         reason,
                         style: AppTypography.body.copyWith(
                           fontWeight: FontWeight.w500,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
+
+              // Rejection Reason (when rejected)
+              if (status == 'rejected' && rejectionReason.isNotEmpty) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppSemanticColors.absentBg,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(
+                      color: AppSemanticColors.danger.withOpacity(0.28),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'REJECTION REASON',
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          color: AppSemanticColors.absentStrong,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        rejectionReason,
+                        style: AppTypography.body.copyWith(
+                          color: AppSemanticColors.absentStrong,
+                          fontWeight: FontWeight.w600,
                           height: 1.4,
                         ),
                       ),
@@ -2510,20 +2595,10 @@ class _MobileTeamState extends State<MobileTeam>
       return DesignConfig.buildErrorState(
         context,
         message: _leaveError!,
-        onRetry: _loadMemberLeaves,
+        onRetry: () => _loadMemberLeaves(reset: true),
       );
     }
 
-    final all = _memberLeaves;
-    final pendingCnt = all
-        .where((l) => (l['status'] ?? 'pending').toString().toLowerCase() == 'pending')
-        .length;
-    final approvedCnt = all
-        .where((l) => (l['status'] ?? '').toString().toLowerCase() == 'approved')
-        .length;
-    final rejectedCnt = all
-        .where((l) => (l['status'] ?? '').toString().toLowerCase() == 'rejected')
-        .length;
     final items = _filteredLeaves;
 
     return Column(
@@ -2532,12 +2607,16 @@ class _MobileTeamState extends State<MobileTeam>
         AppFilterChipBar(
           selectedId: _leaveFilter,
           activeColor: AppSemanticColors.textDark,
-          onSelected: (id) => setState(() => _leaveFilter = id),
-          options: [
-            AppFilterOption(id: 'all', label: 'All (${all.length})'),
-            AppFilterOption(id: 'pending', label: 'Pending ($pendingCnt)'),
-            AppFilterOption(id: 'approved', label: 'Approved ($approvedCnt)'),
-            AppFilterOption(id: 'rejected', label: 'Rejected ($rejectedCnt)'),
+          onSelected: (id) {
+            if (_leaveFilter == id) return;
+            setState(() => _leaveFilter = id);
+            _loadMemberLeaves(reset: true);
+          },
+          options: const [
+            AppFilterOption(id: 'all', label: 'All'),
+            AppFilterOption(id: 'pending', label: 'Pending'),
+            AppFilterOption(id: 'approved', label: 'Approved'),
+            AppFilterOption(id: 'rejected', label: 'Rejected'),
           ],
         ),
         const Divider(height: 1, thickness: 1, color: AppSemanticColors.divider),
@@ -2560,34 +2639,53 @@ class _MobileTeamState extends State<MobileTeam>
                     ],
                   ),
                 )
-              : ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  itemCount: items.length + 1,
-                  itemBuilder: (ctx, i) {
-                    if (i == 0) {
-                      return const Padding(
-                        padding: EdgeInsets.fromLTRB(12, 10, 12, 6),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'LEAVE REQUESTS',
-                              style: AppTypography.metricLabel,
-                            ),
-                            Text(
-                              'Swipe or tap for details',
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w600,
-                                color: AppSemanticColors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
+              : NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    if (_leavesHasMore &&
+                        !_loadingMoreLeaves &&
+                        notification.metrics.pixels >=
+                            notification.metrics.maxScrollExtent - 180) {
+                      _loadMemberLeaves(reset: false);
                     }
-                    return _buildLeaveRow(items[i - 1]);
+                    return false;
                   },
+                  child: ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    itemCount: items.length + 1 + (_loadingMoreLeaves ? 1 : 0),
+                    itemBuilder: (ctx, i) {
+                      if (i == 0) {
+                        return const Padding(
+                          padding: EdgeInsets.fromLTRB(12, 10, 12, 6),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'LEAVE REQUESTS',
+                                style: AppTypography.metricLabel,
+                              ),
+                              Text(
+                                'Swipe or tap for details',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppSemanticColors.textMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
+                      if (i > items.length) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          child: Center(
+                            child: CupertinoActivityIndicator(radius: 11),
+                          ),
+                        );
+                      }
+                      return _buildLeaveRow(items[i - 1]);
+                    },
+                  ),
                 ),
         ),
       ],

@@ -22,14 +22,31 @@ class MobileTodosScreen extends StatefulWidget {
 
 class _MobileTodosScreenState extends State<MobileTodosScreen>
     with SingleTickerProviderStateMixin {
+  static const int _pageSize = 20;
+
   late final TabController _tab;
   final _reasonController = TextEditingController();
 
-  bool _loading = true;
-  String? _error;
-  List<TodoItem> _remoteAttendanceTodos = [];
+  // Filter: pending | approved | rejected
+  String _statusFilter = 'pending';
+
+  // Remote Attendance tab pagination state
+  bool _loadingRemote = true;
+  bool _loadingMoreRemote = false;
+  String? _remoteError;
+  List<TodoItem> _remoteTodos = [];
+  int _remotePage = 1;
+  bool _remoteHasMore = false;
+  int _remotePendingTotal = 0;
+
+  // Others tab pagination state
+  bool _loadingOthers = true;
+  bool _loadingMoreOthers = false;
+  String? _othersError;
   List<TodoItem> _otherTodos = [];
-  String _statusFilter = 'pending'; // pending | completed | all
+  int _othersPage = 1;
+  bool _othersHasMore = false;
+  int _othersPendingTotal = 0;
 
   Color get _brand => HRColors.brandPrimary;
 
@@ -40,7 +57,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
     _tab.addListener(() {
       if (mounted) setState(() {});
     });
-    _load();
+    _loadBothTabs();
   }
 
   @override
@@ -51,43 +68,112 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
   }
 
   // ---------------------------------------------------------------------------
-  // Data Loading
+  // Server-Side Filtered & Paginated Data Loading
   // ---------------------------------------------------------------------------
 
-  Future<void> _load() async {
+  Future<void> _loadBothTabs() async {
+    await Future.wait([
+      _fetchRemoteTodos(reset: true),
+      _fetchOtherTodos(reset: true),
+    ]);
+  }
+
+  Future<void> _fetchRemoteTodos({required bool reset}) async {
     if (!mounted) return;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final results = await APIService().getTodos(approvableByMe: true);
-      if (!mounted) return;
-      final remote = results.where((e) => e.type == 'remote_attendance').toList()
-        ..sort((a, b) => _sortTs(b).compareTo(_sortTs(a)));
-      final others = results.where((e) => e.type != 'remote_attendance').toList()
-        ..sort((a, b) => _sortTs(b).compareTo(_sortTs(a)));
+    if (reset) {
       setState(() {
-        _remoteAttendanceTodos = remote;
-        _otherTodos = others;
-        _loading = false;
+        _loadingRemote = true;
+        _remoteError = null;
+        _remotePage = 1;
+      });
+    } else {
+      if (_loadingMoreRemote || !_remoteHasMore) return;
+      setState(() => _loadingMoreRemote = true);
+    }
+
+    final nextPage = reset ? 1 : _remotePage + 1;
+    try {
+      final res = await APIService().getTodosPaginated(
+        type: 'remote_attendance',
+        status: _statusFilter,
+        page: nextPage,
+        limit: _pageSize,
+        approvableByMe: _statusFilter == 'pending' ? true : null,
+        approvedByMe: _statusFilter == 'approved' ? true : null,
+        rejectedByMe: _statusFilter == 'rejected' ? true : null,
+      );
+      if (!mounted) return;
+      setState(() {
+        _remoteTodos = reset ? res.todos : [..._remoteTodos, ...res.todos];
+        _remotePage = res.page;
+        _remoteHasMore = res.hasMore;
+        if (_statusFilter == 'pending') {
+          _remotePendingTotal = res.total;
+        }
+        _loadingRemote = false;
+        _loadingMoreRemote = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = DesignConfig.getFriendlyErrorMessage(context, e);
-        _loading = false;
+        if (reset) _remoteError = DesignConfig.getFriendlyErrorMessage(context, e);
+        _loadingRemote = false;
+        _loadingMoreRemote = false;
       });
     }
   }
 
-  int _sortTs(TodoItem item) =>
-      _extractDateTime(item)?.millisecondsSinceEpoch ?? 0;
+  Future<void> _fetchOtherTodos({required bool reset}) async {
+    if (!mounted) return;
+    if (reset) {
+      setState(() {
+        _loadingOthers = true;
+        _othersError = null;
+        _othersPage = 1;
+      });
+    } else {
+      if (_loadingMoreOthers || !_othersHasMore) return;
+      setState(() => _loadingMoreOthers = true);
+    }
+
+    final nextPage = reset ? 1 : _othersPage + 1;
+    try {
+      final res = await APIService().getTodosPaginated(
+        status: _statusFilter,
+        page: nextPage,
+        limit: _pageSize,
+        approvableByMe: _statusFilter == 'pending' ? true : null,
+        approvedByMe: _statusFilter == 'approved' ? true : null,
+        rejectedByMe: _statusFilter == 'rejected' ? true : null,
+      );
+      if (!mounted) return;
+      final nonRemote =
+          res.todos.where((e) => e.type != 'remote_attendance').toList();
+      setState(() {
+        _otherTodos = reset ? nonRemote : [..._otherTodos, ...nonRemote];
+        _othersPage = res.page;
+        _othersHasMore = res.hasMore;
+        if (_statusFilter == 'pending') {
+          _othersPendingTotal = _otherTodos.length;
+        }
+        _loadingOthers = false;
+        _loadingMoreOthers = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        if (reset) _othersError = DesignConfig.getFriendlyErrorMessage(context, e);
+        _loadingOthers = false;
+        _loadingMoreOthers = false;
+      });
+    }
+  }
 
   DateTime? _extractDateTime(TodoItem item) {
     final checked = item.payload?['checked_at'];
     if (checked is num) {
-      final ms = checked <= 9999999999 ? (checked * 1000).toInt() : checked.toInt();
+      final ms =
+          checked <= 9999999999 ? (checked * 1000).toInt() : checked.toInt();
       return DateTime.fromMillisecondsSinceEpoch(ms);
     }
     if (checked is String) {
@@ -128,7 +214,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
           AppLocalizations.of(context)!.todoApproveSuccess,
           background: AppSemanticColors.success,
         );
-        await _load();
+        await _loadBothTabs();
       } else {
         DesignConfig.showTopToast(
           context,
@@ -184,7 +270,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
           AppLocalizations.of(context)!.todoRejectSuccess,
           background: AppSemanticColors.warningDark,
         );
-        await _load();
+        await _loadBothTabs();
       } else {
         DesignConfig.showTopToast(
           context,
@@ -234,7 +320,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
   }
 
   // ---------------------------------------------------------------------------
-  // Modal Bottom Sheets (Confirm Approve, Confirm Reject, Structured Details)
+  // Modal Bottom Sheets
   // ---------------------------------------------------------------------------
 
   Future<bool?> _showApproveSheet(TodoItem item) {
@@ -494,18 +580,24 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
 
     final empName = item.user?.name ?? 'Employee';
     final epf = item.user?.epfPretty ?? '';
-    final canAct = !item.completed && !item.waitingForPreviousStage;
+    final isRejected = item.rejected || item.status == 'rejected';
+    final isApproved = !isRejected && (item.completed || item.status == 'approved');
+    final canAct = !isRejected && !isApproved && !item.waitingForPreviousStage;
 
-    final statusColor = item.completed
-        ? AppSemanticColors.success
-        : (item.waitingForPreviousStage
-            ? AppSemanticColors.danger
-            : AppSemanticColors.warning);
-    final statusLabel = item.completed
-        ? l10n.completedLabel
-        : (item.waitingForPreviousStage
-            ? l10n.todoWaitingForPreviousStage
-            : l10n.todoPending);
+    final statusColor = isRejected
+        ? AppSemanticColors.danger
+        : (isApproved
+            ? AppSemanticColors.success
+            : (item.waitingForPreviousStage
+                ? AppSemanticColors.danger
+                : AppSemanticColors.warning));
+    final statusLabel = isRejected
+        ? 'Rejected'
+        : (isApproved
+            ? 'Approved'
+            : (item.waitingForPreviousStage
+                ? l10n.todoWaitingForPreviousStage
+                : l10n.todoPending));
 
     final rawLat = item.payload?['lat'] ?? item.payload?['latitude'];
     final rawLng = item.payload?['lng'] ?? item.payload?['longitude'];
@@ -534,7 +626,6 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
               Row(
                 children: [
                   Container(
@@ -570,7 +661,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                   AppStatusPill(
                     label: statusLabel,
                     color: statusColor,
-                    showDot: !item.completed,
+                    showDot: canAct,
                   ),
                 ],
               ),
@@ -616,6 +707,46 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                   ],
                 ),
               ),
+
+              if (isRejected &&
+                  item.rejectionReason != null &&
+                  item.rejectionReason!.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppSemanticColors.absentBg,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(
+                      color: AppSemanticColors.danger.withOpacity(0.28),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'REJECTION REASON',
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          color: AppSemanticColors.absentStrong,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        item.rejectionReason!,
+                        style: AppTypography.body.copyWith(
+                          color: AppSemanticColors.absentStrong,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
 
               if (isRemote && lat != null && lng != null) ...[
                 const SizedBox(height: 10),
@@ -760,7 +891,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
   }
 
   // ---------------------------------------------------------------------------
-  // Unified Flat List Row (Same Anatomy as My Team!)
+  // Unified Flat List Row
   // ---------------------------------------------------------------------------
 
   IconData _todoTypeIcon(String type) {
@@ -784,17 +915,23 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
   Widget _buildTodoRow(TodoItem item) {
     final l10n = AppLocalizations.of(context)!;
     final isRemote = item.type == 'remote_attendance';
-    final canAct = !item.completed && !item.waitingForPreviousStage;
-    final railColor = item.completed
-        ? AppSemanticColors.success
-        : (item.waitingForPreviousStage
-            ? AppSemanticColors.danger
-            : AppSemanticColors.warning);
+    final isRejected = item.rejected || item.status == 'rejected';
+    final isApproved = !isRejected && (item.completed || item.status == 'approved');
+    final canAct = !isRejected && !isApproved && !item.waitingForPreviousStage;
+
+    final railColor = isRejected
+        ? AppSemanticColors.danger
+        : (isApproved
+            ? AppSemanticColors.success
+            : (item.waitingForPreviousStage
+                ? AppSemanticColors.danger
+                : AppSemanticColors.warning));
 
     final empName = item.user?.name ?? 'Unknown User';
     final epf = item.user?.epfPretty ?? '';
     final dt = _extractDateTime(item);
-    final dtCompact = dt != null ? DateFormat('dd MMM · hh:mm a').format(dt) : '-';
+    final dtCompact =
+        dt != null ? DateFormat('dd MMM · hh:mm a').format(dt) : '-';
 
     final punchRaw = (item.payload?['type'] ?? '').toString().toUpperCase();
     final isOut = punchRaw.contains('OUT');
@@ -803,11 +940,13 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
         .toString()
         .trim();
 
-    final statusLabel = item.completed
-        ? l10n.completedLabel
-        : (item.waitingForPreviousStage
-            ? l10n.todoWaitingForPreviousStage
-            : l10n.todoPending);
+    final statusLabel = isRejected
+        ? 'Rejected'
+        : (isApproved
+            ? 'Approved'
+            : (item.waitingForPreviousStage
+                ? l10n.todoWaitingForPreviousStage
+                : l10n.todoPending));
 
     return Slidable(
       key: ValueKey('todo_${item.id}'),
@@ -889,23 +1028,29 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                           width: 40,
                           height: 40,
                           decoration: BoxDecoration(
-                            color: item.completed
-                                ? AppSemanticColors.presentBg
-                                : (isRemote
-                                    ? AppSemanticColors.lateBg
-                                    : _brand.withOpacity(0.10)),
+                            color: isRejected
+                                ? AppSemanticColors.absentBg
+                                : (isApproved
+                                    ? AppSemanticColors.presentBg
+                                    : (isRemote
+                                        ? AppSemanticColors.lateBg
+                                        : _brand.withOpacity(0.10))),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(
-                            item.completed
-                                ? Icons.check_rounded
-                                : _todoTypeIcon(item.type),
+                            isRejected
+                                ? Icons.close_rounded
+                                : (isApproved
+                                    ? Icons.check_rounded
+                                    : _todoTypeIcon(item.type)),
                             size: 19,
-                            color: item.completed
-                                ? AppSemanticColors.presentStrong
-                                : (isRemote
-                                    ? AppSemanticColors.warningDark
-                                    : _brand),
+                            color: isRejected
+                                ? AppSemanticColors.absentStrong
+                                : (isApproved
+                                    ? AppSemanticColors.presentStrong
+                                    : (isRemote
+                                        ? AppSemanticColors.warningDark
+                                        : _brand)),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -993,7 +1138,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                           crossAxisAlignment: CrossAxisAlignment.end,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            if (isRemote && !item.completed)
+                            if (isRemote && canAct)
                               AppStatusPill(
                                 label: punchLabel,
                                 color: isOut
@@ -1005,7 +1150,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                               AppStatusPill(
                                 label: statusLabel,
                                 color: railColor,
-                                showDot: !item.completed,
+                                showDot: canAct,
                                 fontSize: 10.5,
                               ),
                             if (canAct) ...[
@@ -1071,83 +1216,110 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
     );
   }
 
-  Widget _buildTabList(List<TodoItem> source, {required bool isRemote}) {
-    final pendingCnt = source.where((e) => !e.completed).length;
-    final completedCnt = source.where((e) => e.completed).length;
-    final items = source.where((e) {
-      if (_statusFilter == 'pending') return !e.completed;
-      if (_statusFilter == 'completed') return e.completed;
-      return true;
-    }).toList();
+  Widget _buildTabList({
+    required bool loading,
+    required bool loadingMore,
+    required bool hasMore,
+    required String? error,
+    required List<TodoItem> items,
+    required bool isRemote,
+    required Future<void> Function() onRefresh,
+    required VoidCallback onLoadMore,
+  }) {
+    if (loading) return _buildTodosSkeleton();
+    if (error != null) {
+      return DesignConfig.buildErrorState(
+        context,
+        message: error,
+        onRetry: onRefresh,
+      );
+    }
 
-    return Column(
-      children: [
-        const SizedBox(height: 6),
-        AppFilterChipBar(
-          selectedId: _statusFilter,
-          activeColor: AppSemanticColors.textDark,
-          onSelected: (id) => setState(() => _statusFilter = id),
-          options: [
-            AppFilterOption(id: 'pending', label: 'Pending ($pendingCnt)'),
-            AppFilterOption(id: 'completed', label: 'Completed ($completedCnt)'),
-            AppFilterOption(id: 'all', label: 'All (${source.length})'),
+    if (items.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: onRefresh,
+        child: ListView(
+          children: [
+            SizedBox(height: MediaQuery.of(context).size.height * 0.22),
+            Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.check_circle_outline_rounded,
+                    size: 44,
+                    color: AppSemanticColors.textMuted,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    AppLocalizations.of(context)!.noRecords,
+                    style: AppTypography.bodyMuted,
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
-        const Divider(height: 1, thickness: 1, color: AppSemanticColors.divider),
-        Expanded(
-          child: items.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.check_circle_outline_rounded,
-                        size: 44,
+      );
+    }
+
+    final sectionLabel = _statusFilter == 'approved'
+        ? 'APPROVED BY YOU'
+        : (_statusFilter == 'rejected'
+            ? 'REJECTED BY YOU'
+            : 'NEEDS YOUR APPROVAL');
+
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (hasMore &&
+              !loadingMore &&
+              notification.metrics.pixels >=
+                  notification.metrics.maxScrollExtent - 180) {
+            onLoadMore();
+          }
+          return false;
+        },
+        child: ListView.builder(
+          padding: const EdgeInsets.only(bottom: 24),
+          itemCount: items.length + 1 + (loadingMore ? 1 : 0),
+          itemBuilder: (ctx, i) {
+            if (i == 0) {
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(sectionLabel, style: AppTypography.metricLabel),
+                    Text(
+                      isRemote
+                          ? (_statusFilter == 'pending'
+                              ? 'Swipe or tap for map'
+                              : 'Tap for details')
+                          : (_statusFilter == 'pending'
+                              ? 'Swipe or tap for details'
+                              : 'Tap for details'),
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
                         color: AppSemanticColors.textMuted,
                       ),
-                      const SizedBox(height: 10),
-                      Text(
-                        AppLocalizations.of(context)!.noRecords,
-                        style: AppTypography.bodyMuted,
-                      ),
-                    ],
-                  ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  itemCount: items.length + 1,
-                  itemBuilder: (ctx, i) {
-                    if (i == 0) {
-                      return Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              _statusFilter == 'completed'
-                                  ? 'COMPLETED'
-                                  : 'NEEDS YOUR APPROVAL',
-                              style: AppTypography.metricLabel,
-                            ),
-                            Text(
-                              isRemote
-                                  ? 'Swipe or tap for map'
-                                  : 'Swipe or tap for details',
-                              style: const TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w600,
-                                color: AppSemanticColors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-                    return _buildTodoRow(items[i - 1]);
-                  },
+                    ),
+                  ],
                 ),
+              );
+            }
+            if (i > items.length) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Center(child: CupertinoActivityIndicator(radius: 11)),
+              );
+            }
+            return _buildTodoRow(items[i - 1]);
+          },
         ),
-      ],
+      ),
     );
   }
 
@@ -1158,10 +1330,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final remotePending =
-        _remoteAttendanceTodos.where((e) => !e.completed).length;
-    final otherPending = _otherTodos.where((e) => !e.completed).length;
-    final totalPending = remotePending + otherPending;
+    final totalPending = _remotePendingTotal + _othersPendingTotal;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -1212,7 +1381,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                         style: AppTypography.pageTitle,
                       ),
                     ),
-                    if (!_loading && totalPending > 0)
+                    if (!_loadingRemote && totalPending > 0)
                       AppStatusPill(
                         label: '$totalPending Pending',
                         color: AppSemanticColors.warning,
@@ -1222,7 +1391,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                 ),
               ),
 
-              // Segmented Tabs with live pending counters
+              // Segmented Tabs
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.gutter,
@@ -1239,49 +1408,68 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                       _segmentedTab(
                         index: 0,
                         label: l10n.todoTabRemoteAttendance,
-                        badgeCount: remotePending,
+                        badgeCount: _remotePendingTotal,
                       ),
                       _segmentedTab(
                         index: 1,
                         label: l10n.todoTabOthers,
-                        badgeCount: otherPending,
+                        badgeCount: _othersPendingTotal,
                       ),
                     ],
                   ),
                 ),
               ),
 
-              const SizedBox(height: 4),
+              const SizedBox(height: 8),
+
+              // Server-side Status Filter Chips (Pending | Approved | Rejected)
+              AppFilterChipBar(
+                selectedId: _statusFilter,
+                activeColor: AppSemanticColors.textDark,
+                onSelected: (id) {
+                  if (_statusFilter == id) return;
+                  setState(() => _statusFilter = id);
+                  _loadBothTabs();
+                },
+                options: const [
+                  AppFilterOption(id: 'pending', label: 'Pending'),
+                  AppFilterOption(id: 'approved', label: 'Approved'),
+                  AppFilterOption(id: 'rejected', label: 'Rejected'),
+                ],
+              ),
+              const Divider(
+                height: 1,
+                thickness: 1,
+                color: AppSemanticColors.divider,
+              ),
 
               // Body
               Expanded(
-                child: _loading
-                    ? _buildTodosSkeleton()
-                    : (_error != null
-                        ? DesignConfig.buildErrorState(
-                            context,
-                            message: _error!,
-                            onRetry: _load,
-                          )
-                        : TabBarView(
-                            controller: _tab,
-                            children: [
-                              RefreshIndicator(
-                                onRefresh: _load,
-                                child: _buildTabList(
-                                  _remoteAttendanceTodos,
-                                  isRemote: true,
-                                ),
-                              ),
-                              RefreshIndicator(
-                                onRefresh: _load,
-                                child: _buildTabList(
-                                  _otherTodos,
-                                  isRemote: false,
-                                ),
-                              ),
-                            ],
-                          )),
+                child: TabBarView(
+                  controller: _tab,
+                  children: [
+                    _buildTabList(
+                      loading: _loadingRemote,
+                      loadingMore: _loadingMoreRemote,
+                      hasMore: _remoteHasMore,
+                      error: _remoteError,
+                      items: _remoteTodos,
+                      isRemote: true,
+                      onRefresh: () => _fetchRemoteTodos(reset: true),
+                      onLoadMore: () => _fetchRemoteTodos(reset: false),
+                    ),
+                    _buildTabList(
+                      loading: _loadingOthers,
+                      loadingMore: _loadingMoreOthers,
+                      hasMore: _othersHasMore,
+                      error: _othersError,
+                      items: _otherTodos,
+                      isRemote: false,
+                      onRefresh: () => _fetchOtherTodos(reset: true),
+                      onLoadMore: () => _fetchOtherTodos(reset: false),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

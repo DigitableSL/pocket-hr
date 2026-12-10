@@ -28,12 +28,33 @@ class TodoUser {
   }
 }
 
+class PaginatedTodosResult {
+  final List<TodoItem> todos;
+  final int page;
+  final int limit;
+  final int total;
+  final int pages;
+  final bool hasMore;
+
+  const PaginatedTodosResult({
+    required this.todos,
+    required this.page,
+    required this.limit,
+    required this.total,
+    required this.pages,
+    required this.hasMore,
+  });
+}
+
 class TodoItem {
   final String id;
   final String title;
   final String type;
   final String zone;
   final bool completed;
+  final bool rejected;
+  final String status; // pending | approved | rejected
+  final String? rejectionReason;
   final TodoUser? user;
   final TodoUser? by;
   final int? cts; // Created timestamp
@@ -49,6 +70,9 @@ class TodoItem {
     required this.type,
     required this.zone,
     required this.completed,
+    this.rejected = false,
+    this.status = 'pending',
+    this.rejectionReason,
     this.user,
     this.by,
     this.cts,
@@ -65,12 +89,36 @@ class TodoItem {
     final payloadJson = json['payload'];
     final metaJson = json['meta'];
 
+    final bool isCompleted = json['completed'] == true;
+    final String rawStatus = (json['status'] ?? '').toString().trim().toLowerCase();
+    final bool isRejected = json['rejected'] == true ||
+        rawStatus == 'rejected' ||
+        (metaJson is Map && metaJson['rejected'] == true);
+
+    final String resolvedStatus = isRejected
+        ? 'rejected'
+        : ((isCompleted || rawStatus == 'approved' || rawStatus == 'completed')
+            ? 'approved'
+            : 'pending');
+
+    String? rejReason;
+    final dynamic rawRej = json['rejection_reason'] ??
+        json['rejectionReason'] ??
+        (metaJson is Map ? (metaJson['rejection_reason'] ?? metaJson['reason']) : null) ??
+        (payloadJson is Map ? payloadJson['rejection_reason'] : null);
+    if (rawRej != null && rawRej.toString().trim().isNotEmpty) {
+      rejReason = rawRej.toString().trim();
+    }
+
     return TodoItem(
       id: (json['_id'] ?? json['id'] ?? '').toString(),
       title: (json['title'] ?? json['name'] ?? '').toString(),
       type: (json['type'] ?? '').toString(),
       zone: (json['zone'] ?? '').toString(),
-      completed: json['completed'] == true,
+      completed: isCompleted || isRejected,
+      rejected: isRejected,
+      status: resolvedStatus,
+      rejectionReason: rejReason,
       user: userJson is Map ? TodoUser.fromJson(Map<String, dynamic>.from(userJson)) : null,
       by: byJson is Map ? TodoUser.fromJson(Map<String, dynamic>.from(byJson)) : null,
       cts: json['cts'] is num ? (json['cts'] as num).toInt() : null,

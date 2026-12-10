@@ -499,13 +499,47 @@ class APIService {
   }
 
   Future<List<TodoItem>> getTodos({required bool approvableByMe}) async {
+    final res = await getTodosPaginated(
+      approvableByMe: approvableByMe,
+      limit: 100,
+    );
+    return res.todos;
+  }
+
+  Future<PaginatedTodosResult> getTodosPaginated({
+    String? type,
+    String? status,
+    int page = 1,
+    int limit = 20,
+    String? userId,
+    String? fromDate,
+    String? toDate,
+    bool? approvableByMe,
+    bool? approvedByMe,
+    bool? rejectedByMe,
+    bool? triggeredByMe,
+    bool? myTeam,
+  }) async {
     try {
       await storage.ready;
       await _ensureValidToken();
       final url = '$baseUrl/todos';
-      final uri = await _uriWithTenant(url, {
-        'approvableByMe': approvableByMe.toString(),
-      });
+      final params = <String, String>{
+        'page': page.toString(),
+        'limit': limit.toString(),
+      };
+      if (type != null && type.isNotEmpty) params['type'] = type;
+      if (status != null && status.isNotEmpty) params['status'] = status;
+      if (userId != null && userId.isNotEmpty) params['user'] = userId;
+      if (fromDate != null && fromDate.isNotEmpty) params['fromDate'] = fromDate;
+      if (toDate != null && toDate.isNotEmpty) params['toDate'] = toDate;
+      if (approvableByMe == true) params['approvableByMe'] = 'true';
+      if (approvedByMe == true) params['approvedByMe'] = 'true';
+      if (rejectedByMe == true) params['rejectedByMe'] = 'true';
+      if (triggeredByMe == true) params['triggeredByMe'] = 'true';
+      if (myTeam == true) params['myTeam'] = 'true';
+
+      final uri = await _uriWithTenant(url, params);
       final accessToken = SecureTokenService.getAccessTokenSync();
       final oauthToken = SecureTokenService.getOauthTokenSync();
 
@@ -519,20 +553,18 @@ class APIService {
       if (oauthToken.isNotEmpty) {
         headers['Oauth-Token'] = oauthToken;
       }
-      
+
       final tenant = await _resolveTenant();
       if (tenant != null && tenant.isNotEmpty) {
         headers['Tenant'] = tenant;
       }
 
       debugPrint('[TODOS] GET $uri');
-      debugPrint('[TODOS] headers => $headers');
 
       final response = await http
           .get(uri, headers: headers)
           .timeout(const Duration(seconds: 15));
       debugPrint('[TODOS] status=${response.statusCode}');
-      debugPrint('[TODOS] response.body=${response.body}');
 
       if (response.statusCode < 200 || response.statusCode >= 300) {
         String errMsg = 'Failed to load todos (Status: ${response.statusCode})';
@@ -547,24 +579,54 @@ class APIService {
 
       final decoded = json.decode(response.body);
       List<dynamic> itemsList = [];
+      Map<String, dynamic>? pagMap;
       if (decoded is List) {
         itemsList = decoded;
       } else if (decoded is Map) {
-        final nestedData = decoded['data'] ?? decoded['result'] ?? decoded['todos'] ?? decoded['items'];
+        if (decoded['pagination'] is Map) {
+          pagMap = Map<String, dynamic>.from(decoded['pagination'] as Map);
+        }
+        final nestedData =
+            decoded['data'] ?? decoded['result'] ?? decoded['todos'] ?? decoded['items'];
         if (nestedData is List) {
           itemsList = nestedData;
         } else if (nestedData is Map) {
-          final subData = nestedData['data'] ?? nestedData['result'] ?? nestedData['items'] ?? nestedData['todos'];
+          if (nestedData['pagination'] is Map) {
+            pagMap = Map<String, dynamic>.from(nestedData['pagination'] as Map);
+          }
+          final subData = nestedData['todos'] ??
+              nestedData['data'] ??
+              nestedData['result'] ??
+              nestedData['items'];
           if (subData is List) {
             itemsList = subData;
           }
         }
       }
 
-      return itemsList
+      final todos = itemsList
           .whereType<Map>()
           .map((e) => TodoItem.fromJson(Map<String, dynamic>.from(e)))
           .toList();
+
+      int toInt(dynamic v, int fb) =>
+          v is num ? v.toInt() : (int.tryParse('$v') ?? fb);
+
+      final resPage = toInt(pagMap?['page'], page);
+      final resLimit = toInt(pagMap?['limit'], limit);
+      final resTotal = toInt(pagMap?['total'], todos.length);
+      final resPages = toInt(pagMap?['pages'], 1);
+      final resHasMore = pagMap?['hasMore'] == true ||
+          (pagMap == null ? false : resPage < resPages);
+
+      return PaginatedTodosResult(
+        todos: todos,
+        page: resPage,
+        limit: resLimit,
+        total: resTotal,
+        pages: resPages,
+        hasMore: resHasMore,
+      );
     } catch (e, st) {
       debugPrint('[TODOS] ERROR => $e');
       debugPrint(st.toString());
@@ -2180,18 +2242,45 @@ class APIService {
     return _handleApiResponse(response, 'getMyTeam');
   }
 
-  Future<Map<String, dynamic>> getTeamMemberLeaves(String userId) async {
+  Future<Map<String, dynamic>> getTeamMemberLeaves(
+    String userId, {
+    String? status,
+    String? type,
+    String? search,
+    String? startDate,
+    String? endDate,
+    int? page,
+    int? limit,
+  }) async {
     await storage.ready;
+    await _ensureValidToken();
     final accessToken = SecureTokenService.getAccessTokenSync();
-    final tenant = storage.getItem('tenant')?.toString() ?? '';
+    final tenant = await _resolveTenant() ?? storage.getItem('tenant')?.toString() ?? '';
 
-    final url = '${baseUrl}/teams/my-team/leaves?tenant=$tenant';
+    final params = <String, String>{};
+    if (tenant.isNotEmpty) params['tenant'] = tenant;
+    if (userId.isNotEmpty) params['userId'] = userId;
+    if (status != null && status.isNotEmpty && status != 'all') {
+      params['status'] = status;
+    }
+    if (type != null && type.isNotEmpty && type != 'all') {
+      params['type'] = type;
+    }
+    if (search != null && search.isNotEmpty) params['search'] = search;
+    if (startDate != null && startDate.isNotEmpty) params['startDate'] = startDate;
+    if (endDate != null && endDate.isNotEmpty) params['endDate'] = endDate;
+    if (page != null) params['page'] = page.toString();
+    if (limit != null) params['limit'] = limit.toString();
+
+    final uri = Uri.parse('$baseUrl/teams/my-team/leaves')
+        .replace(queryParameters: params);
 
     final response = await http.get(
-      Uri.parse(url),
+      uri,
       headers: {
         'Accept': 'application/json',
         'Authorization': 'Bearer $accessToken',
+        if (tenant.isNotEmpty) 'Tenant': tenant,
       },
     );
 
