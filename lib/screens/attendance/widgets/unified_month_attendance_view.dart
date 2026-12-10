@@ -1,6 +1,7 @@
 import 'package:cn_pocket_hr/api/api_service.dart';
 import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
+import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:cn_pocket_hr/models/hr/attendance_model.dart';
 import 'package:cn_pocket_hr/models/hr/leave_model.dart';
 import 'package:cn_pocket_hr/models/hr/mobile_summary_model.dart';
@@ -557,27 +558,28 @@ class _UnifiedMonthAttendanceViewState
     final String lateHoursText =
         '${(totalLateMinutes / 60.0).toStringAsFixed(1)}h';
 
+    final l10n = AppLocalizations.of(context)!;
     return AppKpiStrip(
       backgroundColor: brandLight,
       items: [
         AppKpiItem(
-          label: 'PRESENT',
+          label: l10n.present,
           value: '$presentCount',
           valueColor: AppSemanticColors.presentStrong,
         ),
         AppKpiItem(
-          label: 'LATE IN',
+          label: l10n.lateInHeader,
           value: lateInCount.toString().padLeft(2, '0'),
           valueColor: AppSemanticColors.textGrey,
         ),
         AppKpiItem(
-          label: 'WORKED',
+          label: l10n.workedHeader,
           value: workedText,
           valueColor: brandPrimary,
           flex: 2,
         ),
         AppKpiItem(
-          label: 'LATE',
+          label: l10n.lateHeader,
           value: lateHoursText,
           valueColor: AppSemanticColors.late,
         ),
@@ -589,13 +591,15 @@ class _UnifiedMonthAttendanceViewState
     required Color brandPrimary,
     required int pendingCount,
   }) {
+    final l10n = AppLocalizations.of(context)!;
     final options = <AppFilterOption>[
-      const AppFilterOption(id: 'all', label: 'All Days'),
-      const AppFilterOption(id: 'present', label: 'Present'),
-      const AppFilterOption(id: 'leave', label: 'Leaves'),
-      const AppFilterOption(id: 'absent', label: 'Absent'),
+      AppFilterOption(id: 'all', label: l10n.allDaysLabel),
+      AppFilterOption(id: 'present', label: l10n.presentLabel),
+      AppFilterOption(id: 'leave', label: l10n.teamLeavesText),
+      AppFilterOption(id: 'absent', label: l10n.absentLabel),
       if (pendingCount > 0)
-        AppFilterOption(id: 'pending', label: 'Pending ($pendingCount)'),
+        AppFilterOption(
+            id: 'pending', label: '${l10n.pendingLabel} ($pendingCount)'),
     ];
 
     return AppFilterChipBar(

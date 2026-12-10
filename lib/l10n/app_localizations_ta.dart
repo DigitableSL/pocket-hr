@@ -1237,4 +1237,91 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get otpResentSuccess => 'OTP மீண்டும் வெற்றிகரமாக அனுப்பப்பட்டது!';
+
+  @override
+  String get approvedLabel => 'அனுமதிக்கப்பட்டது';
+
+  @override
+  String get rejectedLabel => 'நிராகரிக்கப்பட்டது';
+
+  @override
+  String get dismissLabel => 'மூடு';
+
+  @override
+  String get connectionFailedTitle => 'இணைப்பு தோல்வியடைந்தது';
+
+  @override
+  String get offlineActionMessage => 'இந்தச் செயலுக்கு இணைய இணைப்பு தேவை. உங்கள் Wi-Fi அல்லது மொபைல் டேட்டாவைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get openLocationInMaps => 'வரைபடத்தில் இடத்தைத் திற';
+
+  @override
+  String get rejectionReasonLabel => 'நிராகரிப்பு காரணம்';
+
+  @override
+  String get rejectReasonPlaceholder => 'இந்தக் கோரிக்கை நிராகரிக்கப்பட்ட காரணத்தைச் சுருக்கமாகக் குறிப்பிடவும்...';
+
+  @override
+  String get employeeNoteLabel => 'பணியாளர் குறிப்பு';
+
+  @override
+  String get appliedOnLabel => 'விண்ணப்பித்த தேதி';
+
+  @override
+  String get annualLeftLabel => 'மீதமுள்ள வருடாந்திர';
+
+  @override
+  String get casualLeftLabel => 'மீதமுள்ள தற்காலிக';
+
+  @override
+  String get medicalLeftLabel => 'மீதமுள்ள மருத்துவ';
+
+  @override
+  String get leaveRequestsHeader => 'விடுப்பு கோரிக்கைகள்';
+
+  @override
+  String get pendingRemotePunchesHeader => 'நிலுவையில் உள்ள தொலைநிலை வருகைகள்';
+
+  @override
+  String get attendanceLogHeader => 'வருகைப் பதிவு';
+
+  @override
+  String get searchMemberHint => 'பெயர் அல்லது EPF எண்ணால் தேடுங்கள்...';
+
+  @override
+  String get swipeOrTapForDetails => 'விவரங்களுக்கு ஸ்வைப் அல்லது தட்டவும்';
+
+  @override
+  String get swipeOrTapForMap => 'வரைபடத்திற்கு ஸ்வைப் அல்லது தட்டவும்';
+
+  @override
+  String get missingOutLabel => 'வெளியேற்றம் இல்லை';
+
+  @override
+  String get needsYourApprovalHeader => 'உங்கள் அனுமதி தேவை';
+
+  @override
+  String get approvedByYouHeader => 'நீங்கள் அனுமதித்தவை';
+
+  @override
+  String get rejectedByYouHeader => 'நீங்கள் நிராகரித்தவை';
+
+  @override
+  String get allDaysLabel => 'அனைத்து நாட்கள்';
+
+  @override
+  String get absentLabel => 'வரவில்லை';
+
+  @override
+  String get lateInHeader => 'தாமதம்';
+
+  @override
+  String get scanQrCodeTitle => 'QR குறியீட்டை ஸ்கேன் செய்';
+
+  @override
+  String get flipCameraLabel => 'கேமராவை மாற்று';
+
+  @override
+  String get qrVerifiedLabel => 'QR சரிபார்க்கப்பட்டது';
 }

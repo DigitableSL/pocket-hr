@@ -855,13 +855,13 @@ class _MobileTeamState extends State<MobileTeam>
                           FocusManager.instance.primaryFocus?.unfocus(),
                       onTapOutside: (_) =>
                           FocusManager.instance.primaryFocus?.unfocus(),
-                      decoration: const InputDecoration(
-                        hintText: 'Search by name or EPF number...',
-                        hintStyle: TextStyle(
+                      decoration: InputDecoration(
+                        hintText: AppLocalizations.of(context)!.searchMemberHint,
+                        hintStyle: const TextStyle(
                           fontSize: 13,
                           color: AppSemanticColors.textMuted,
                         ),
-                        icon: Icon(
+                        icon: const Icon(
                           Icons.search_rounded,
                           size: 18,
                           color: AppSemanticColors.textGrey,
@@ -1049,8 +1049,8 @@ class _MobileTeamState extends State<MobileTeam>
             ? AppSemanticColors.danger
             : AppSemanticColors.warning);
     final statusLabel = status == 'approved'
-        ? 'Approved'
-        : (status == 'rejected' ? 'Rejected' : l10n.pendingLabel);
+        ? l10n.approvedLabel
+        : (status == 'rejected' ? l10n.rejectedLabel : l10n.pendingLabel);
 
     final typeLabel = _leaveTypeLabel(context, (leave['type'] ?? 'casual').toString());
     final durationLabel = _leaveDurationLabel(context, leave);
@@ -1130,12 +1130,12 @@ class _MobileTeamState extends State<MobileTeam>
                     Row(
                       children: [
                         Expanded(
-                          child: _kvItem('LEAVE TYPE', typeLabel,
+                          child: _kvItem(l10n.leaveTypeLabel.toUpperCase(), typeLabel,
                               valueColor: _brand),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: _kvItem('DURATION', durationLabel),
+                          child: _kvItem(l10n.leaveDuration.toUpperCase(), durationLabel),
                         ),
                       ],
                     ),
@@ -1143,11 +1143,11 @@ class _MobileTeamState extends State<MobileTeam>
                     Row(
                       children: [
                         Expanded(
-                          child: _kvItem('DATE(S)', datesStr),
+                          child: _kvItem(l10n.leaveDates.toUpperCase(), datesStr),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: _kvItem('APPLIED ON', appliedStr),
+                          child: _kvItem(l10n.appliedOnLabel.toUpperCase(), appliedStr),
                         ),
                       ],
                     ),
@@ -1187,17 +1187,17 @@ class _MobileTeamState extends State<MobileTeam>
                         backgroundColor: AppSemanticColors.surfaceMuted,
                         items: [
                           AppKpiItem(
-                            label: 'ANNUAL LEFT',
+                            label: l10n.annualLeftLabel.toUpperCase(),
                             value: _fmtBalance(annual),
                             valueColor: _brand,
                           ),
                           AppKpiItem(
-                            label: 'CASUAL LEFT',
+                            label: l10n.casualLeftLabel.toUpperCase(),
                             value: _fmtBalance(casual),
                             valueColor: _brand,
                           ),
                           AppKpiItem(
-                            label: 'MEDICAL LEFT',
+                            label: l10n.medicalLeftLabel.toUpperCase(),
                             value: _fmtBalance(medical),
                             valueColor: _brand,
                           ),
@@ -1220,8 +1220,8 @@ class _MobileTeamState extends State<MobileTeam>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'EMPLOYEE NOTE',
+                      Text(
+                        l10n.employeeNoteLabel.toUpperCase(),
                         style: AppTypography.metricLabel,
                       ),
                       const SizedBox(height: 4),
@@ -1253,9 +1253,9 @@ class _MobileTeamState extends State<MobileTeam>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'REJECTION REASON',
-                        style: TextStyle(
+                      Text(
+                        l10n.rejectionReasonLabel.toUpperCase(),
+                        style: const TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w800,
                           color: AppSemanticColors.absentStrong,
@@ -1450,9 +1450,9 @@ class _MobileTeamState extends State<MobileTeam>
                     }
                   },
                   icon: const Icon(Icons.map_outlined, size: 17),
-                  label: const Text(
-                    'Open Location in Maps',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                  label: Text(
+                    l10n.openLocationInMaps,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppSemanticColors.textDark,
@@ -1703,10 +1703,9 @@ class _MobileTeamState extends State<MobileTeam>
                     maxLength: 300,
                     onChanged: (_) => setModalState(() {}),
                     style: AppTypography.body,
-                    decoration: const InputDecoration(
-                      hintText:
-                          'Briefly explain why this request is rejected...',
-                      hintStyle: TextStyle(
+                    decoration: InputDecoration(
+                      hintText: l10n.rejectReasonPlaceholder,
+                      hintStyle: const TextStyle(
                         fontSize: 13,
                         color: AppSemanticColors.textMuted,
                       ),
@@ -1863,8 +1862,8 @@ class _MobileTeamState extends State<MobileTeam>
             ? AppSemanticColors.danger
             : AppSemanticColors.warning);
     final statusLabel = status == 'approved'
-        ? 'Approved'
-        : (status == 'rejected' ? 'Rejected' : l10n.pendingLabel);
+        ? l10n.approvedLabel
+        : (status == 'rejected' ? l10n.rejectedLabel : l10n.pendingLabel);
 
     final typeLabel =
         _leaveTypeLabel(context, (leave['type'] ?? 'casual').toString());
@@ -2529,8 +2528,8 @@ class _MobileTeamState extends State<MobileTeam>
                           ),
                         ] else if (hasIn && !hasOut) ...[
                           const SizedBox(height: 4),
-                          const AppStatusPill(
-                            label: 'Missing Out',
+                          AppStatusPill(
+                            label: AppLocalizations.of(context)!.missingOutLabel,
                             color: AppSemanticColors.warning,
                             fontSize: 10,
                           ),
@@ -2612,11 +2611,18 @@ class _MobileTeamState extends State<MobileTeam>
             setState(() => _leaveFilter = id);
             _loadMemberLeaves(reset: true);
           },
-          options: const [
-            AppFilterOption(id: 'all', label: 'All'),
-            AppFilterOption(id: 'pending', label: 'Pending'),
-            AppFilterOption(id: 'approved', label: 'Approved'),
-            AppFilterOption(id: 'rejected', label: 'Rejected'),
+          options: [
+            AppFilterOption(
+                id: 'all', label: AppLocalizations.of(context)!.allLabel),
+            AppFilterOption(
+                id: 'pending',
+                label: AppLocalizations.of(context)!.pendingLabel),
+            AppFilterOption(
+                id: 'approved',
+                label: AppLocalizations.of(context)!.approvedLabel),
+            AppFilterOption(
+                id: 'rejected',
+                label: AppLocalizations.of(context)!.rejectedLabel),
           ],
         ),
         const Divider(height: 1, thickness: 1, color: AppSemanticColors.divider),
@@ -2654,18 +2660,19 @@ class _MobileTeamState extends State<MobileTeam>
                     itemCount: items.length + 1 + (_loadingMoreLeaves ? 1 : 0),
                     itemBuilder: (ctx, i) {
                       if (i == 0) {
-                        return const Padding(
-                          padding: EdgeInsets.fromLTRB(12, 10, 12, 6),
+                        final l10n = AppLocalizations.of(context)!;
+                        return Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'LEAVE REQUESTS',
+                                l10n.leaveRequestsHeader.toUpperCase(),
                                 style: AppTypography.metricLabel,
                               ),
                               Text(
-                                'Swipe or tap for details',
-                                style: TextStyle(
+                                l10n.swipeOrTapForDetails,
+                                style: const TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w600,
                                   color: AppSemanticColors.textMuted,
@@ -2758,8 +2765,10 @@ class _MobileTeamState extends State<MobileTeam>
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'PENDING REMOTE PUNCHES',
+                            Text(
+                              AppLocalizations.of(context)!
+                                  .pendingRemotePunchesHeader
+                                  .toUpperCase(),
                               style: AppTypography.metricLabel,
                             ),
                             AppStatusPill(
@@ -2779,8 +2788,10 @@ class _MobileTeamState extends State<MobileTeam>
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
-                              'ATTENDANCE LOG',
+                            Text(
+                              AppLocalizations.of(context)!
+                                  .attendanceLogHeader
+                                  .toUpperCase(),
                               style: AppTypography.metricLabel,
                             ),
                             Text(

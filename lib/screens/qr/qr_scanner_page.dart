@@ -515,8 +515,8 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
 
     return Scaffold(
       backgroundColor: AppSemanticColors.surface,
-      appBar: const AppFullScreenModalBar(
-        title: 'Scan QR Code',
+      appBar: AppFullScreenModalBar(
+        title: AppLocalizations.of(context)!.scanQrCodeTitle,
       ),
       body: SafeArea(
         top: false,
@@ -639,7 +639,7 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
                                   ),
                                   const SizedBox(height: 14),
                                   const Text(
-                                    'QR Verified',
+                                    AppLocalizations.of(context)!.qrVerifiedLabel,
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 18,
@@ -835,7 +835,7 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
                       const SizedBox(width: 10),
                       _scannerControlPill(
                         icon: Icons.cameraswitch_rounded,
-                        label: 'Flip Camera',
+                        label: AppLocalizations.of(context)!.flipCameraLabel,
                         active: _isFrontCamera,
                         onTap: () async {
                           try {

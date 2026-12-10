@@ -2484,6 +2484,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OTP resent successfully!'**
   String get otpResentSuccess;
+
+  /// No description provided for @approvedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get approvedLabel;
+
+  /// No description provided for @rejectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get rejectedLabel;
+
+  /// No description provided for @dismissLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismissLabel;
+
+  /// No description provided for @connectionFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection Failed'**
+  String get connectionFailedTitle;
+
+  /// No description provided for @offlineActionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This action requires an active internet connection. Please check your Wi-Fi or mobile data and try again.'**
+  String get offlineActionMessage;
+
+  /// No description provided for @openLocationInMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Location in Maps'**
+  String get openLocationInMaps;
+
+  /// No description provided for @rejectionReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejection Reason'**
+  String get rejectionReasonLabel;
+
+  /// No description provided for @rejectReasonPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Briefly explain why this request is rejected...'**
+  String get rejectReasonPlaceholder;
+
+  /// No description provided for @employeeNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee Note'**
+  String get employeeNoteLabel;
+
+  /// No description provided for @appliedOnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied On'**
+  String get appliedOnLabel;
+
+  /// No description provided for @annualLeftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual Left'**
+  String get annualLeftLabel;
+
+  /// No description provided for @casualLeftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Casual Left'**
+  String get casualLeftLabel;
+
+  /// No description provided for @medicalLeftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical Left'**
+  String get medicalLeftLabel;
+
+  /// No description provided for @leaveRequestsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave Requests'**
+  String get leaveRequestsHeader;
+
+  /// No description provided for @pendingRemotePunchesHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Remote Punches'**
+  String get pendingRemotePunchesHeader;
+
+  /// No description provided for @attendanceLogHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance Log'**
+  String get attendanceLogHeader;
+
+  /// No description provided for @searchMemberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or EPF number...'**
+  String get searchMemberHint;
+
+  /// No description provided for @swipeOrTapForDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe or tap for details'**
+  String get swipeOrTapForDetails;
+
+  /// No description provided for @swipeOrTapForMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe or tap for map'**
+  String get swipeOrTapForMap;
+
+  /// No description provided for @missingOutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing Out'**
+  String get missingOutLabel;
+
+  /// No description provided for @needsYourApprovalHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs Your Approval'**
+  String get needsYourApprovalHeader;
+
+  /// No description provided for @approvedByYouHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved By You'**
+  String get approvedByYouHeader;
+
+  /// No description provided for @rejectedByYouHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected By You'**
+  String get rejectedByYouHeader;
+
+  /// No description provided for @allDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All Days'**
+  String get allDaysLabel;
+
+  /// No description provided for @absentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get absentLabel;
+
+  /// No description provided for @lateInHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'LATE IN'**
+  String get lateInHeader;
+
+  /// No description provided for @scanQrCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR Code'**
+  String get scanQrCodeTitle;
+
+  /// No description provided for @flipCameraLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip Camera'**
+  String get flipCameraLabel;
+
+  /// No description provided for @qrVerifiedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR Verified'**
+  String get qrVerifiedLabel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

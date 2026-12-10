@@ -1,4 +1,5 @@
 import 'package:auto_size_text/auto_size_text.dart';
+import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
@@ -531,12 +532,18 @@ class AppOfflineAlert {
 
   static Future<void> show(
     BuildContext context, {
-    String title = 'No Internet Connection',
+    String? title,
     String? message,
     VoidCallback? onRetry,
   }) {
+    final l10n = AppLocalizations.of(context);
+    final resolvedTitle =
+        title ?? l10n?.noInternetConnection ?? 'No Internet Connection';
     final resolvedMessage = message ??
+        l10n?.offlineActionMessage ??
         'This action requires an active internet connection. Please check your Wi-Fi or mobile data and try again.';
+    final dismissText = l10n?.dismissLabel ?? 'Dismiss';
+    final tryAgainText = l10n?.tryAgain ?? 'Try Again';
     return AppModalSheet.show<void>(
       context: context,
       builder: (ctx) {
@@ -562,7 +569,7 @@ class AppOfflineAlert {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    title,
+                    resolvedTitle,
                     style: AppTypography.sectionTitle,
                   ),
                 ),
@@ -592,9 +599,9 @@ class AppOfflineAlert {
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 13),
                     ),
-                    child: const Text(
-                      'Dismiss',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                    child: Text(
+                      dismissText,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
                 ),
@@ -607,9 +614,9 @@ class AppOfflineAlert {
                         onRetry();
                       },
                       icon: const Icon(Icons.refresh_rounded, size: 18),
-                      label: const Text(
-                        'Try Again',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                      label: Text(
+                        tryAgainText,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppSemanticColors.warningDark,

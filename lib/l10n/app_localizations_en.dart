@@ -1237,4 +1237,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpResentSuccess => 'OTP resent successfully!';
+
+  @override
+  String get approvedLabel => 'Approved';
+
+  @override
+  String get rejectedLabel => 'Rejected';
+
+  @override
+  String get dismissLabel => 'Dismiss';
+
+  @override
+  String get connectionFailedTitle => 'Connection Failed';
+
+  @override
+  String get offlineActionMessage => 'This action requires an active internet connection. Please check your Wi-Fi or mobile data and try again.';
+
+  @override
+  String get openLocationInMaps => 'Open Location in Maps';
+
+  @override
+  String get rejectionReasonLabel => 'Rejection Reason';
+
+  @override
+  String get rejectReasonPlaceholder => 'Briefly explain why this request is rejected...';
+
+  @override
+  String get employeeNoteLabel => 'Employee Note';
+
+  @override
+  String get appliedOnLabel => 'Applied On';
+
+  @override
+  String get annualLeftLabel => 'Annual Left';
+
+  @override
+  String get casualLeftLabel => 'Casual Left';
+
+  @override
+  String get medicalLeftLabel => 'Medical Left';
+
+  @override
+  String get leaveRequestsHeader => 'Leave Requests';
+
+  @override
+  String get pendingRemotePunchesHeader => 'Pending Remote Punches';
+
+  @override
+  String get attendanceLogHeader => 'Attendance Log';
+
+  @override
+  String get searchMemberHint => 'Search by name or EPF number...';
+
+  @override
+  String get swipeOrTapForDetails => 'Swipe or tap for details';
+
+  @override
+  String get swipeOrTapForMap => 'Swipe or tap for map';
+
+  @override
+  String get missingOutLabel => 'Missing Out';
+
+  @override
+  String get needsYourApprovalHeader => 'Needs Your Approval';
+
+  @override
+  String get approvedByYouHeader => 'Approved By You';
+
+  @override
+  String get rejectedByYouHeader => 'Rejected By You';
+
+  @override
+  String get allDaysLabel => 'All Days';
+
+  @override
+  String get absentLabel => 'Absent';
+
+  @override
+  String get lateInHeader => 'LATE IN';
+
+  @override
+  String get scanQrCodeTitle => 'Scan QR Code';
+
+  @override
+  String get flipCameraLabel => 'Flip Camera';
+
+  @override
+  String get qrVerifiedLabel => 'QR Verified';
 }

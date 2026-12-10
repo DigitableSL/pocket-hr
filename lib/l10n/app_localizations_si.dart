@@ -1237,4 +1237,91 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get otpResentSuccess => 'OTP නැවත සාර්ථකව යවන ලදී!';
+
+  @override
+  String get approvedLabel => 'අනුමතයි';
+
+  @override
+  String get rejectedLabel => 'ප්‍රතික්ෂේපිතයි';
+
+  @override
+  String get dismissLabel => 'වසන්න';
+
+  @override
+  String get connectionFailedTitle => 'සම්බන්ධතාවය අසාර්ථකයි';
+
+  @override
+  String get offlineActionMessage => 'මෙම ක්‍රියාව සඳහා සක්‍රීය අන්තර්ජාල සම්බන්ධතාවයක් අවශ්‍යයි. කරුණාකර ඔබගේ Wi-Fi හෝ ජංගම දත්ත පරීක්ෂා කර නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get openLocationInMaps => 'සිතියමේ ස්ථානය විවෘත කරන්න';
+
+  @override
+  String get rejectionReasonLabel => 'ප්‍රතික්ෂේප කිරීමේ හේතුව';
+
+  @override
+  String get rejectReasonPlaceholder => 'මෙම ඉල්ලීම ප්‍රතික්ෂේප කිරීමට හේතුව කෙටියෙන් සඳහන් කරන්න...';
+
+  @override
+  String get employeeNoteLabel => 'සේවක සටහන';
+
+  @override
+  String get appliedOnLabel => 'අයදුම් කළ දිනය';
+
+  @override
+  String get annualLeftLabel => 'ඉතිරි වාර්ෂික';
+
+  @override
+  String get casualLeftLabel => 'ඉතිරි අනියම්';
+
+  @override
+  String get medicalLeftLabel => 'ඉතිරි වෛද්‍ය';
+
+  @override
+  String get leaveRequestsHeader => 'නිවාඩු ඉල්ලීම්';
+
+  @override
+  String get pendingRemotePunchesHeader => 'අනුමැතිය අපේක්ෂිත දුරස්ථ පැමිණීම්';
+
+  @override
+  String get attendanceLogHeader => 'පැමිණීමේ වාර්තාව';
+
+  @override
+  String get searchMemberHint => 'නම හෝ EPF අංකයෙන් සොයන්න...';
+
+  @override
+  String get swipeOrTapForDetails => 'විස්තර සඳහා ස්වයිප් හෝ ටැප් කරන්න';
+
+  @override
+  String get swipeOrTapForMap => 'සිතියම සඳහා ස්වයිප් හෝ ටැප් කරන්න';
+
+  @override
+  String get missingOutLabel => 'පිටවීම සටහන් නැත';
+
+  @override
+  String get needsYourApprovalHeader => 'ඔබගේ අනුමැතිය අවශ්‍යයි';
+
+  @override
+  String get approvedByYouHeader => 'ඔබ අනුමත කළ ඒවා';
+
+  @override
+  String get rejectedByYouHeader => 'ඔබ ප්‍රතික්ෂේප කළ ඒවා';
+
+  @override
+  String get allDaysLabel => 'සියලු දින';
+
+  @override
+  String get absentLabel => 'නොපැමිණි';
+
+  @override
+  String get lateInHeader => 'ප්‍රමාද';
+
+  @override
+  String get scanQrCodeTitle => 'QR කේතය ස්කෑන් කරන්න';
+
+  @override
+  String get flipCameraLabel => 'කැමරාව මාරු කරන්න';
+
+  @override
+  String get qrVerifiedLabel => 'QR තහවුරු විය';
 }

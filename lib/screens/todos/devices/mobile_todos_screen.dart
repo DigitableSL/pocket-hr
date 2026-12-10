@@ -592,9 +592,9 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                 ? AppSemanticColors.danger
                 : AppSemanticColors.warning));
     final statusLabel = isRejected
-        ? 'Rejected'
+        ? l10n.rejectedLabel
         : (isApproved
-            ? 'Approved'
+            ? l10n.approvedLabel
             : (item.waitingForPreviousStage
                 ? l10n.todoWaitingForPreviousStage
                 : l10n.todoPending));
@@ -725,9 +725,9 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'REJECTION REASON',
-                        style: TextStyle(
+                      Text(
+                        l10n.rejectionReasonLabel.toUpperCase(),
+                        style: const TextStyle(
                           fontSize: 9,
                           fontWeight: FontWeight.w800,
                           color: AppSemanticColors.absentStrong,
@@ -763,9 +763,9 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                       }
                     },
                     icon: const Icon(Icons.map_outlined, size: 17),
-                    label: const Text(
-                      'Open Location in Maps',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                    label: Text(
+                      l10n.openLocationInMaps,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppSemanticColors.textDark,
@@ -793,7 +793,10 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('DETAILS', style: AppTypography.metricLabel),
+                      Text(
+                        l10n.notificationDetailsLabel.toUpperCase(),
+                        style: AppTypography.metricLabel,
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         note,
@@ -941,9 +944,9 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
         .trim();
 
     final statusLabel = isRejected
-        ? 'Rejected'
+        ? l10n.rejectedLabel
         : (isApproved
-            ? 'Approved'
+            ? l10n.approvedLabel
             : (item.waitingForPreviousStage
                 ? l10n.todoWaitingForPreviousStage
                 : l10n.todoPending));
@@ -1263,11 +1266,12 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
       );
     }
 
+    final l10n = AppLocalizations.of(context)!;
     final sectionLabel = _statusFilter == 'approved'
-        ? 'APPROVED BY YOU'
+        ? l10n.approvedByYouHeader.toUpperCase()
         : (_statusFilter == 'rejected'
-            ? 'REJECTED BY YOU'
-            : 'NEEDS YOUR APPROVAL');
+            ? l10n.rejectedByYouHeader.toUpperCase()
+            : l10n.needsYourApprovalHeader.toUpperCase());
 
     return RefreshIndicator(
       onRefresh: onRefresh,
@@ -1295,11 +1299,11 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                     Text(
                       isRemote
                           ? (_statusFilter == 'pending'
-                              ? 'Swipe or tap for map'
-                              : 'Tap for details')
+                              ? l10n.swipeOrTapForMap
+                              : l10n.viewDetails)
                           : (_statusFilter == 'pending'
-                              ? 'Swipe or tap for details'
-                              : 'Tap for details'),
+                              ? l10n.swipeOrTapForDetails
+                              : l10n.viewDetails),
                       style: const TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
@@ -1431,10 +1435,10 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                   setState(() => _statusFilter = id);
                   _loadBothTabs();
                 },
-                options: const [
-                  AppFilterOption(id: 'pending', label: 'Pending'),
-                  AppFilterOption(id: 'approved', label: 'Approved'),
-                  AppFilterOption(id: 'rejected', label: 'Rejected'),
+                options: [
+                  AppFilterOption(id: 'pending', label: l10n.pendingLabel),
+                  AppFilterOption(id: 'approved', label: l10n.approvedLabel),
+                  AppFilterOption(id: 'rejected', label: l10n.rejectedLabel),
                 ],
               ),
               const Divider(
