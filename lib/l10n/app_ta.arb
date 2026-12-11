@@ -158,7 +158,7 @@
   "collectedLabel": "சேகரிக்கப்பட்டது",
   "scanSiteCheckIn": "வருகையை இயக்க தளத்தின் QR குறியீட்டை ஸ்கேன் செய்யவும்",
   "scanSiteCheckOut": "வெளியேற தளத்தின் QR குறியீட்டை ஸ்கேன் செய்யவும்",
-  "qrNoCoordinates": "QR இல் ஒருங்கிணைப்புகள் இல்லை",
+  "qrNoCoordinates": "தவறான QR. சரியான வருகை QR குறியீட்டை ஸ்கேன் செய்யவும்.",
   "invalidQrServerError": "தவறான QR அல்லது சேவையக பிழை",
   "qrCoordinatesNotMatch": "QR மற்றும் சேவையக ஒருங்கிணைப்புகள் {meters} மீ வேறுபடுகின்றன. நெருக்கமாக செல்லவும் / நிர்வாகியைத் தொடர்பு கொள்ளவும்",
   "@qrCoordinatesNotMatch": {
@@ -196,7 +196,7 @@
       }
     }
   },
-  "qrCannotPunchHere": "வணக்கம் {username}, இந்த இடத்தில் உங்களால் வருகை/வெளியேற முடியாது.",
+  "qrCannotPunchHere": "நீங்கள் QR இடத்திலிருந்து தூரத்தில் உள்ளீர்கள். அருகில் சென்று மீண்டும் ஸ்கேன் செய்யவும்.",
   "@qrCannotPunchHere": {
     "placeholders": {
       "username": {
@@ -205,7 +205,7 @@
     }
   },
   "scannText": "QR குறியீட்டை சதுரத்தின் மையத்தில் வைக்கவும். அது தானாகவே ஸ்கேன் செய்யப்படும்.",
-  "qrCoordinatesMismatchMessage": "இந்த இடத்தில் Check-in/Check-out செய்ய அனுமதி இல்லை.",
+  "qrCoordinatesMismatchMessage": "இந்த வருகை QR இடத்தில் நீங்கள் பதிவு செய்யப்படவில்லை.",
   "signIn": "உள்நுழைய",
   "remoteChecking": "தொலைநிலை பதிவு",
   "scanCheckInOut": "ஸ்கேன் உள்/வெளி",
@@ -285,7 +285,7 @@
   "loginFailed": "உள்நுழைய முடியவில்லை. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.",
   "ssoFailed": "SSO உள்நுழைவு தோல்வியடைந்தது. தயவுசெய்து மீண்டும் முயற்சிக்கவும்.",
   "locationAccuracyTitle": "இருப்பிடத் துல்லியம்",
-  "locationAccuracyMessage": "உங்கள் தொலைபேசியின் இருப்பிடத் துல்லியம் {accuracy}m ஆகும். ஸ்கேன் செய்ய Continue என்பதைத் தேர்ந்தெடுக்கவும்.",
+  "locationAccuracyMessage": "GPS சிக்னல் பலவீனமாக உள்ளது ({accuracy}m). தொடரவும்.",
   "@locationAccuracyMessage": {
     "placeholders": {
       "accuracy": {
@@ -296,7 +296,7 @@
   "calibratingDevice": "சாதனத்தை அளவீடு செய்கிறது...",
   "calculatingDistance": "தூரத்தைக் கணக்கிடுகிறது...",
   "findingSatellite": "செயற்கைக்கோளைத் தேடுகிறது...",
-  "currentAccuracyLabel": "துல்லியம்: {accuracy}மீ",
+  "currentAccuracyLabel": "GPS துல்லியம் {accuracy} மீ.",
   "@currentAccuracyLabel": {
     "placeholders": {
       "accuracy": {
@@ -448,7 +448,7 @@
   "deleteAccountConfirmationMessage": "உங்கள் கணக்கை நீக்க கோரிக்கை விடுக்க விரும்புகிறீர்களா? இந்த செயல்பாடு உங்கள் நிறுவன நிர்வாகிக்கு கணக்கு நீக்கல் கோரிக்கையை அனுப்பும்.",
   "confirmDeleteAccount": "எனது கணக்கை நீக்கு",
   "deleteAccountRequestedSuccess": "கணக்கு நீக்கல் கோரிக்கை வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது.",
-  "incorrectDateTimeError": "உங்கள் சாதனத்தின் தேதி மற்றும் நேரம் தவறானது. அதைச் சரிசெய்து மீண்டும் உள்நுழையவும்.",
+  "incorrectDateTimeError": "தொலைபேசியின் தேதி அல்லது நேரம் தவறானது. சரி செய்து மீண்டும் முயற்சிக்கவும்.",
   "timeHeader": "நேரம்",
   "locationsHeader": "இடங்கள்",
   "entryTypeHeader": "பதிவு வகை",
@@ -456,7 +456,7 @@
   "reqHoursHeader": "தேவைப்படும் நேரம்",
   "remoteLabel": "தொலைநிலை",
   "qrLabel": "QR",
-  "failedToConnectToServer": "சேவையகத்துடன் இணைக்க முடியவில்லை. உங்கள் இணைய இணைப்பைச் சரிபார்க்கவும்.",
+  "failedToConnectToServer": "Cloud இணைப்பு பலவீனமாக உள்ளது. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
   "myAttendance": "எனது வருகை",
   "inLocationHeader": "உள் நுழைவு இடம்",
   "outLocationHeader": "வெளிச் செல்லல் இடம்",
@@ -478,7 +478,7 @@
   "halfDayEvening": " (0.5 நாள் - மாலை)",
   "halfDayLabel": " (0.5 நாள்)",
   "totalLabel": "மொத்தம்",
-  "failedToRetrieveCoordinatesCheckInOutEnabled": "தள ஒருங்கிணைப்புகளைப் பெற முடியவில்லை. உள்நாட்டில் செக்-இன்/செக்-அவுட் இயக்கப்பட்டது.",
+  "failedToRetrieveCoordinatesCheckInOutEnabled": "QR இட விவரங்களைப் பெற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
   "savedLocallyWillSyncWhenOnline": "உள்நாட்டில் சேமிக்கப்பட்டது, ஆன்லைனில் இருக்கும்போது ஒத்திசைக்கப்படும்",
   "serverErrorSavedLocallyWillSyncLater": "சேவையக பிழை. உள்நாட்டில் சேமிக்கப்பட்டது, பின்னர் ஒத்திசைக்கப்படும்.",
   "syncedCountFailedCount": "ஒத்திசைக்கப்பட்டது: {success}, தோல்வியடைந்தது: {failed}",
@@ -494,8 +494,8 @@
   },
   "todoDirectManagerApprovalRequired": "இந்தக் கோரிக்கையை ஒப்புறுதி செய்ய நீங்கள் அந்தப் பணியாளரின் நேரடி மேலாளராக இருக்க வேண்டும்.",
   "developerModeDetectedError": "Developer Options இயக்கப்பட்டுள்ளது. பயன்பாட்டைப் பயன்படுத்த அமைப்புகளில் அதை முடக்கி மீண்டும் உள்நுழையவும்.",
-  "mockLocationDetectedError": "போலி இருப்பிடம் (Mock Location) கண்டறியப்பட்டது. தயவுசெய்து அதை முடக்கி மீண்டும் உள்நுழையவும்.",
-  "autoTimeRequiredError": "தானியங்கி தேதி மற்றும் நேரம் (Automatic Date & Time) முடக்கப்பட்டுள்ளது. அமைப்புகளில் அதை இயக்கி மீண்டும் உள்நுழையவும்.",
+  "mockLocationDetectedError": "போலி GPS (Fake Location) செயலி இயங்குகிறது. அதை Off செய்து மீண்டும் முயற்சிக்கவும்.",
+  "autoTimeRequiredError": "Automatic Date & Time Off செய்யப்பட்டுள்ளது. Settings-இல் On செய்து மீண்டும் முயற்சிக்கவும்.",
   "approveAction": "அனுமதி",
   "rejectAction": "நிராகரி",
   "approveLeave": "விடுப்பை அனுமதி",
@@ -505,7 +505,7 @@
   "openSettings": "அமைப்புகளைத் திற",
   "locationSettings": "இருப்பிட அமைப்புகள்",
   "youAreOnline": "நீங்கள் ஆன்லைனில் உள்ளீர்கள்",
-  "youAreOffline": "நீங்கள் ஆஃப்லைனில் உள்ளீர்கள்",
+  "youAreOffline": "இணைய இணைப்பு இல்லை",
   "userDetails": "பயனர் விவரங்கள்",
   "selectTeam": "குழுவைத் தேர்ந்தெடுக்கவும்",
   "resetLabel": "மீட்டமை",
@@ -515,7 +515,7 @@
   "rejectedLabel": "நிராகரிக்கப்பட்டது",
   "dismissLabel": "மூடு",
   "connectionFailedTitle": "இணைப்பு தோல்வியடைந்தது",
-  "offlineActionMessage": "இந்தச் செயலுக்கு இணைய இணைப்பு தேவை. உங்கள் Wi-Fi அல்லது மொபைல் டேட்டாவைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
+  "offlineActionMessage": "இணையம் தேவை. Wi-Fi அல்லது Mobile Data-வை On செய்து மீண்டும் முயற்சிக்கவும்.",
   "openLocationInMaps": "வரைபடத்தில் இடத்தைத் திற",
   "rejectionReasonLabel": "நிராகரிப்பு காரணம்",
   "rejectReasonPlaceholder": "இந்தக் கோரிக்கை நிராகரிக்கப்பட்ட காரணத்தைச் சுருக்கமாகக் குறிப்பிடவும்...",
@@ -539,5 +539,7 @@
   "lateInHeader": "தாமதம்",
   "scanQrCodeTitle": "QR குறியீட்டை ஸ்கேன் செய்",
   "flipCameraLabel": "கேமராவை மாற்று",
-  "qrVerifiedLabel": "QR சரிபார்க்கப்பட்டது"
+  "qrVerifiedLabel": "QR சரிபார்க்கப்பட்டது",
+  "gpsTurnedOffError": "Location (GPS) Off செய்யப்பட்டுள்ளது. On செய்து மீண்டும் முயற்சிக்கவும்.",
+  "gpsSignalPendingError": "GPS சிக்னல் இன்னும் கிடைக்கவில்லை. சற்று காத்திருந்து மீண்டும் ஸ்கேன் செய்யவும்."
 }

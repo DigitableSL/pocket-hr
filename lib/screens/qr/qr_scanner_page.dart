@@ -8,6 +8,7 @@ import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:vibration/vibration.dart';
 import 'dart:math' as math;
 import 'package:geolocator/geolocator.dart';
+import 'package:cn_pocket_hr/services/qr_diagnostic_service.dart';
 import 'package:cn_pocket_hr/services/security_service.dart';
 import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
 import 'package:cn_pocket_hr/ui/widgets/app_design_primitives.dart';
@@ -54,23 +55,30 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
   int _locationAttempts = 0;
   bool _accuracyAchieved = false;
   double? _currentAccuracy;
+  QrDiagnosticSnapshot? _lastDiagnostic;
   late AnimationController _satelliteAnimationController;
   Timer? _stepTimer;
   Timer? _fallbackTimer;
   int _locationStepIndex = 0;
 
+  bool _isPositionFresh(Position p, {int maxAgeSeconds = 30}) {
+    final age = DateTime.now().difference(p.timestamp).inSeconds;
+    return age >= -5 && age <= maxAgeSeconds;
+  }
+
   @override
   void initState() {
     super.initState();
-    if (widget.initialPosition != null) {
+    if (widget.initialPosition != null &&
+        _isPositionFresh(widget.initialPosition!)) {
       _latestPosition = widget.initialPosition;
       _currentAccuracy = widget.initialPosition!.accuracy;
       _accuracyAchieved = true;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       SecurityService.verifyDeviceSecurity(context: context);
-      if (widget.initialPosition != null) {
-        widget.onLocationUpdated?.call(widget.initialPosition!);
+      if (_latestPosition != null) {
+        widget.onLocationUpdated?.call(_latestPosition!);
       }
     });
     _satelliteAnimationController = AnimationController(
@@ -127,12 +135,16 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
         return;
       }
 
-      // Immediately seed with last known or current position so stationary users don't wait
+      // Only accept last-known position if it is fresh (<= 30s) so stale fixes
+      // from down the road never trigger false out-of-range errors.
       if (_latestPosition == null) {
         unawaited(() async {
           try {
             final lastPos = await Geolocator.getLastKnownPosition();
-            if (lastPos != null && mounted && _latestPosition == null) {
+            if (lastPos != null &&
+                _isPositionFresh(lastPos) &&
+                mounted &&
+                _latestPosition == null) {
               _handleNewLocation(lastPos);
             }
           } catch (_) {}
@@ -357,7 +369,10 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
         await Future.delayed(const Duration(milliseconds: 350));
         if (!mounted) return;
 
-        Position? position = _latestPosition;
+        Position? position =
+            (_latestPosition != null && _isPositionFresh(_latestPosition!))
+                ? _latestPosition
+                : null;
         bool gpsDisabled = false;
         if (position == null) {
           gpsDisabled = !(await Geolocator.isLocationServiceEnabled());
@@ -379,7 +394,10 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
                 );
               } catch (_) {
                 try {
-                  position = await Geolocator.getLastKnownPosition();
+                  final cached = await Geolocator.getLastKnownPosition();
+                  if (cached != null && _isPositionFresh(cached, maxAgeSeconds: 60)) {
+                    position = cached;
+                  }
                 } catch (_) {}
               }
             }
@@ -393,18 +411,26 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
 
         if (position == null) {
           await _playScanFeedback(success: false);
-          _setMessage(
-            gpsDisabled
-                ? 'Location is turned off. Please enable GPS.'
-                : 'Still getting GPS signal. Please wait a moment and scan again.',
-            isError: true,
+          final l10n = AppLocalizations.of(context)!;
+          final noFixMsg = gpsDisabled
+              ? l10n.gpsTurnedOffError
+              : l10n.gpsSignalPendingError;
+          final diag = await QrDiagnosticService.buildAndReport(
+            errorMessage: noFixMsg,
+            position: null,
+            rawQr: code,
+            gpsDisabled: gpsDisabled,
+            tenantCoordinatesFailed: widget.tenantCoordinatesFailed,
           );
-          Future.delayed(const Duration(milliseconds: 2200), () {
+          if (mounted) setState(() => _lastDiagnostic = diag);
+          _setMessage(noFixMsg, isError: true);
+          Future.delayed(const Duration(milliseconds: 3600), () {
             if (!mounted) return;
             setState(() {
               _scanned = false;
               _isError = false;
               _message = null;
+              _lastDiagnostic = null;
             });
           });
           return;
@@ -484,18 +510,26 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
         }
 
         // --- ERROR ---
-        // Play negative audible error tone + vibration and display the error message
+        // Play negative audible error tone + vibration, log Crashlytics telemetry & show diagnostic strip
         await _playScanFeedback(success: false);
+        final diag = await QrDiagnosticService.buildAndReport(
+          errorMessage: err,
+          position: _latestPosition ?? position,
+          rawQr: trimmed,
+          tenantCoordinatesFailed: widget.tenantCoordinatesFailed,
+        );
+        if (mounted) setState(() => _lastDiagnostic = diag);
         _setMessage(err, isError: true);
 
         // After a delay, re-enable scanning
-        Future.delayed(const Duration(milliseconds: 2200), () {
+        Future.delayed(const Duration(milliseconds: 3600), () {
           if (!mounted) return;
           setState(() {
             _scanned = false;
             _scanSuccess = false;
             _isError = false;
             _message = null;
+            _lastDiagnostic = null;
           });
           try {
             if (_controller.value.isRunning == false) {
@@ -638,9 +672,9 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
                                     ),
                                   ),
                                   const SizedBox(height: 14),
-                                  const Text(
+                                  Text(
                                     AppLocalizations.of(context)!.qrVerifiedLabel,
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 18,
                                       fontWeight: FontWeight.w800,
@@ -770,16 +804,15 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
               ),
             ),
 
-            // Dynamic message (error/success) directly under scan area
+            // Dynamic message (error/success) + IT diagnostic footer directly under scan area
             if ((_message?.trim().isNotEmpty ?? false))
               Positioned(
                 left: AppSpacing.gutter,
                 right: AppSpacing.gutter,
                 top: msgTop,
                 child: Container(
-                  constraints: const BoxConstraints(maxHeight: 96),
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
                     color: AppSemanticColors.surface,
                     borderRadius: BorderRadius.circular(AppRadius.banner),
@@ -792,18 +825,67 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
                       width: 1,
                     ),
                   ),
-                  child: Text(
-                    _message!,
-                    style: TextStyle(
-                      color: _isServerErrorActive
-                          ? Colors.orange
-                          : (_isError ? Colors.redAccent : Colors.green),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    textAlign: TextAlign.center,
-                    maxLines: 4,
-                    overflow: TextOverflow.ellipsis,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _message!,
+                        style: TextStyle(
+                          color: _isServerErrorActive
+                              ? AppSemanticColors.warningDark
+                              : (_isError
+                                  ? AppSemanticColors.absentStrong
+                                  : AppSemanticColors.presentStrong),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        textAlign: TextAlign.center,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (_isError && _lastDiagnostic != null) ...[
+                        const SizedBox(height: 6),
+                        const Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: AppSemanticColors.divider,
+                        ),
+                        const SizedBox(height: 5),
+                        InkWell(
+                          onTap: () {
+                            Clipboard.setData(
+                              ClipboardData(text: _lastDiagnostic!.fullText),
+                            );
+                            HapticFeedback.selectionClick();
+                          },
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _lastDiagnostic!.fullText,
+                                  style: const TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontSize: 9.5,
+                                    height: 1.35,
+                                    color: AppSemanticColors.textGrey,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  textAlign: TextAlign.left,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Icon(
+                                Icons.copy_rounded,
+                                size: 13,
+                                color: AppSemanticColors.textMuted,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),

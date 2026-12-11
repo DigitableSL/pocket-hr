@@ -490,7 +490,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get scanSiteCheckOut => 'චෙක්-අවුට් සක්‍රීය කිරීමට ස්ථානයේ QR කේතය ස්කෑන් කරන්න';
 
   @override
-  String get qrNoCoordinates => 'QR-හි සංකේත නොමැත';
+  String get qrNoCoordinates => 'මෙම QR එක වැරදියි. නිවැරදි පැමිණීමේ QR කේතය ස්කෑන් කරන්න.';
 
   @override
   String get invalidQrServerError => 'අවලංගු QR හෝ සේවාදායක දෝෂයක්';
@@ -517,7 +517,7 @@ class AppLocalizationsSi extends AppLocalizations {
   }
 
   @override
-  String get noInternetConnection => 'අන්තර්ජාල සම්බන්ධතාවය නොමැත';
+  String get noInternetConnection => 'ඉන්ටර්නෙට් සම්බන්ධතාවය නැත';
 
   @override
   String get qrValidatedTapToPunch => 'Scan කිරිම සාර්ථකයි. තත්පර 20ක් තුළ  පැමිණීම/පිටවීම සටහන් කරන්න';
@@ -534,11 +534,11 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String qrCannotPunchHere(String username) {
-    return 'මෙම ස්ථානයේදී ඔබට පැමිණීම සටහන් කල නොහැක.කරුණාකර ඔබ ලියාපදිංචි ආයතනය අසලට පැමිණෙන්න.';
+    return 'ඔබ QR ස්ථානයෙන් දුරින් සිටී. කරුණාකර QR එක ළඟට ගොස් නැවත ස්කෑන් කරන්න.';
   }
 
   @override
-  String get qrCoordinatesMismatchMessage => 'මෙම ස්ථානයේ Check-in/Check-out සටහන් කිරීම අවසර නැත.';
+  String get qrCoordinatesMismatchMessage => 'මෙම පැමිණීමේ QR එක අනුමත ස්ථානයට ඔබව ලියාපදිංචි කර නොමැත.';
 
   @override
   String get remoteChecking => 'දුරස්ථව පැමිණීම';
@@ -775,7 +775,7 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String locationAccuracyMessage(String accuracy) {
-    return 'ඔබගේ දුරකතනයේ ස්ථානීය නිරවද්‍යතාව ${accuracy}m වේ. ස්කෑන් කිරීමට Continue තෝරන්න.';
+    return 'GPS නිරවද්‍යතාවය දුර්වලයි ${accuracy}m. ඉදිරියට යන්න.';
   }
 
   @override
@@ -789,7 +789,7 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String currentAccuracyLabel(String accuracy) {
-    return 'නිරවද්‍යතාවය: මීටර් $accuracy';
+    return 'GPS නිරවද්‍යතාවය මීටර් $accuracy යි.';
   }
 
   @override
@@ -1078,7 +1078,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get deleteAccountRequestedSuccess => 'ගිණුම ඉවත් කිරීමේ ඉල්ලීම සාර්ථකව යොමු කරන ලදී.';
 
   @override
-  String get incorrectDateTimeError => 'ඔබගේ දුරකථනයේ දිනය සහ වේලාව වැරදිය. කරුණාකර එය නිවැරදි කර නැවත ඇතුල් වන්න.';
+  String get incorrectDateTimeError => 'දුරකථනයේ දිනය හෝ වේලාව වැරදියි. එය නිවැරදි කර නැවත උත්සාහ කරන්න.';
 
   @override
   String get timeHeader => 'වේලාව';
@@ -1102,7 +1102,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get qrLabel => 'QR';
 
   @override
-  String get failedToConnectToServer => 'සේවාදායකයට සම්බන්ධ වීමට නොහැකි විය. කරුණාකර ඔබගේ අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.';
+  String get failedToConnectToServer => 'Cloud සම්බන්දය දුර්වලයි. ඉන්ටර්නෙට් පරීක්ෂා කර නැවත උත්සාහ කරන්න.';
 
   @override
   String get myAttendance => 'මගේ පැමිණීම්';
@@ -1168,7 +1168,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get totalLabel => 'එකතුව';
 
   @override
-  String get failedToRetrieveCoordinatesCheckInOutEnabled => 'ස්ථානීය ඛණ්ඩාංක ලබා ගැනීමට අපොහොසත් විය. දේශීයව ඇතුළුවීම/පිටවීම සක්‍රීය කර ඇත.';
+  String get failedToRetrieveCoordinatesCheckInOutEnabled => 'QR ස්ථානය ගැන තොරතුරු සොයාගැනීමට නොහැකි විය. නැවත උත්සහ කරන්න.';
 
   @override
   String get savedLocallyWillSyncWhenOnline => 'දේශීයව සුරකින ලදි, අන්තර්ජාලය සම්බන්ධ වූ විට සමමුහුර්ත වනු ඇත';
@@ -1188,10 +1188,10 @@ class AppLocalizationsSi extends AppLocalizations {
   String get developerModeDetectedError => 'Developer Options ක්‍රියාත්මක කර ඇත. කරුණාකර දුරකථන සැකසුම් වෙත ගොස් එය අක්‍රිය කර නැවත ලොග් වන්න.';
 
   @override
-  String get mockLocationDetectedError => 'ව්‍යාජ ස්ථානයක් (Mock Location) හඳුනාගෙන ඇත. කරුණාකර එය අක්‍රිය කර නැවත ලොග් වන්න.';
+  String get mockLocationDetectedError => 'ව්‍යාජ GPS (Fake Location) ඇප් එකක් ක්‍රියාත්මකයි. කරුණාකර එය Off කර නැවත උත්සාහ කරන්න.';
 
   @override
-  String get autoTimeRequiredError => 'ස්වයංක්‍රීය දිනය සහ වේලාව (Automatic Date & Time) අක්‍රිය කර ඇත. කරුණාකර දුරකථන සැකසුම් වෙත ගොස් එය සක්‍රිය කර නැවත ලොග් වන්න.';
+  String get autoTimeRequiredError => 'දුරකථනයේ Automatic Date & Time Off කර ඇත. Settings වලින් එය On කර නැවත උත්සාහ කරන්න.';
 
   @override
   String get approveAction => 'අනුමත කරන්න';
@@ -1221,7 +1221,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get youAreOnline => 'ඔබ සබැඳිව ඇත';
 
   @override
-  String get youAreOffline => 'ඔබ නොබැඳිව ඇත';
+  String get youAreOffline => 'ඉන්ටර්නෙට් සම්බන්ධතාවය නැත';
 
   @override
   String get userDetails => 'පරිශීලක විස්තර';
@@ -1251,7 +1251,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get connectionFailedTitle => 'සම්බන්ධතාවය අසාර්ථකයි';
 
   @override
-  String get offlineActionMessage => 'මෙම ක්‍රියාව සඳහා සක්‍රීය අන්තර්ජාල සම්බන්ධතාවයක් අවශ්‍යයි. කරුණාකර ඔබගේ Wi-Fi හෝ ජංගම දත්ත පරීක්ෂා කර නැවත උත්සාහ කරන්න.';
+  String get offlineActionMessage => 'ඉන්ටර්නෙට් අවශ්‍යයි. Wi-Fi හෝ Mobile Data On කර නැවත උත්සාහ කරන්න.';
 
   @override
   String get openLocationInMaps => 'සිතියමේ ස්ථානය විවෘත කරන්න';
@@ -1324,4 +1324,10 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get qrVerifiedLabel => 'QR තහවුරු විය';
+
+  @override
+  String get gpsTurnedOffError => 'දුරකථනයේ Location (GPS) Off කර ඇත. කරුණාකර එය On කර නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get gpsSignalPendingError => 'GPS සංඥාව තවම ලැබෙමින් පවතී. මොහොතක් රැඳී සිට නැවත ස්කෑන් කරන්න.';
 }

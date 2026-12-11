@@ -1066,7 +1066,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrNoCoordinates.
   ///
   /// In en, this message translates to:
-  /// **'QR does not contain coordinates'**
+  /// **'Invalid QR. Please scan the correct attendance QR code.'**
   String get qrNoCoordinates;
 
   /// No description provided for @invalidQrServerError.
@@ -1132,13 +1132,13 @@ abstract class AppLocalizations {
   /// No description provided for @qrCannotPunchHere.
   ///
   /// In en, this message translates to:
-  /// **'Cannot check in/out in this location.'**
+  /// **'You are too far from the QR location. Move closer and scan again.'**
   String qrCannotPunchHere(String username);
 
   /// No description provided for @qrCoordinatesMismatchMessage.
   ///
   /// In en, this message translates to:
-  /// **'Check-in/out is not allowed at this location.'**
+  /// **'You are not registered for this attendance QR location.'**
   String get qrCoordinatesMismatchMessage;
 
   /// No description provided for @remoteChecking.
@@ -1606,7 +1606,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationAccuracyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your phone\'s location accuracy is {accuracy}m. Select Continue to scan.'**
+  /// **'Weak GPS signal ({accuracy}m). Continue to scan.'**
   String locationAccuracyMessage(String accuracy);
 
   /// No description provided for @calibratingDevice.
@@ -1630,7 +1630,7 @@ abstract class AppLocalizations {
   /// No description provided for @currentAccuracyLabel.
   ///
   /// In en, this message translates to:
-  /// **'Accuracy: {accuracy}m'**
+  /// **'GPS accuracy is {accuracy}m.'**
   String currentAccuracyLabel(String accuracy);
 
   /// No description provided for @todos.
@@ -2170,7 +2170,7 @@ abstract class AppLocalizations {
   /// No description provided for @incorrectDateTimeError.
   ///
   /// In en, this message translates to:
-  /// **'Your device date and time are incorrect. Please correct them in settings and log in again.'**
+  /// **'Phone date or time is wrong. Please fix it and try again.'**
   String get incorrectDateTimeError;
 
   /// No description provided for @timeHeader.
@@ -2218,7 +2218,7 @@ abstract class AppLocalizations {
   /// No description provided for @failedToConnectToServer.
   ///
   /// In en, this message translates to:
-  /// **'Unable to connect. Please check your internet connection and try again..'**
+  /// **'Weak cloud connection. Check your internet and try again.'**
   String get failedToConnectToServer;
 
   /// No description provided for @myAttendance.
@@ -2350,7 +2350,7 @@ abstract class AppLocalizations {
   /// No description provided for @failedToRetrieveCoordinatesCheckInOutEnabled.
   ///
   /// In en, this message translates to:
-  /// **'Failed to retrieve site coordinates. Check-in/out locally is enabled.'**
+  /// **'Could not find QR location details. Please try again.'**
   String get failedToRetrieveCoordinatesCheckInOutEnabled;
 
   /// No description provided for @savedLocallyWillSyncWhenOnline.
@@ -2386,13 +2386,13 @@ abstract class AppLocalizations {
   /// No description provided for @mockLocationDetectedError.
   ///
   /// In en, this message translates to:
-  /// **'Mock / Fake location detected. Please disable mock location apps in your device settings to use this app.'**
+  /// **'Fake GPS app detected. Please turn it off and try again.'**
   String get mockLocationDetectedError;
 
   /// No description provided for @autoTimeRequiredError.
   ///
   /// In en, this message translates to:
-  /// **'Automatic Date & Time is disabled. Please enable \'Set time automatically\' in your device settings to use this app.'**
+  /// **'Automatic Date & Time is off. Turn it on in Settings and try again.'**
   String get autoTimeRequiredError;
 
   /// No description provided for @approveAction.
@@ -2452,7 +2452,7 @@ abstract class AppLocalizations {
   /// No description provided for @youAreOffline.
   ///
   /// In en, this message translates to:
-  /// **'You are offline'**
+  /// **'No internet connection'**
   String get youAreOffline;
 
   /// No description provided for @userDetails.
@@ -2512,7 +2512,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineActionMessage.
   ///
   /// In en, this message translates to:
-  /// **'This action requires an active internet connection. Please check your Wi-Fi or mobile data and try again.'**
+  /// **'Internet required. Turn on Wi-Fi or Mobile Data and try again.'**
   String get offlineActionMessage;
 
   /// No description provided for @openLocationInMaps.
@@ -2658,6 +2658,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'QR Verified'**
   String get qrVerifiedLabel;
+
+  /// No description provided for @gpsTurnedOffError.
+  ///
+  /// In en, this message translates to:
+  /// **'Location (GPS) is turned off. Please turn it on and try again.'**
+  String get gpsTurnedOffError;
+
+  /// No description provided for @gpsSignalPendingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Still getting GPS signal. Wait a moment and scan again.'**
+  String get gpsSignalPendingError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -158,7 +158,7 @@
   "collectedLabel": "සැකසූ",
   "scanSiteCheckIn": "චෙක්-ඉන් සක්‍රීය කිරීමට ස්ථානයේ QR කේතය ස්කෑන් කරන්න",
   "scanSiteCheckOut": "චෙක්-අවුට් සක්‍රීය කිරීමට ස්ථානයේ QR කේතය ස්කෑන් කරන්න",
-  "qrNoCoordinates": "QR-හි සංකේත නොමැත",
+  "qrNoCoordinates": "මෙම QR එක වැරදියි. නිවැරදි පැමිණීමේ QR කේතය ස්කෑන් කරන්න.",
   "invalidQrServerError": "අවලංගු QR හෝ සේවාදායක දෝෂයක්",
   "qrCoordinatesNotMatch": "QR සහ සේවාදායක සංකේත අතර {meters} m වෙනසක් ඇත. ආසන්නව පැමිණෙන්න / පරිපාලකවරුන්ව අමතන්න",
   "@qrCoordinatesNotMatch": {
@@ -186,7 +186,7 @@
       }
     }
   },
-  "noInternetConnection": "අන්තර්ජාල සම්බන්ධතාවය නොමැත",
+  "noInternetConnection": "ඉන්ටර්නෙට් සම්බන්ධතාවය නැත",
   "qrValidatedTapToPunch": "Scan කිරිම සාර්ථකයි. තත්පර 20ක් තුළ  පැමිණීම/පිටවීම සටහන් කරන්න",
   "qrValidClickButton": "QR සාර්ථකයි. තත්පර 5 ඇතුළත {button} ඔබන්න.",
   "@qrValidClickButton": {
@@ -196,7 +196,7 @@
       }
     }
   },
-  "qrCannotPunchHere": "මෙම ස්ථානයේදී ඔබට පැමිණීම සටහන් කල නොහැක.කරුණාකර ඔබ ලියාපදිංචි ආයතනය අසලට පැමිණෙන්න.",
+  "qrCannotPunchHere": "ඔබ QR ස්ථානයෙන් දුරින් සිටී. කරුණාකර QR එක ළඟට ගොස් නැවත ස්කෑන් කරන්න.",
   "@qrCannotPunchHere": {
     "placeholders": {
       "username": {
@@ -205,7 +205,7 @@
     }
   },
   "scannText": "QR කේතය කොටුවේ මැද තබන්න. එය ස්වයංක්‍රීයව ස්කෑන් වේ.",
-  "qrCoordinatesMismatchMessage": "මෙම ස්ථානයේ Check-in/Check-out සටහන් කිරීම අවසර නැත.",
+  "qrCoordinatesMismatchMessage": "මෙම පැමිණීමේ QR එක අනුමත ස්ථානයට ඔබව ලියාපදිංචි කර නොමැත.",
   "signIn": "පිවිසෙන්න",
   "remoteChecking": "දුරස්ථව පැමිණීම",
   "scanCheckInOut": "QR ස්කෑන් කරන්න",
@@ -285,7 +285,7 @@
   "loginFailed": "පිවිසීම අසාර්ථකයි. කරුණාකර නැවත උත්සාහ කරන්න.",
   "ssoFailed": "SSO පිවිසීම අසාර්ථකයි. කරුණාකර නැවත උත්සාහ කරන්න.",
   "locationAccuracyTitle": "ස්ථානීය නිරවද්‍යතාව",
-  "locationAccuracyMessage": "ඔබගේ දුරකතනයේ ස්ථානීය නිරවද්‍යතාව {accuracy}m වේ. ස්කෑන් කිරීමට Continue තෝරන්න.",
+  "locationAccuracyMessage": "GPS නිරවද්‍යතාවය දුර්වලයි {accuracy}m. ඉදිරියට යන්න.",
   "@locationAccuracyMessage": {
     "placeholders": {
       "accuracy": {
@@ -296,7 +296,7 @@
   "calibratingDevice": "උපාංගය ක්‍රමාංකනය කරමින්...",
   "calculatingDistance": "දුර ගණනය කරමින්...",
   "findingSatellite": "චන්ද්‍රිකාව සොයමින්...",
-  "currentAccuracyLabel": "නිරවද්‍යතාවය: මීටර් {accuracy}",
+  "currentAccuracyLabel": "GPS නිරවද්‍යතාවය මීටර් {accuracy} යි.",
   "@currentAccuracyLabel": {
     "placeholders": {
       "accuracy": {
@@ -448,7 +448,7 @@
   "deleteAccountConfirmationMessage": "ඔබගේ ගිණුම ඉවත් කිරීමට ඉල්ලුම් කිරීමට ඔබට විශ්වාසද? මෙමගින් ඔබගේ සමාගම් පරිපාලක වෙත ගිණුම් ඉවත් කිරීමේ ඉල්ලීමක් යොමු කෙරේ.",
   "confirmDeleteAccount": "මගේ ගිණුම ඉවත් කරන්න",
   "deleteAccountRequestedSuccess": "ගිණුම ඉවත් කිරීමේ ඉල්ලීම සාර්ථකව යොමු කරන ලදී.",
-  "incorrectDateTimeError": "ඔබගේ දුරකථනයේ දිනය සහ වේලාව වැරදිය. කරුණාකර එය නිවැරදි කර නැවත ඇතුල් වන්න.",
+  "incorrectDateTimeError": "දුරකථනයේ දිනය හෝ වේලාව වැරදියි. එය නිවැරදි කර නැවත උත්සාහ කරන්න.",
   "timeHeader": "වේලාව",
   "locationsHeader": "ස්ථාන",
   "entryTypeHeader": "ඇතුළත් කිරීමේ වර්ගය",
@@ -456,7 +456,7 @@
   "reqHoursHeader": "අවශ්‍ය පැය ගණන",
   "remoteLabel": "දුරස්ථ",
   "qrLabel": "QR",
-  "failedToConnectToServer": "සේවාදායකයට සම්බන්ධ වීමට නොහැකි විය. කරුණාකර ඔබගේ අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.",
+  "failedToConnectToServer": "Cloud සම්බන්දය දුර්වලයි. ඉන්ටර්නෙට් පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
   "myAttendance": "මගේ පැමිණීම්",
   "inLocationHeader": "පැමිණි ස්ථානය",
   "outLocationHeader": "පිටවූ ස්ථානය",
@@ -478,7 +478,7 @@
   "halfDayEvening": " (අර්ධ දිනය - සවස)",
   "halfDayLabel": " (අර්ධ දිනය)",
   "totalLabel": "එකතුව",
-  "failedToRetrieveCoordinatesCheckInOutEnabled": "ස්ථානීය ඛණ්ඩාංක ලබා ගැනීමට අපොහොසත් විය. දේශීයව ඇතුළුවීම/පිටවීම සක්‍රීය කර ඇත.",
+  "failedToRetrieveCoordinatesCheckInOutEnabled": "QR ස්ථානය ගැන තොරතුරු සොයාගැනීමට නොහැකි විය. නැවත උත්සහ කරන්න.",
   "savedLocallyWillSyncWhenOnline": "දේශීයව සුරකින ලදි, අන්තර්ජාලය සම්බන්ධ වූ විට සමමුහුර්ත වනු ඇත",
   "serverErrorSavedLocallyWillSyncLater": "සේවාදායකයේ දෝෂයකි. දේශීයව සුරකින ලදි, පසුව සමමුහුර්ත වනු ඇත.",
   "syncedCountFailedCount": "සාර්ථක: {success}, අසාර්ථක: {failed}",
@@ -494,8 +494,8 @@
   },
   "todoDirectManagerApprovalRequired": "මෙම ඉල්ලීම අනුමත කිරීමට ඔබ අදාළ සේවකයාගේ සෘජු කළමනාකරු විය යුතුය.",
   "developerModeDetectedError": "Developer Options ක්‍රියාත්මක කර ඇත. කරුණාකර දුරකථන සැකසුම් වෙත ගොස් එය අක්‍රිය කර නැවත ලොග් වන්න.",
-  "mockLocationDetectedError": "ව්‍යාජ ස්ථානයක් (Mock Location) හඳුනාගෙන ඇත. කරුණාකර එය අක්‍රිය කර නැවත ලොග් වන්න.",
-  "autoTimeRequiredError": "ස්වයංක්‍රීය දිනය සහ වේලාව (Automatic Date & Time) අක්‍රිය කර ඇත. කරුණාකර දුරකථන සැකසුම් වෙත ගොස් එය සක්‍රිය කර නැවත ලොග් වන්න.",
+  "mockLocationDetectedError": "ව්‍යාජ GPS (Fake Location) ඇප් එකක් ක්‍රියාත්මකයි. කරුණාකර එය Off කර නැවත උත්සාහ කරන්න.",
+  "autoTimeRequiredError": "දුරකථනයේ Automatic Date & Time Off කර ඇත. Settings වලින් එය On කර නැවත උත්සාහ කරන්න.",
   "approveAction": "අනුමත කරන්න",
   "rejectAction": "ප්‍රතික්ෂේප කරන්න",
   "approveLeave": "නිවාඩු අනුමත කරන්න",
@@ -505,7 +505,7 @@
   "openSettings": "සැකසුම් විවෘත කරන්න",
   "locationSettings": "ස්ථාන සැකසුම්",
   "youAreOnline": "ඔබ සබැඳිව ඇත",
-  "youAreOffline": "ඔබ නොබැඳිව ඇත",
+  "youAreOffline": "ඉන්ටර්නෙට් සම්බන්ධතාවය නැත",
   "userDetails": "පරිශීලක විස්තර",
   "selectTeam": "කණ්ඩායම තෝරන්න",
   "resetLabel": "යළි පිහිටුවන්න",
@@ -515,7 +515,7 @@
   "rejectedLabel": "ප්‍රතික්ෂේපිතයි",
   "dismissLabel": "වසන්න",
   "connectionFailedTitle": "සම්බන්ධතාවය අසාර්ථකයි",
-  "offlineActionMessage": "මෙම ක්‍රියාව සඳහා සක්‍රීය අන්තර්ජාල සම්බන්ධතාවයක් අවශ්‍යයි. කරුණාකර ඔබගේ Wi-Fi හෝ ජංගම දත්ත පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
+  "offlineActionMessage": "ඉන්ටර්නෙට් අවශ්‍යයි. Wi-Fi හෝ Mobile Data On කර නැවත උත්සාහ කරන්න.",
   "openLocationInMaps": "සිතියමේ ස්ථානය විවෘත කරන්න",
   "rejectionReasonLabel": "ප්‍රතික්ෂේප කිරීමේ හේතුව",
   "rejectReasonPlaceholder": "මෙම ඉල්ලීම ප්‍රතික්ෂේප කිරීමට හේතුව කෙටියෙන් සඳහන් කරන්න...",
@@ -539,5 +539,7 @@
   "lateInHeader": "ප්‍රමාද",
   "scanQrCodeTitle": "QR කේතය ස්කෑන් කරන්න",
   "flipCameraLabel": "කැමරාව මාරු කරන්න",
-  "qrVerifiedLabel": "QR තහවුරු විය"
+  "qrVerifiedLabel": "QR තහවුරු විය",
+  "gpsTurnedOffError": "දුරකථනයේ Location (GPS) Off කර ඇත. කරුණාකර එය On කර නැවත උත්සාහ කරන්න.",
+  "gpsSignalPendingError": "GPS සංඥාව තවම ලැබෙමින් පවතී. මොහොතක් රැඳී සිට නැවත ස්කෑන් කරන්න."
 }

@@ -160,7 +160,7 @@
   "collectedLabel": "Collected",
   "scanSiteCheckIn": "Scan site QR to enable check-in",
   "scanSiteCheckOut": "Scan site QR to enable check-out",
-  "qrNoCoordinates": "QR does not contain coordinates",
+  "qrNoCoordinates": "Invalid QR. Please scan the correct attendance QR code.",
   "invalidQrServerError": "QR code is not valid or the server is unavailable. Please try again.",
   "qrCoordinatesNotMatch": "QR and company location differ by {meters} m. Move closer or contact admin.",
   "@qrCoordinatesNotMatch": {
@@ -206,7 +206,7 @@
       }
     }
   },
-  "qrCannotPunchHere": "Cannot check in/out in this location.",
+  "qrCannotPunchHere": "You are too far from the QR location. Move closer and scan again.",
   "@qrCannotPunchHere": {
     "placeholders": {
       "username": {
@@ -214,7 +214,7 @@
       }
     }
   },
-  "qrCoordinatesMismatchMessage": "Check-in/out is not allowed at this location.",
+  "qrCoordinatesMismatchMessage": "You are not registered for this attendance QR location.",
   "remoteChecking": "Remote Clocking",
   "scanCheckInOut": "Scan Check-In/Out",
   "checkInSuccess": "CheckIn is successful",
@@ -297,7 +297,7 @@
   "loginFailed": "Failed to login. Please try again.",
   "ssoFailed": "SSO Login failed. Please try again.",
   "locationAccuracyTitle": "Location Accuracy",
-  "locationAccuracyMessage": "Your phone's location accuracy is {accuracy}m. Select Continue to scan.",
+  "locationAccuracyMessage": "Weak GPS signal ({accuracy}m). Continue to scan.",
   "@locationAccuracyMessage": {
     "placeholders": {
       "accuracy": {
@@ -308,7 +308,7 @@
   "calibratingDevice": "Calibrating device...",
   "calculatingDistance": "Calculating distance...",
   "findingSatellite": "Finding satellite...",
-  "currentAccuracyLabel": "Accuracy: {accuracy}m",
+  "currentAccuracyLabel": "GPS accuracy is {accuracy}m.",
   "@currentAccuracyLabel": {
     "placeholders": {
       "accuracy": {
@@ -477,7 +477,7 @@
   "deleteAccountConfirmationMessage": "Are you sure you want to request deletion of your account? This action will submit an account deletion request to your company administrator.",
   "confirmDeleteAccount": "Delete My Account",
   "deleteAccountRequestedSuccess": "Account deletion request submitted successfully.",
-  "incorrectDateTimeError": "Your device date and time are incorrect. Please correct them in settings and log in again.",
+  "incorrectDateTimeError": "Phone date or time is wrong. Please fix it and try again.",
   "timeHeader": "TIME",
   "locationsHeader": "LOCATIONS",
   "entryTypeHeader": "ENTRY TYPE",
@@ -485,7 +485,7 @@
   "reqHoursHeader": "REQ HOURS",
   "remoteLabel": "REMOTE",
   "qrLabel": "QR",
-  "failedToConnectToServer": "Unable to connect. Please check your internet connection and try again..",
+  "failedToConnectToServer": "Weak cloud connection. Check your internet and try again.",
   "myAttendance": "My Attendance",
   "inLocationHeader": "IN LOCATION",
   "outLocationHeader": "OUT LOCATION",
@@ -507,7 +507,7 @@
   "halfDayEvening": " (0.5 Day - Evening)",
   "halfDayLabel": " (0.5 Day)",
   "totalLabel": "Total",
-  "failedToRetrieveCoordinatesCheckInOutEnabled": "Failed to retrieve site coordinates. Check-in/out locally is enabled.",
+  "failedToRetrieveCoordinatesCheckInOutEnabled": "Could not find QR location details. Please try again.",
   "savedLocallyWillSyncWhenOnline": "Saved locally, will sync when online",
   "serverErrorSavedLocallyWillSyncLater": "Server error. Saved locally, will sync later.",
   "syncedCountFailedCount": "Synced: {success}, Failed: {failed}",
@@ -523,8 +523,8 @@
   },
   "todoDirectManagerApprovalRequired": "You must be the direct manager of this employee to approve this request.",
   "developerModeDetectedError": "Developer options / USB debugging detected. Please turn off Developer Options in your device settings to use this app.",
-  "mockLocationDetectedError": "Mock / Fake location detected. Please disable mock location apps in your device settings to use this app.",
-  "autoTimeRequiredError": "Automatic Date & Time is disabled. Please enable 'Set time automatically' in your device settings to use this app.",
+  "mockLocationDetectedError": "Fake GPS app detected. Please turn it off and try again.",
+  "autoTimeRequiredError": "Automatic Date & Time is off. Turn it on in Settings and try again.",
   "approveAction": "Approve",
   "rejectAction": "Reject",
   "approveLeave": "Approve Leave",
@@ -534,7 +534,7 @@
   "openSettings": "Open Settings",
   "locationSettings": "Location Settings",
   "youAreOnline": "You are online",
-  "youAreOffline": "You are offline",
+  "youAreOffline": "No internet connection",
   "userDetails": "User Details",
   "selectTeam": "Select Team",
   "resetLabel": "Reset",
@@ -544,7 +544,7 @@
   "rejectedLabel": "Rejected",
   "dismissLabel": "Dismiss",
   "connectionFailedTitle": "Connection Failed",
-  "offlineActionMessage": "This action requires an active internet connection. Please check your Wi-Fi or mobile data and try again.",
+  "offlineActionMessage": "Internet required. Turn on Wi-Fi or Mobile Data and try again.",
   "openLocationInMaps": "Open Location in Maps",
   "rejectionReasonLabel": "Rejection Reason",
   "rejectReasonPlaceholder": "Briefly explain why this request is rejected...",
@@ -568,5 +568,7 @@
   "lateInHeader": "LATE IN",
   "scanQrCodeTitle": "Scan QR Code",
   "flipCameraLabel": "Flip Camera",
-  "qrVerifiedLabel": "QR Verified"
+  "qrVerifiedLabel": "QR Verified",
+  "gpsTurnedOffError": "Location (GPS) is turned off. Please turn it on and try again.",
+  "gpsSignalPendingError": "Still getting GPS signal. Wait a moment and scan again."
 }

@@ -490,7 +490,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get scanSiteCheckOut => 'வெளியேற தளத்தின் QR குறியீட்டை ஸ்கேன் செய்யவும்';
 
   @override
-  String get qrNoCoordinates => 'QR இல் ஒருங்கிணைப்புகள் இல்லை';
+  String get qrNoCoordinates => 'தவறான QR. சரியான வருகை QR குறியீட்டை ஸ்கேன் செய்யவும்.';
 
   @override
   String get invalidQrServerError => 'தவறான QR அல்லது சேவையக பிழை';
@@ -534,11 +534,11 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String qrCannotPunchHere(String username) {
-    return 'வணக்கம் $username, இந்த இடத்தில் உங்களால் வருகை/வெளியேற முடியாது.';
+    return 'நீங்கள் QR இடத்திலிருந்து தூரத்தில் உள்ளீர்கள். அருகில் சென்று மீண்டும் ஸ்கேன் செய்யவும்.';
   }
 
   @override
-  String get qrCoordinatesMismatchMessage => 'இந்த இடத்தில் Check-in/Check-out செய்ய அனுமதி இல்லை.';
+  String get qrCoordinatesMismatchMessage => 'இந்த வருகை QR இடத்தில் நீங்கள் பதிவு செய்யப்படவில்லை.';
 
   @override
   String get remoteChecking => 'தொலைநிலை பதிவு';
@@ -775,7 +775,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String locationAccuracyMessage(String accuracy) {
-    return 'உங்கள் தொலைபேசியின் இருப்பிடத் துல்லியம் ${accuracy}m ஆகும். ஸ்கேன் செய்ய Continue என்பதைத் தேர்ந்தெடுக்கவும்.';
+    return 'GPS சிக்னல் பலவீனமாக உள்ளது (${accuracy}m). தொடரவும்.';
   }
 
   @override
@@ -789,7 +789,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String currentAccuracyLabel(String accuracy) {
-    return 'துல்லியம்: $accuracyமீ';
+    return 'GPS துல்லியம் $accuracy மீ.';
   }
 
   @override
@@ -1078,7 +1078,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get deleteAccountRequestedSuccess => 'கணக்கு நீக்கல் கோரிக்கை வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது.';
 
   @override
-  String get incorrectDateTimeError => 'உங்கள் சாதனத்தின் தேதி மற்றும் நேரம் தவறானது. அதைச் சரிசெய்து மீண்டும் உள்நுழையவும்.';
+  String get incorrectDateTimeError => 'தொலைபேசியின் தேதி அல்லது நேரம் தவறானது. சரி செய்து மீண்டும் முயற்சிக்கவும்.';
 
   @override
   String get timeHeader => 'நேரம்';
@@ -1102,7 +1102,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get qrLabel => 'QR';
 
   @override
-  String get failedToConnectToServer => 'சேவையகத்துடன் இணைக்க முடியவில்லை. உங்கள் இணைய இணைப்பைச் சரிபார்க்கவும்.';
+  String get failedToConnectToServer => 'Cloud இணைப்பு பலவீனமாக உள்ளது. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
 
   @override
   String get myAttendance => 'எனது வருகை';
@@ -1168,7 +1168,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get totalLabel => 'மொத்தம்';
 
   @override
-  String get failedToRetrieveCoordinatesCheckInOutEnabled => 'தள ஒருங்கிணைப்புகளைப் பெற முடியவில்லை. உள்நாட்டில் செக்-இன்/செக்-அவுட் இயக்கப்பட்டது.';
+  String get failedToRetrieveCoordinatesCheckInOutEnabled => 'QR இட விவரங்களைப் பெற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
 
   @override
   String get savedLocallyWillSyncWhenOnline => 'உள்நாட்டில் சேமிக்கப்பட்டது, ஆன்லைனில் இருக்கும்போது ஒத்திசைக்கப்படும்';
@@ -1188,10 +1188,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get developerModeDetectedError => 'Developer Options இயக்கப்பட்டுள்ளது. பயன்பாட்டைப் பயன்படுத்த அமைப்புகளில் அதை முடக்கி மீண்டும் உள்நுழையவும்.';
 
   @override
-  String get mockLocationDetectedError => 'போலி இருப்பிடம் (Mock Location) கண்டறியப்பட்டது. தயவுசெய்து அதை முடக்கி மீண்டும் உள்நுழையவும்.';
+  String get mockLocationDetectedError => 'போலி GPS (Fake Location) செயலி இயங்குகிறது. அதை Off செய்து மீண்டும் முயற்சிக்கவும்.';
 
   @override
-  String get autoTimeRequiredError => 'தானியங்கி தேதி மற்றும் நேரம் (Automatic Date & Time) முடக்கப்பட்டுள்ளது. அமைப்புகளில் அதை இயக்கி மீண்டும் உள்நுழையவும்.';
+  String get autoTimeRequiredError => 'Automatic Date & Time Off செய்யப்பட்டுள்ளது. Settings-இல் On செய்து மீண்டும் முயற்சிக்கவும்.';
 
   @override
   String get approveAction => 'அனுமதி';
@@ -1221,7 +1221,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get youAreOnline => 'நீங்கள் ஆன்லைனில் உள்ளீர்கள்';
 
   @override
-  String get youAreOffline => 'நீங்கள் ஆஃப்லைனில் உள்ளீர்கள்';
+  String get youAreOffline => 'இணைய இணைப்பு இல்லை';
 
   @override
   String get userDetails => 'பயனர் விவரங்கள்';
@@ -1251,7 +1251,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get connectionFailedTitle => 'இணைப்பு தோல்வியடைந்தது';
 
   @override
-  String get offlineActionMessage => 'இந்தச் செயலுக்கு இணைய இணைப்பு தேவை. உங்கள் Wi-Fi அல்லது மொபைல் டேட்டாவைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+  String get offlineActionMessage => 'இணையம் தேவை. Wi-Fi அல்லது Mobile Data-வை On செய்து மீண்டும் முயற்சிக்கவும்.';
 
   @override
   String get openLocationInMaps => 'வரைபடத்தில் இடத்தைத் திற';
@@ -1324,4 +1324,10 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get qrVerifiedLabel => 'QR சரிபார்க்கப்பட்டது';
+
+  @override
+  String get gpsTurnedOffError => 'Location (GPS) Off செய்யப்பட்டுள்ளது. On செய்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get gpsSignalPendingError => 'GPS சிக்னல் இன்னும் கிடைக்கவில்லை. சற்று காத்திருந்து மீண்டும் ஸ்கேன் செய்யவும்.';
 }

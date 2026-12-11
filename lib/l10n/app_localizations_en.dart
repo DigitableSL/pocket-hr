@@ -490,7 +490,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanSiteCheckOut => 'Scan site QR to enable check-out';
 
   @override
-  String get qrNoCoordinates => 'QR does not contain coordinates';
+  String get qrNoCoordinates => 'Invalid QR. Please scan the correct attendance QR code.';
 
   @override
   String get invalidQrServerError => 'QR code is not valid or the server is unavailable. Please try again.';
@@ -534,11 +534,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String qrCannotPunchHere(String username) {
-    return 'Cannot check in/out in this location.';
+    return 'You are too far from the QR location. Move closer and scan again.';
   }
 
   @override
-  String get qrCoordinatesMismatchMessage => 'Check-in/out is not allowed at this location.';
+  String get qrCoordinatesMismatchMessage => 'You are not registered for this attendance QR location.';
 
   @override
   String get remoteChecking => 'Remote Clocking';
@@ -775,7 +775,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String locationAccuracyMessage(String accuracy) {
-    return 'Your phone\'s location accuracy is ${accuracy}m. Select Continue to scan.';
+    return 'Weak GPS signal (${accuracy}m). Continue to scan.';
   }
 
   @override
@@ -789,7 +789,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String currentAccuracyLabel(String accuracy) {
-    return 'Accuracy: ${accuracy}m';
+    return 'GPS accuracy is ${accuracy}m.';
   }
 
   @override
@@ -1078,7 +1078,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountRequestedSuccess => 'Account deletion request submitted successfully.';
 
   @override
-  String get incorrectDateTimeError => 'Your device date and time are incorrect. Please correct them in settings and log in again.';
+  String get incorrectDateTimeError => 'Phone date or time is wrong. Please fix it and try again.';
 
   @override
   String get timeHeader => 'TIME';
@@ -1102,7 +1102,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qrLabel => 'QR';
 
   @override
-  String get failedToConnectToServer => 'Unable to connect. Please check your internet connection and try again..';
+  String get failedToConnectToServer => 'Weak cloud connection. Check your internet and try again.';
 
   @override
   String get myAttendance => 'My Attendance';
@@ -1168,7 +1168,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalLabel => 'Total';
 
   @override
-  String get failedToRetrieveCoordinatesCheckInOutEnabled => 'Failed to retrieve site coordinates. Check-in/out locally is enabled.';
+  String get failedToRetrieveCoordinatesCheckInOutEnabled => 'Could not find QR location details. Please try again.';
 
   @override
   String get savedLocallyWillSyncWhenOnline => 'Saved locally, will sync when online';
@@ -1188,10 +1188,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get developerModeDetectedError => 'Developer options / USB debugging detected. Please turn off Developer Options in your device settings to use this app.';
 
   @override
-  String get mockLocationDetectedError => 'Mock / Fake location detected. Please disable mock location apps in your device settings to use this app.';
+  String get mockLocationDetectedError => 'Fake GPS app detected. Please turn it off and try again.';
 
   @override
-  String get autoTimeRequiredError => 'Automatic Date & Time is disabled. Please enable \'Set time automatically\' in your device settings to use this app.';
+  String get autoTimeRequiredError => 'Automatic Date & Time is off. Turn it on in Settings and try again.';
 
   @override
   String get approveAction => 'Approve';
@@ -1221,7 +1221,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get youAreOnline => 'You are online';
 
   @override
-  String get youAreOffline => 'You are offline';
+  String get youAreOffline => 'No internet connection';
 
   @override
   String get userDetails => 'User Details';
@@ -1251,7 +1251,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectionFailedTitle => 'Connection Failed';
 
   @override
-  String get offlineActionMessage => 'This action requires an active internet connection. Please check your Wi-Fi or mobile data and try again.';
+  String get offlineActionMessage => 'Internet required. Turn on Wi-Fi or Mobile Data and try again.';
 
   @override
   String get openLocationInMaps => 'Open Location in Maps';
@@ -1324,4 +1324,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrVerifiedLabel => 'QR Verified';
+
+  @override
+  String get gpsTurnedOffError => 'Location (GPS) is turned off. Please turn it on and try again.';
+
+  @override
+  String get gpsSignalPendingError => 'Still getting GPS signal. Wait a moment and scan again.';
 }
