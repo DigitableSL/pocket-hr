@@ -128,7 +128,7 @@ class QrDiagnosticService {
     String tenant = '';
     String epfOrUser = '';
     try {
-      tenant = FlavorConfig.instance.tenant;
+      tenant = FlavorConfig.instance.tenant ?? '';
     } catch (_) {}
     try {
       final storage = LocalStorage('pocketHR');
