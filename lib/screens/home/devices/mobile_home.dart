@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:geocoding/geocoding.dart';
  import 'package:geolocator/geolocator.dart';
+import 'package:cn_pocket_hr/services/hms_location_helper.dart';
 import 'package:localstorage/localstorage.dart';
 import 'package:cn_pocket_hr/services/offline_attendance_service.dart';
 import 'package:cn_pocket_hr/services/security_service.dart';
@@ -494,8 +495,9 @@ class _MobileHomeState extends State<MobileHome>
 
     // Obtain an initial position immediately so punches don't wait for movement
     try {
-      final initialPos = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+      final initialPos = await HmsLocationHelper.getCurrentPosition(
+        accuracy: LocationAccuracy.high,
+        timeLimit: const Duration(seconds: 6),
       );
       if (!mounted) return;
       final isClean =
@@ -509,11 +511,9 @@ class _MobileHomeState extends State<MobileHome>
     } catch (_) {}
 
     await streamSubscription?.cancel();
-    streamSubscription = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 15,
-      ),
+    streamSubscription = HmsLocationHelper.getPositionStream(
+      accuracy: LocationAccuracy.high,
+      distanceFilter: 15,
     ).listen((Position position) async {
       final isClean = await SecurityService.verifyPosition(
         position,
@@ -625,20 +625,20 @@ class _MobileHomeState extends State<MobileHome>
 
     Position? pos;
     try {
-      pos = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+      pos = await HmsLocationHelper.getCurrentPosition(
+        accuracy: LocationAccuracy.high,
         timeLimit: const Duration(seconds: 4),
       );
     } catch (_) {
       try {
         // Indoor fallback: Wi-Fi / cell-assisted fix locks much faster inside buildings
-        pos = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.medium,
+        pos = await HmsLocationHelper.getCurrentPosition(
+          accuracy: LocationAccuracy.medium,
           timeLimit: const Duration(seconds: 3),
         );
       } catch (_) {
         try {
-          pos = await Geolocator.getLastKnownPosition();
+          pos = await HmsLocationHelper.getLastKnownPosition();
         } catch (_) {}
       }
     }

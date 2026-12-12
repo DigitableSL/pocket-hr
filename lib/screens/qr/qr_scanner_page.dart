@@ -8,6 +8,7 @@ import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:vibration/vibration.dart';
 import 'dart:math' as math;
 import 'package:geolocator/geolocator.dart';
+import 'package:cn_pocket_hr/services/hms_location_helper.dart';
 import 'package:cn_pocket_hr/services/qr_diagnostic_service.dart';
 import 'package:cn_pocket_hr/services/security_service.dart';
 import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
@@ -140,7 +141,7 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
       if (_latestPosition == null) {
         unawaited(() async {
           try {
-            final lastPos = await Geolocator.getLastKnownPosition();
+            final lastPos = await HmsLocationHelper.getLastKnownPosition();
             if (lastPos != null &&
                 _isPositionFresh(lastPos) &&
                 mounted &&
@@ -149,8 +150,8 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
             }
           } catch (_) {}
           try {
-            final currentPos = await Geolocator.getCurrentPosition(
-              desiredAccuracy: LocationAccuracy.best,
+            final currentPos = await HmsLocationHelper.getCurrentPosition(
+              accuracy: LocationAccuracy.best,
               timeLimit: const Duration(seconds: 4),
             );
             if (mounted) {
@@ -160,17 +161,11 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
         }());
       }
 
-      const LocationSettings locationSettings = LocationSettings(
+      _positionStream = HmsLocationHelper.getPositionStream(
         accuracy: LocationAccuracy.best,
         distanceFilter: 0,
-      );
-
-      _positionStream = Geolocator.getPositionStream(
-        locationSettings: locationSettings,
-      ).listen((Position? position) {
-        if (position != null) {
-          _handleNewLocation(position);
-        }
+      ).listen((Position position) {
+        _handleNewLocation(position);
       });
     } catch (_) {
       _stepTimer?.cancel();
@@ -381,20 +376,20 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
               _isFetchingLocation = true;
             });
             try {
-              position = await Geolocator.getCurrentPosition(
-                desiredAccuracy: LocationAccuracy.best,
+              position = await HmsLocationHelper.getCurrentPosition(
+                accuracy: LocationAccuracy.best,
                 timeLimit: const Duration(seconds: 4),
               );
             } catch (_) {
               try {
                 // Indoor fallback: Wi-Fi / cell-assisted fix locks much faster inside buildings
-                position = await Geolocator.getCurrentPosition(
-                  desiredAccuracy: LocationAccuracy.medium,
+                position = await HmsLocationHelper.getCurrentPosition(
+                  accuracy: LocationAccuracy.medium,
                   timeLimit: const Duration(seconds: 3),
                 );
               } catch (_) {
                 try {
-                  final cached = await Geolocator.getLastKnownPosition();
+                  final cached = await HmsLocationHelper.getLastKnownPosition();
                   if (cached != null && _isPositionFresh(cached, maxAgeSeconds: 60)) {
                     position = cached;
                   }
@@ -462,8 +457,8 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
                 _isFetchingLocation = true;
               });
             }
-            final freshPos = await Geolocator.getCurrentPosition(
-              desiredAccuracy: LocationAccuracy.best,
+            final freshPos = await HmsLocationHelper.getCurrentPosition(
+              accuracy: LocationAccuracy.best,
               timeLimit: const Duration(seconds: 3),
             );
             if (mounted) {
