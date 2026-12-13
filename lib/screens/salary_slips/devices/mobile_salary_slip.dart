@@ -16,6 +16,8 @@ import 'package:cn_pocket_hr/api/api_service.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/services/fcm_service.dart';
 import 'package:cn_pocket_hr/helpers/design_config.dart';
+import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
+import 'package:cn_pocket_hr/ui/widgets/app_design_primitives.dart';
 
 class MobileSalarySlip extends StatefulWidget {
   const MobileSalarySlip({Key? key}) : super(key: key);
@@ -51,71 +53,7 @@ class _MobileSalarySlipState extends State<MobileSalarySlip>
       {Color? background,
       Duration duration = const Duration(seconds: 3),
       VoidCallback? onTap}) {
-    final overlay = Overlay.of(context);
-
-    final animController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 320));
-    final animation =
-        CurvedAnimation(parent: animController, curve: Curves.easeOut);
-
-    late OverlayEntry entry;
-    entry = OverlayEntry(builder: (ctx) {
-      return Positioned(
-        top: MediaQuery.of(context).padding.top + 10,
-        left: 12,
-        right: 12,
-        child: SlideTransition(
-          position: Tween<Offset>(begin: const Offset(0, -1), end: Offset.zero)
-              .animate(animation),
-          child: Material(
-            color: Colors.transparent,
-            child: GestureDetector(
-              onTap: () {
-                try {
-                  animController.reverse();
-                  entry.remove();
-                  animController.dispose();
-                } catch (_) {}
-                if (onTap != null) onTap();
-              },
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: background ?? const Color(0xFF323232),
-                  borderRadius: BorderRadius.circular(8),
-                  boxShadow: const [
-                    BoxShadow(color: Colors.black26, blurRadius: 8)
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                        child: AutoSizeText(message,
-                            style: const TextStyle(color: Colors.white),
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis)),
-                    const SizedBox(width: 8),
-                    const Icon(Icons.chevron_right, color: Colors.white),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    });
-
-    overlay.insert(entry);
-    animController.forward();
-
-    Future.delayed(duration, () async {
-      try {
-        await animController.reverse();
-        entry.remove();
-        animController.dispose();
-      } catch (_) {}
-    });
+    DesignConfig.showTopToast(context, message, background: background);
   }
 
   @override
@@ -137,68 +75,80 @@ class _MobileSalarySlipState extends State<MobileSalarySlip>
 
   Widget _topActions() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(_g16, _g8, _g16, 0),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.gutter,
+        8,
+        AppSpacing.gutter,
+        8,
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          GestureDetector(
+          InkWell(
             onTap: () => Navigator.of(context).maybePop(),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
             child: Container(
-              width: 42,
-              height: 42,
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
-                color: HRColors.flavorIconBackgroundColor ?? Colors.white,
-                borderRadius: BorderRadius.circular(40),
-                border: Border.all(color: Colors.black.withOpacity(0.06)),
+                color: AppSemanticColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                border: Border.all(color: AppSemanticColors.divider),
               ),
-              child: Center(
-                child: Icon(Icons.arrow_back_ios_new_rounded,
-                    color: HRColors.flavorIconColor, size: 18),
+              child: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: AppSemanticColors.textDark,
+                size: 16,
               ),
             ),
           ),
-          AutoSizeText(
-            AppLocalizations.of(context)!.salarySlips,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: HRColors.brandDarkText,
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              AppLocalizations.of(context)!.salarySlips,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.pageTitle,
             ),
           ),
-          GestureDetector(
+          InkWell(
             onTap: () async {
               await Navigator.pushNamed(context, HRNotifications.routeName);
               await FCMService.loadUnreadCount();
             },
+            borderRadius: BorderRadius.circular(AppRadius.pill),
             child: ValueListenableBuilder<int>(
               valueListenable: FCMService.unreadCount,
               builder: (context, count, _) => Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Container(
-                    width: 42,
-                    height: 42,
+                    width: 36,
+                    height: 36,
                     decoration: BoxDecoration(
-                      color: HRColors.flavorIconBackgroundColor ?? Colors.white,
-                      borderRadius: BorderRadius.circular(40),
-                      border: Border.all(color: Colors.black.withOpacity(0.06)),
+                      color: AppSemanticColors.surfaceMuted,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      border: Border.all(color: AppSemanticColors.divider),
                     ),
                     child: Center(
                       child: SvgPicture.asset(
                         "assets/svg/notifications_icon.svg",
-                        colorFilter: ColorFilter.mode(
-                            HRColors.flavorIconColor, BlendMode.srcIn),
+                        width: 18,
+                        height: 18,
+                        colorFilter: const ColorFilter.mode(
+                          AppSemanticColors.textDark,
+                          BlendMode.srcIn,
+                        ),
                       ),
                     ),
                   ),
                   if (count > 0)
                     Positioned(
-                      top: -4,
-                      right: -4,
+                      top: -3,
+                      right: -3,
                       child: Container(
                         padding: const EdgeInsets.all(3),
                         decoration: const BoxDecoration(
-                          color: Colors.red,
+                          color: AppSemanticColors.danger,
                           shape: BoxShape.circle,
                         ),
                         constraints: const BoxConstraints(
@@ -225,43 +175,88 @@ class _MobileSalarySlipState extends State<MobileSalarySlip>
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: _pageBg,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: Column(
-                children: [
-                  _topActions(),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: _g16),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: _g12),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: AutoSizeText(
-                            AppLocalizations.of(context)!.salarySlipHistory,
-                            style: const TextStyle(
-                                fontSize: 16, fontWeight: _wBold),
-                          ),
-                        ),
-                        const SizedBox(height: _g12),
-                        showSlips(),
-                        const SizedBox(height: 20),
-                      ],
-                    ),
-                  ),
-                ],
+  Widget _buildSlipsSkeleton() {
+    return AppShimmer(
+      child: Column(
+        children: List.generate(
+          6,
+          (_) => Container(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: const BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: AppSemanticColors.divider),
               ),
             ),
-            if (_hasHtml) showHtml(),
-          ],
+            child: const Row(
+              children: [
+                AppSkeletonBox(width: 40, height: 40, radius: 10),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AppSkeletonBox(width: 120, height: 13),
+                      SizedBox(height: 6),
+                      AppSkeletonBox(width: 160, height: 11),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 10),
+                AppSkeletonBox(width: 72, height: 20, radius: AppRadius.pill),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
+      child: Scaffold(
+        key: _scaffoldKey,
+        backgroundColor: AppSemanticColors.surface,
+        body: SafeArea(
+          child: Stack(
+            children: [
+              SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  children: [
+                    _topActions(),
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: AppSemanticColors.divider,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.gutter,
+                      ),
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 12),
+                          AppSectionHeader(
+                            title: AppLocalizations.of(context)!.salarySlipHistory,
+                          ),
+                          const SizedBox(height: 10),
+                          showSlips(),
+                          const SizedBox(height: 24),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_hasHtml) showHtml(),
+            ],
+          ),
         ),
       ),
     );
@@ -272,13 +267,7 @@ class _MobileSalarySlipState extends State<MobileSalarySlip>
       future: _api.getSalarySlips(),
       builder: (context, snap) {
         if (!snap.hasData) {
-          return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 300),
-              child: Center(
-                  child: CupertinoActivityIndicator(
-                color: HRColors.darkOrangeColor,
-                radius: 16.0,
-              )));
+          return _buildSlipsSkeleton();
         }
 
         final data = snap.data!;
@@ -401,19 +390,12 @@ class _MobileSalarySlipState extends State<MobileSalarySlip>
             padding: const EdgeInsets.only(bottom: 10),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.black.withOpacity(0.05)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
-                    blurRadius: 10,
-                    offset: const Offset(0, 6),
-                  )
-                ],
+                color: AppSemanticColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                border: Border.all(color: AppSemanticColors.divider),
               ),
               child: InkWell(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadius.card),
                 onTap: () async {
                   showTopToast(
                     AppLocalizations.of(context)!.loading,

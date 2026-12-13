@@ -174,8 +174,8 @@ class _MobileSplashState extends State<MobileSplash>
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async => true,
+    return PopScope(
+      canPop: true,
       child: Scaffold(
         backgroundColor: HRColors.splashred,
         body: Container(

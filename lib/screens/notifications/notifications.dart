@@ -3,7 +3,10 @@ import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/services/fcm_service.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
+import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
+import 'package:cn_pocket_hr/ui/widgets/app_design_primitives.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:localstorage/localstorage.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -92,166 +95,281 @@ class _HRNotificationsState extends State<HRNotifications> {
     }
   }
 
+  Widget _buildSkeleton() {
+    return AppShimmer(
+      child: ListView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: 7,
+        itemBuilder: (_, __) => Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.gutter,
+            vertical: 12,
+          ),
+          decoration: const BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: AppSemanticColors.divider),
+            ),
+          ),
+          child: const Row(
+            children: [
+              AppSkeletonBox(width: 40, height: 40, radius: 10),
+              SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppSkeletonBox(width: 160, height: 13),
+                    SizedBox(height: 7),
+                    AppSkeletonBox(width: 220, height: 11),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final primary = FlavorConfig.instance.primaryColor;
-    return Scaffold(
-      backgroundColor: HRColors.white,
-      appBar: AppBar(
-        backgroundColor: primary,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        leading: GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: Container(
-            margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: HRColors.flavorIconBackgroundColor ?? Colors.white.withOpacity(0.2),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.arrow_back_ios_rounded,
-                color: HRColors.flavorIconColor, size: 18),
+    final unreadCount = _notifications.where((n) => n['read'] == false).length;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
+      child: Scaffold(
+        backgroundColor: AppSemanticColors.surface,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.gutter,
+                  8,
+                  AppSpacing.gutter,
+                  8,
+                ),
+                child: Row(
+                  children: [
+                    InkWell(
+                      onTap: () => Navigator.pop(context),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: AppSemanticColors.surfaceMuted,
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                          border: Border.all(color: AppSemanticColors.divider),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          color: AppSemanticColors.textDark,
+                          size: 16,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        AppLocalizations.of(context)?.notificationsTitle ??
+                            'Notifications',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.pageTitle,
+                      ),
+                    ),
+                    if (!_loading && unreadCount > 0) ...[
+                      AppStatusPill(
+                        label: '$unreadCount',
+                        color: primary,
+                        showDot: true,
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    if (_notifications.isNotEmpty)
+                      TextButton(
+                        onPressed: _clearAll,
+                        style: TextButton.styleFrom(
+                          foregroundColor: primary,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(
+                          AppLocalizations.of(context)?.notificationClearAll ??
+                              'Clear all',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const Divider(
+                height: 1,
+                thickness: 1,
+                color: AppSemanticColors.divider,
+              ),
+              Expanded(
+                child: _loading
+                    ? _buildSkeleton()
+                    : _notifications.isEmpty
+                        ? _buildEmptyState()
+                        : RefreshIndicator(
+                            onRefresh: _loadNotifications,
+                            child: ListView.builder(
+                              padding: const EdgeInsets.only(bottom: 24),
+                              itemCount: _notifications.length,
+                              itemBuilder: (_, index) => _buildCard(
+                                _notifications[index],
+                                primary,
+                                index,
+                              ),
+                            ),
+                          ),
+              ),
+            ],
           ),
         ),
-        title: Text(
-          AppLocalizations.of(context)?.notificationsTitle ?? 'Notifications',
-          style: const TextStyle(
-              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        actions: [
-          if (_notifications.isNotEmpty)
-            TextButton(
-              onPressed: _clearAll,
-              child: Text(
-                  AppLocalizations.of(context)?.notificationClearAll ?? 'Clear all',
-                  style: const TextStyle(color: Colors.white, fontSize: 13)),
-            ),
-        ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _notifications.isEmpty
-              ? _buildEmptyState()
-              : RefreshIndicator(
-                  onRefresh: _loadNotifications,
-                  child: ListView.separated(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 12, horizontal: 16),
-                    itemCount: _notifications.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (_, index) =>
-                        _buildCard(_notifications[index], primary, index),
-                  ),
-                ),
     );
   }
 
   Widget _buildCard(Map<String, dynamic> n, Color primary, int index) {
     final isUnread = n['read'] == false;
-    return GestureDetector(
+    return InkWell(
       onTap: () async {
         await _markRead(index);
         if (mounted) _showDetail(_notifications[index], primary);
       },
       child: Container(
         decoration: BoxDecoration(
-          color: isUnread ? primary.withOpacity(0.07) : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: isUnread
-              ? Border.all(color: primary.withOpacity(0.25), width: 1)
-              : null,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.07),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            )
-          ],
+          color: isUnread
+              ? primary.withOpacity(0.035)
+              : AppSemanticColors.surface,
+          border: const Border(
+            bottom: BorderSide(color: AppSemanticColors.divider),
+          ),
         ),
-        child: ListTile(
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          leading: Stack(
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CircleAvatar(
-                backgroundColor: primary.withOpacity(0.12),
-                child: Icon(Icons.notifications_outlined,
-                    color: primary, size: 22),
+              Container(
+                width: 4,
+                color: isUnread ? primary : Colors.transparent,
               ),
-              if (isUnread)
-                Positioned(
-                  right: 0,
-                  top: 0,
-                  child: Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: primary,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 1.5),
-                    ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 12, 12, 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: isUnread
+                              ? primary.withOpacity(0.12)
+                              : AppSemanticColors.surfaceMuted,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          isUnread
+                              ? Icons.notifications_active_rounded
+                              : Icons.notifications_none_rounded,
+                          color: isUnread ? primary : AppSemanticColors.textGrey,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    n['title']?.toString().isNotEmpty == true
+                                        ? n['title'].toString()
+                                        : (AppLocalizations.of(context)
+                                                ?.notificationText ??
+                                            'Notification'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontWeight: isUnread
+                                          ? FontWeight.w800
+                                          : FontWeight.w700,
+                                      fontSize: 13.5,
+                                      color: AppSemanticColors.textDark,
+                                    ),
+                                  ),
+                                ),
+                                if (isUnread) ...[
+                                  const SizedBox(width: 6),
+                                  AppStatusPill(
+                                    label: AppLocalizations.of(context)
+                                            ?.newText ??
+                                        'NEW',
+                                    color: primary,
+                                    fontSize: 9.5,
+                                  ),
+                                ],
+                              ],
+                            ),
+                            if (n['body']?.toString().isNotEmpty == true) ...[
+                              const SizedBox(height: 3),
+                              Text(
+                                n['body'].toString(),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppSemanticColors.textGrey,
+                                  fontSize: 12,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 4),
+                            Text(
+                              _formatTime(n['timestamp']?.toString()),
+                              style: const TextStyle(
+                                color: AppSemanticColors.textMuted,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                fontFeatures: AppTypography.tabular,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      const Padding(
+                        padding: EdgeInsets.only(top: 10),
+                        child: Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppSemanticColors.textMuted,
+                          size: 18,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-            ],
-          ),
-          title: AutoSizeText(
-            n['title']?.toString().isNotEmpty == true
-                ? n['title'].toString()
-                : (AppLocalizations.of(context)?.notificationText ?? 'Notification'),
-            maxLines: 1,
-            style: TextStyle(
-              fontWeight: isUnread ? FontWeight.w700 : FontWeight.w600,
-              fontSize: 14,
-              color: isUnread ? primary : HRColors.black,
-            ),
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (n['body']?.toString().isNotEmpty == true)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: AutoSizeText(
-                    n['body'].toString(),
-                    maxLines: 2,
-                    style: TextStyle(
-                        color: HRColors.black.withOpacity(0.65), fontSize: 13),
-                  ),
-                ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  AutoSizeText(
-                    _formatTime(n['timestamp']?.toString()),
-                    style: TextStyle(
-                        color: HRColors.black.withOpacity(0.4), fontSize: 11),
-                  ),
-                  if (isUnread) ...[
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: primary,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        AppLocalizations.of(context)?.newText ?? 'NEW',
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ],
-                ],
               ),
             ],
-          ),
-          trailing: Icon(
-            Icons.chevron_right_rounded,
-            color: HRColors.black.withOpacity(0.3),
-            size: 20,
           ),
         ),
       ),

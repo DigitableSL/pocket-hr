@@ -246,8 +246,8 @@ class _LocationPermissionDialogState extends State<_LocationPermissionDialog> wi
       buttonAction = _openLocationSettings;
     }
 
-    return WillPopScope(
-      onWillPop: () async => false,
+    return PopScope(
+      canPop: false,
       child: Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

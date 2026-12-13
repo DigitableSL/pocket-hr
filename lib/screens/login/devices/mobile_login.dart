@@ -567,8 +567,8 @@ class _MobileLoginState extends State<MobileLogin>
     final size = MediaQuery.of(context).size;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
-    return WillPopScope(
-      onWillPop: () async => true,
+    return PopScope(
+      canPop: true,
       child: Scaffold(
         backgroundColor: HRColors.splashbackgroundColor,
         body: SafeArea(

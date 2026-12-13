@@ -98,8 +98,8 @@ class _HRMainState extends State<HRMain> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async => false,
+    return PopScope(
+      canPop: false,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         // Home tab (index 0) has a dark hero photo at the top -> white status bar text.
         // Leave / Attendance / Profile tabs have a white background -> dark (black) status bar text on BOTH iOS & Android.

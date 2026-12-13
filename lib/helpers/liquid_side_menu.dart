@@ -62,13 +62,12 @@ class LiquidSideMenuState extends State<LiquidSideMenu>
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
 
-    return WillPopScope(
-      onWillPop: () async {
-        if (isOpen) {
+    return PopScope(
+      canPop: !isOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && isOpen) {
           close();
-          return false;
         }
-        return true;
       },
       child: AnimatedBuilder(
         animation: _t,

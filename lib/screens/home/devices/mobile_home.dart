@@ -1683,8 +1683,8 @@ class _MobileHomeState extends State<MobileHome>
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async => false,
+    return PopScope(
+      canPop: false,
       child: Scaffold(
         key: _scaffoldKey,
         extendBody: true,
