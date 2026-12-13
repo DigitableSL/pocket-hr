@@ -689,7 +689,9 @@ class _UnifiedMonthAttendanceViewState
       } else if (day.status.toLowerCase() == 'holiday') {
         subParts.add('Public Holiday');
       } else if (day.status.toLowerCase() == 'absent') {
-        subParts.add('No attendance recorded');
+        subParts.add(
+          hasOut && !hasIn ? 'Missing Check-In' : 'No attendance recorded',
+        );
       }
     }
 

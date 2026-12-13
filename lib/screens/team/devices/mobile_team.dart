@@ -298,17 +298,28 @@ class _MobileTeamState extends State<MobileTeam>
               ) ??
               0;
 
-          final status = (checkIn.isNotEmpty && checkOut.isNotEmpty)
-              ? 'present'
-              : (checkIn.isNotEmpty
-                  ? 'missing_checkout'
-                  : (checkOut.isNotEmpty ? 'missing_checkin' : 'absent'));
+          // Prefer backend-provided status/label as source of truth; fall back to
+          // punch-derived status only when the backend omits it.
+          final rawStatus =
+              (map['status'] ?? '').toString().trim().toLowerCase();
+          final rawStatusLabel =
+              (map['status_label'] ?? map['statusLabel'] ?? '')
+                  .toString()
+                  .trim();
+          final status = rawStatus.isNotEmpty
+              ? rawStatus
+              : ((checkIn.isNotEmpty && checkOut.isNotEmpty)
+                  ? 'present'
+                  : (checkIn.isNotEmpty
+                      ? 'missing_checkout'
+                      : (checkOut.isNotEmpty ? 'missing_checkin' : 'absent')));
 
           processed.add({
             'date': attendanceDate.millisecondsSinceEpoch ~/ 1000,
             'checkIn': checkIn,
             'checkOut': checkOut,
             'status': status,
+            'statusLabel': rawStatusLabel,
             'workHoursDisplay': workHoursDisplay,
             'lateMinutes': lateMinutes,
             'userId': userId,
@@ -2386,11 +2397,27 @@ class _MobileTeamState extends State<MobileTeam>
 
     final hasIn = checkIn.isNotEmpty;
     final hasOut = checkOut.isNotEmpty;
-    final Color railColor = matchedLeave != null
-        ? leaveColor
-        : (lateMinutes > 0 || (hasIn && !hasOut)
-            ? AppSemanticColors.warning
-            : (hasIn ? AppSemanticColors.success : AppSemanticColors.danger));
+    final status = (attendance['status'] ?? '').toString().toLowerCase();
+    final statusLabel = (attendance['statusLabel'] ?? '').toString().trim();
+
+    Color railColor;
+    if (matchedLeave != null) {
+      railColor = leaveColor;
+    } else if (status == 'absent' || status == 'missing_checkin') {
+      railColor = AppSemanticColors.danger;
+    } else if (status == 'holiday') {
+      railColor = AppSemanticColors.holiday;
+    } else if (status == 'off_day' || status == 'off') {
+      railColor = AppSemanticColors.offDay;
+    } else if (status.contains('leave')) {
+      railColor = AppSemanticColors.leave;
+    } else if (lateMinutes > 0 || status == 'missing_checkout') {
+      railColor = AppSemanticColors.warning;
+    } else if (status == 'present' || hasIn) {
+      railColor = AppSemanticColors.success;
+    } else {
+      railColor = AppSemanticColors.danger;
+    }
 
     final timeLine = hasIn && hasOut
         ? '$checkIn → $checkOut'
@@ -2526,10 +2553,32 @@ class _MobileTeamState extends State<MobileTeam>
                             color: leaveColor,
                             fontSize: 10,
                           ),
-                        ] else if (hasIn && !hasOut) ...[
+                        ] else if (status == 'absent') ...[
                           const SizedBox(height: 4),
                           AppStatusPill(
-                            label: AppLocalizations.of(context)!.missingOutLabel,
+                            label: statusLabel.isNotEmpty
+                                ? statusLabel
+                                : AppLocalizations.of(context)!.absentLabel,
+                            color: AppSemanticColors.danger,
+                            fontSize: 10,
+                          ),
+                        ] else if (status == 'missing_checkin' ||
+                            (!hasIn && hasOut)) ...[
+                          const SizedBox(height: 4),
+                          AppStatusPill(
+                            label: statusLabel.isNotEmpty
+                                ? statusLabel
+                                : 'Missing In',
+                            color: AppSemanticColors.danger,
+                            fontSize: 10,
+                          ),
+                        ] else if (status == 'missing_checkout' ||
+                            (hasIn && !hasOut)) ...[
+                          const SizedBox(height: 4),
+                          AppStatusPill(
+                            label: statusLabel.isNotEmpty
+                                ? statusLabel
+                                : AppLocalizations.of(context)!.missingOutLabel,
                             color: AppSemanticColors.warning,
                             fontSize: 10,
                           ),
