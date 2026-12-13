@@ -1,4 +1,5 @@
 import 'package:cn_pocket_hr/api/api_service.dart';
+import 'package:cn_pocket_hr/services/analytics_service.dart';
 import 'package:cn_pocket_hr/helpers/design_config.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
@@ -209,6 +210,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
       _hideProgressOverlay();
       if (!mounted) return;
       if (response['success'] == true) {
+        AnalyticsService.logApprovalAction(itemType: 'todo', action: 'approve');
         DesignConfig.showTopToast(
           context,
           AppLocalizations.of(context)!.todoApproveSuccess,
@@ -265,6 +267,7 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
       _hideProgressOverlay();
       if (!mounted) return;
       if (response['success'] == true) {
+        AnalyticsService.logApprovalAction(itemType: 'todo', action: 'reject');
         DesignConfig.showTopToast(
           context,
           AppLocalizations.of(context)!.todoRejectSuccess,

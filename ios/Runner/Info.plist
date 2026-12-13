@@ -19,7 +19,6 @@
 			<string>asia.ceynet.human.pocket.sso</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>humanmahajana</string>
 				<string>r3human</string>
 			</array>
 		</dict>

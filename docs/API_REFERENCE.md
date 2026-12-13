@@ -9,7 +9,7 @@
 
 | Service | Base URL | Source |
 | :--- | :--- | :--- |
-| **HR Core API** (all flavors: `domex`, `malkey`, `mahajana`, `digitable`) | `https://api.human.go.digitable.io/human/v2/api` | `lib/main_<flavor>.dart`, `lib/api/config.dart` |
+| **HR Core API** (all flavors: `domex`, `malkey`, `digitable`) | `https://api.human.go.digitable.io/human/v2/api` | `lib/main_<flavor>.dart`, `lib/api/config.dart` |
 | **OAuth / Token Refresh** | `https://accounts.go.digitable.io/token` | `lib/services/token_refresh_service.dart` |
 
 Tenant routing is passed via the `tenant` query parameter (e.g. `?tenant=domex`) and/or request body field `tenant`, resolved via `FlavorConfig.instance.tenant` or JWT `client_id`.

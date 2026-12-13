@@ -1,4 +1,5 @@
 import 'package:cn_pocket_hr/api/api_service.dart';
+import 'package:cn_pocket_hr/services/analytics_service.dart';
 import 'package:cn_pocket_hr/helpers/design_config.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
@@ -598,6 +599,8 @@ class _MobileTeamState extends State<MobileTeam>
       _hideProgressOverlay();
       if (!mounted) return;
       if (response['success'] == true) {
+        AnalyticsService.logApprovalAction(
+            itemType: 'leave', action: 'approve');
         DesignConfig.showTopToast(
           context,
           AppLocalizations.of(context)!.leaveApproved,
@@ -654,6 +657,7 @@ class _MobileTeamState extends State<MobileTeam>
       _hideProgressOverlay();
       if (!mounted) return;
       if (response['success'] == true) {
+        AnalyticsService.logApprovalAction(itemType: 'leave', action: 'reject');
         DesignConfig.showTopToast(
           context,
           AppLocalizations.of(context)!.leaveReject,
@@ -710,6 +714,8 @@ class _MobileTeamState extends State<MobileTeam>
       _hideProgressOverlay();
       if (!mounted) return;
       if (response['success'] == true) {
+        AnalyticsService.logApprovalAction(
+            itemType: 'remote_attendance', action: 'approve');
         DesignConfig.showTopToast(
           context,
           AppLocalizations.of(context)!.todoApproveSuccess,
@@ -766,6 +772,8 @@ class _MobileTeamState extends State<MobileTeam>
       _hideProgressOverlay();
       if (!mounted) return;
       if (response['success'] == true) {
+        AnalyticsService.logApprovalAction(
+            itemType: 'remote_attendance', action: 'reject');
         DesignConfig.showTopToast(
           context,
           AppLocalizations.of(context)!.todoRejectSuccess,

@@ -11,7 +11,6 @@ on:
         options:
           - domex
           - malkey
-          - mahajana
           - digitable
       firebase_groups:
         description: 'Firebase tester group alias(es), comma-separated'

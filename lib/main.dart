@@ -1,12 +1,12 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:cn_pocket_hr/config/firebase_options_digitable.dart';
 import 'package:cn_pocket_hr/config/firebase_options_domex.dart';
-import 'package:cn_pocket_hr/config/firebase_options_mahajana.dart';
 import 'package:cn_pocket_hr/config/firebase_options_malkey.dart';
 import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:cn_pocket_hr/helpers/http_override.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart' show AppLocalizations;
+import 'package:cn_pocket_hr/services/analytics_service.dart';
 import 'package:cn_pocket_hr/services/fcm_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -46,8 +46,6 @@ Future<void> main() async {
   FirebaseOptions? options;
   if (packageName == 'io.digitable.go.domex.human' || packageName == 'io.digitable.go.mydomex.human') {
     options = DomexFirebaseOptions.currentPlatform;
-  } else if (packageName == 'io.digitable.go.mahajana.human') {
-    options = MahajanaFirebaseOptions.currentPlatform;
   } else if (packageName == 'io.digitable.go.malkey.human') {
     options = MalkeyFirebaseOptions.currentPlatform;
   } else {
@@ -57,6 +55,10 @@ Future<void> main() async {
   if (Firebase.apps.isEmpty) {
     await Firebase.initializeApp(options: options);
   }
+
+  AnalyticsService.logAppOpen(
+    tenant: _flavorInitialized() ? FlavorConfig.instance.tenant : null,
+  );
 
   // Enable Firebase Crashlytics for production crash + non-fatal QR telemetry
   try {
@@ -126,48 +128,6 @@ Future<void> main() async {
             foregroundColor: Colors.white,
           ),
           textSelectionTheme: const TextSelectionThemeData(cursorColor: Colors.white),
-          fontFamily: 'Poppins',
-        ),
-      );
-    } else if (packageName == 'io.digitable.go.mahajana.human') {
-      const Color primary = Color(0xFFC91032); // Mahajana red
-      const Color secondary = Color.fromARGB(255, 29, 67, 134); // Mahajana blue
-      FlavorConfig.init(
-        flavor: Flavor.mahajana,
-        appName: 'Mahajana HR',
-        apiBaseUrl: 'https://api.human.go.digitable.io/human/v2/api',
-        packageName: 'io.digitable.go.mahajana.human',
-        splashLogoAsset: 'assets/images/mahajana plash_logo.png',
-        primaryColor: primary,
-        secondaryColor: secondary,
-        morningBg: 'assets/images/mahajana_home.png',
-        afternoonBg: 'assets/images/mahajana_home.png',
-        eveningBg: 'assets/images/mahajana_home.png',
-        nightBg: 'assets/images/mahajana_home.png',
-        backgroundColor: const Color(0xFFF4F7FC),
-        containerShadowColor: const Color(0xFFE2E8F0),
-        lightWhiteColor: const Color(0xFFEBF2FC),
-        splashBackgroundColor: primary,
-        iconColor: primary,
-        iconBackgroundColor: const Color(0xFFFFEBEE),
-        tenant: 'mahajana',
-        tabColor: primary,
-        tabLabelColor: Colors.white,
-        bottomNavIconColor: Colors.white,
-        bottomNavIconBgColor: primary,
-        buttonColor: primary,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: primary,
-            primary: primary,
-            secondary: secondary,
-          ),
-          primaryColor: primary,
-          elevatedButtonTheme: ElevatedButtonThemeData(
-            style: ElevatedButton.styleFrom(backgroundColor: primary),
-          ),
-          textSelectionTheme:
-              const TextSelectionThemeData(cursorColor: Colors.white),
           fontFamily: 'Poppins',
         ),
       );
@@ -329,6 +289,7 @@ class PocketHR extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
             ],
             debugShowCheckedModeBanner: false,
+            navigatorObservers: [AnalyticsService.observer],
             initialRoute: SplashScreen.routeName,
             routes: routes,
             builder: (context, widget) {

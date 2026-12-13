@@ -14,6 +14,7 @@ import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:cn_pocket_hr/helpers/design_config.dart';
 import 'package:cn_pocket_hr/helpers/liquid_side_menu.dart';
 import 'package:cn_pocket_hr/services/fcm_service.dart';
+import 'package:cn_pocket_hr/services/analytics_service.dart';
 import 'package:cn_pocket_hr/services/security_service.dart';
 import 'package:line_icons/line_icons.dart';
 
@@ -79,10 +80,20 @@ class _HRMainState extends State<HRMain> with WidgetsBindingObserver {
     }
   }
 
+  static const List<String> _tabScreenNames = [
+    'home',
+    'my_leaves',
+    'my_attendance',
+    'profile',
+  ];
+
   void updateTabSelection(int index) {
     setState(() {
       selectedIndex = index;
     });
+    if (index >= 0 && index < _tabScreenNames.length) {
+      AnalyticsService.logScreenView(_tabScreenNames[index]);
+    }
   }
 
   @override

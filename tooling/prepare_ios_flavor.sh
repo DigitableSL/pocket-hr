@@ -88,10 +88,6 @@ case "$FLAVOR" in
     DISPLAY_NAME="My Domex"
     BUNDLE_ID="io.digitable.go.mydomex.human"
     ;;
-  mahajana)
-    DISPLAY_NAME="Mahajana Hr"
-    BUNDLE_ID="io.digitable.go.mahajana.human"
-    ;;
   malkey)
     DISPLAY_NAME="Malkey HR"
     BUNDLE_ID="io.digitable.go.malkey.human"

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:cn_pocket_hr/config/flavor_config.dart';
+import 'package:cn_pocket_hr/services/analytics_service.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
@@ -181,7 +182,12 @@ class QrDiagnosticService {
       line2: line2Parts.join(' · '),
     );
 
-    // Fire non-fatal Firebase Crashlytics report asynchronously
+    // Fire Google Analytics aggregate event + non-fatal Firebase Crashlytics report
+    AnalyticsService.logQrScanResult(
+      success: false,
+      errorCode: snapshot.code,
+      network: net,
+    );
     unawaited(_sendCrashlyticsNonFatal(
       snapshot: snapshot,
       errorMessage: errorMessage,

@@ -11,5 +11,4 @@ class APIConfig {
 
 
 
-//mahajana@digitable.io
 // sWax5ra$Ha&2

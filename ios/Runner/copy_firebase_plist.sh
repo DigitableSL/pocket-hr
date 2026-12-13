@@ -16,14 +16,12 @@
 #   6. Add to "Input Files":
 #        $(SRCROOT)/Runner/firebase/domex/GoogleService-Info.plist
 #        $(SRCROOT)/Runner/firebase/digitable/GoogleService-Info.plist
-#        $(SRCROOT)/Runner/firebase/mahajana/GoogleService-Info.plist
 #   7. Add to "Output Files":
 #        $(DERIVED_FILE_DIR)/GoogleService-Info.plist
 #
 # FLAVOR DIRECTORIES (place the correct plist from Firebase Console in each):
 #   ios/Runner/firebase/domex/GoogleService-Info.plist
 #   ios/Runner/firebase/digitable/GoogleService-Info.plist
-#   ios/Runner/firebase/mahajana/GoogleService-Info.plist
 # ─────────────────────────────────────────────────────────────────────────────
 
 set -e
@@ -37,7 +35,6 @@ if [ -n "$DART_DEFINES" ]; then
   DECODED=$(echo "$DART_DEFINES" | tr ',' '\n' | while read line; do echo "$line" | base64 -d 2>/dev/null || true; done)
   if echo "$DECODED" | grep -qi "domex";     then FLAVOR="domex"; fi
   if echo "$DECODED" | grep -qi "digitable"; then FLAVOR="digitable"; fi
-  if echo "$DECODED" | grep -qi "mahajana";  then FLAVOR="mahajana"; fi
   if echo "$DECODED" | grep -qi "malkey";    then FLAVOR="malkey"; fi
 fi
 
@@ -45,7 +42,6 @@ fi
 if [ -z "$FLAVOR" ]; then
   case "$PRODUCT_BUNDLE_IDENTIFIER" in
     *domex*)    FLAVOR="domex"    ;;
-    *mahajana*) FLAVOR="mahajana" ;;
     *malkey*)   FLAVOR="malkey"   ;;
     *)          FLAVOR="digitable" ;;
   esac

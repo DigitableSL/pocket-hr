@@ -8,6 +8,7 @@ import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:vibration/vibration.dart';
 import 'dart:math' as math;
 import 'package:geolocator/geolocator.dart';
+import 'package:cn_pocket_hr/services/analytics_service.dart';
 import 'package:cn_pocket_hr/services/hms_location_helper.dart';
 import 'package:cn_pocket_hr/services/qr_diagnostic_service.dart';
 import 'package:cn_pocket_hr/services/security_service.dart';
@@ -489,6 +490,7 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
 
         if (err == null) {
           // --- SUCCESS ---
+          AnalyticsService.logQrScanResult(success: true);
           // Play audible confirmation beep + haptic and show green confirmation overlay before closing
           await _playScanFeedback(success: true);
           if (!mounted) return;
