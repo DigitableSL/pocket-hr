@@ -2670,6 +2670,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Still getting GPS signal. Wait a moment and scan again.'**
   String get gpsSignalPendingError;
+
+  /// No description provided for @restDayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest Day'**
+  String get restDayLabel;
+
+  /// No description provided for @holidayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get holidayLabel;
+
+  /// No description provided for @publicHolidayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Public Holiday'**
+  String get publicHolidayLabel;
+
+  /// No description provided for @weeklyOffDayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Off Day'**
+  String get weeklyOffDayLabel;
+
+  /// No description provided for @noPunchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No Punch'**
+  String get noPunchLabel;
+
+  /// No description provided for @noAttendanceRecordedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No attendance recorded'**
+  String get noAttendanceRecordedLabel;
+
+  /// No description provided for @missingCheckInLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing Check-In'**
+  String get missingCheckInLabel;
+
+  /// No description provided for @offDayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Off Day'**
+  String get offDayLabel;
+
+  /// No description provided for @todayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayLabel;
+
+  /// No description provided for @fullCalendarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Calendar'**
+  String get fullCalendarLabel;
+
+  /// No description provided for @scheduledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get scheduledLabel;
+
+  /// No description provided for @halfDayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Half Day'**
+  String get halfDayLabel;
+
+  /// No description provided for @lateArrivalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Late Arrival'**
+  String get lateArrivalLabel;
+
+  /// No description provided for @onTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'On Time'**
+  String get onTimeLabel;
+
+  /// No description provided for @earlyDepartureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Early Departure'**
+  String get earlyDepartureLabel;
+
+  /// No description provided for @workedSuffixLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'worked'**
+  String get workedSuffixLabel;
+
+  /// No description provided for @weekViewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Week View'**
+  String get weekViewLabel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

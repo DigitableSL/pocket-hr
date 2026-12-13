@@ -1330,4 +1330,55 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get gpsSignalPendingError => 'GPS சிக்னல் இன்னும் கிடைக்கவில்லை. சற்று காத்திருந்து மீண்டும் ஸ்கேன் செய்யவும்.';
+
+  @override
+  String get restDayLabel => 'ஓய்வு நாள்';
+
+  @override
+  String get holidayLabel => 'விடுமுறை';
+
+  @override
+  String get publicHolidayLabel => 'பொது விடுமுறை';
+
+  @override
+  String get weeklyOffDayLabel => 'வாராந்திர ஓய்வு நாள்';
+
+  @override
+  String get noPunchLabel => 'பதிவு இல்லை';
+
+  @override
+  String get noAttendanceRecordedLabel => 'வருகை பதிவு செய்யப்படவில்லை';
+
+  @override
+  String get missingCheckInLabel => 'வருகை பதிவு இல்லை';
+
+  @override
+  String get offDayLabel => 'விடுமுறை நாள்';
+
+  @override
+  String get todayLabel => 'இன்று';
+
+  @override
+  String get fullCalendarLabel => 'முழு நாட்காட்டி';
+
+  @override
+  String get scheduledLabel => 'திட்டமிட்ட நாள்';
+
+  @override
+  String get halfDayLabel => 'அரை நாள்';
+
+  @override
+  String get lateArrivalLabel => 'தாமத வருகை';
+
+  @override
+  String get onTimeLabel => 'சரியான நேரத்தில்';
+
+  @override
+  String get earlyDepartureLabel => 'முன்கூட்டியே வெளியேற்றம்';
+
+  @override
+  String get workedSuffixLabel => 'பணி';
+
+  @override
+  String get weekViewLabel => 'வாரக் காட்சி';
 }

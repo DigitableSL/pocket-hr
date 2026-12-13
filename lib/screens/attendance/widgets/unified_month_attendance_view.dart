@@ -1,6 +1,7 @@
 import 'package:cn_pocket_hr/api/api_service.dart';
 import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
+import 'package:cn_pocket_hr/helpers/l10n_status_mapper.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:cn_pocket_hr/models/hr/attendance_model.dart';
 import 'package:cn_pocket_hr/models/hr/leave_model.dart';
@@ -633,19 +634,27 @@ class _UnifiedMonthAttendanceViewState
         record != null ? _toInt(record.boilerPlate['lateMinutes']) : 0;
     final isRemote = record?.boilerPlate['remote'] == true;
 
-    // Build clean status label combining attendance + leave/holiday context
-    String badgeText =
-        day.statusLabel.isNotEmpty ? day.statusLabel : day.status;
+    final l10n = AppLocalizations.of(context)!;
+    // Build clean localized status label combining attendance + leave/holiday context
+    String badgeText = L10nStatusMapper.attendanceStatus(
+      context,
+      day.status,
+      fallbackLabel: day.statusLabel,
+    );
     if (day.holidayName != null && day.holidayName!.trim().isNotEmpty) {
       badgeText = day.holidayName!.trim();
     } else if (day.shortPeriod != null && day.shortPeriod!.trim().isNotEmpty) {
       final p = day.shortPeriod!.trim().toLowerCase();
-      badgeText = p == 'morning' ? '2hr Morning' : '2hr Evening';
+      badgeText = p == 'morning'
+          ? '${l10n.shortLeave} · ${l10n.morning}'
+          : '${l10n.shortLeave} · ${l10n.evening}';
     } else if (day.halfPeriod != null && day.halfPeriod!.trim().isNotEmpty) {
       final p = day.halfPeriod!.trim().toLowerCase();
-      badgeText = p == 'morning' ? 'Half · Morning' : 'Half · Evening';
+      badgeText = p == 'morning'
+          ? '${l10n.halfDayLabel} · ${l10n.morning}'
+          : '${l10n.halfDayLabel} · ${l10n.evening}';
     } else if (day.leaveType != null && day.leaveType!.trim().isNotEmpty) {
-      badgeText = day.leaveType!.trim();
+      badgeText = L10nStatusMapper.leaveType(context, day.leaveType!);
     }
 
     final hasIn =
@@ -657,40 +666,43 @@ class _UnifiedMonthAttendanceViewState
       rightTimeText =
           '${hasIn ? day.firstCheckIn : '--:--'} → ${hasOut ? day.lastCheckOut : '--:--'}';
     } else if (day.status.toLowerCase() == 'off_day') {
-      rightTimeText = 'Rest Day';
+      rightTimeText = l10n.restDayLabel;
     } else if (day.status.toLowerCase() == 'holiday') {
-      rightTimeText = 'Holiday';
+      rightTimeText = l10n.holidayLabel;
     } else if (day.status.toLowerCase().contains('leave')) {
-      rightTimeText = 'Leave';
+      rightTimeText = l10n.teamLeavesText;
     } else if (day.status.toLowerCase() == 'absent') {
-      rightTimeText = 'No Punch';
+      rightTimeText = l10n.noPunchLabel;
     } else {
-      rightTimeText = day.dayOfWeek;
+      rightTimeText = L10nStatusMapper.weekdayShort(context, day.dayOfWeek);
     }
 
     // Secondary line text
     final List<String> subParts = [];
     if (day.workedHrs > 0) {
-      subParts.add('${day.workedHrs.toStringAsFixed(1)}h worked');
+      subParts.add('${day.workedHrs.toStringAsFixed(1)}h ${l10n.workedSuffixLabel}');
     }
-    if (day.leaveType != null &&
-        day.leaveType!.trim().isNotEmpty &&
-        badgeText != day.leaveType!.trim()) {
-      subParts.add(day.leaveType!.trim());
+    if (day.leaveType != null && day.leaveType!.trim().isNotEmpty) {
+      final localizedLeave = L10nStatusMapper.leaveType(context, day.leaveType!);
+      if (badgeText != localizedLeave) {
+        subParts.add(localizedLeave);
+      }
     }
     if (isRemote) {
-      subParts.add('Remote');
+      subParts.add(l10n.remoteLabel);
     } else if (hasIn) {
-      subParts.add('QR');
+      subParts.add(l10n.qrLabel);
     }
     if (subParts.isEmpty) {
       if (day.status.toLowerCase() == 'off_day') {
-        subParts.add('Weekly Off Day');
+        subParts.add(l10n.weeklyOffDayLabel);
       } else if (day.status.toLowerCase() == 'holiday') {
-        subParts.add('Public Holiday');
+        subParts.add(l10n.publicHolidayLabel);
       } else if (day.status.toLowerCase() == 'absent') {
         subParts.add(
-          hasOut && !hasIn ? 'Missing Check-In' : 'No attendance recorded',
+          hasOut && !hasIn
+              ? l10n.missingCheckInLabel
+              : l10n.noAttendanceRecordedLabel,
         );
       }
     }
@@ -743,7 +755,9 @@ class _UnifiedMonthAttendanceViewState
                       ),
                     ),
                     Text(
-                      day.dayOfWeek,
+                      L10nStatusMapper.weekdayShort(context, day.dayOfWeek),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 9.5,
                         fontWeight: FontWeight.w700,

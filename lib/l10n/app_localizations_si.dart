@@ -1330,4 +1330,55 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get gpsSignalPendingError => 'GPS සංඥාව තවම ලැබෙමින් පවතී. මොහොතක් රැඳී සිට නැවත ස්කෑන් කරන්න.';
+
+  @override
+  String get restDayLabel => 'නිවාඩු දිනය';
+
+  @override
+  String get holidayLabel => 'නිවාඩු';
+
+  @override
+  String get publicHolidayLabel => 'රජයේ නිවාඩු දිනය';
+
+  @override
+  String get weeklyOffDayLabel => 'සතිපතා නිවාඩු දිනය';
+
+  @override
+  String get noPunchLabel => 'සටහන් නැත';
+
+  @override
+  String get noAttendanceRecordedLabel => 'පැමිණීමක් සටහන් වී නැත';
+
+  @override
+  String get missingCheckInLabel => 'පැමිණීම සටහන් නැත';
+
+  @override
+  String get offDayLabel => 'නිවාඩු දිනය';
+
+  @override
+  String get todayLabel => 'අද';
+
+  @override
+  String get fullCalendarLabel => 'සම්පූර්ණ දින දර්ශනය';
+
+  @override
+  String get scheduledLabel => 'නියමිත දිනය';
+
+  @override
+  String get halfDayLabel => 'අර්ධ දින';
+
+  @override
+  String get lateArrivalLabel => 'ප්‍රමාද පැමිණීම';
+
+  @override
+  String get onTimeLabel => 'නියමිත වේලාවට';
+
+  @override
+  String get earlyDepartureLabel => 'වේලාසනින් පිටවීම';
+
+  @override
+  String get workedSuffixLabel => 'වැඩ කළා';
+
+  @override
+  String get weekViewLabel => 'සති දසුන';
 }

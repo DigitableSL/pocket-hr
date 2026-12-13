@@ -1,5 +1,6 @@
 import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
+import 'package:cn_pocket_hr/helpers/l10n_status_mapper.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:cn_pocket_hr/models/hr/mobile_summary_model.dart';
 import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
@@ -329,7 +330,7 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
     if (shift.isHoliday && shift.holidayName.isNotEmpty) {
       shiftRange = shift.holidayName;
     } else if (shift.isOffDay && !shift.isScheduledWorkDay) {
-      shiftRange = 'Off Day';
+      shiftRange = AppLocalizations.of(context)!.offDayLabel;
     } else if (shift.label.isNotEmpty && timeRange.isNotEmpty) {
       shiftRange = '${shift.label}  •  $timeRange';
     } else {
@@ -381,7 +382,11 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
           subtitle: shiftRange.isNotEmpty ? shiftRange : null,
           trailing: punctuality.title.isNotEmpty
               ? AppStatusPill(
-                  label: punctuality.title,
+                  label: L10nStatusMapper.punctualityTitle(
+                    context,
+                    punctuality.status,
+                    fallbackTitle: punctuality.title,
+                  ),
                   color: badgeColor,
                   icon: punctualityIcon,
                   padding:
@@ -698,7 +703,7 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
             Expanded(
               child: _statTile(
                 value: '${metrics.presentDays}',
-                label: 'Present',
+                label: AppLocalizations.of(context)!.presentLabel,
                 bg: const Color(0xFFF0FDF4),
                 valueColor: const Color(0xFF15803D),
                 labelColor: const Color(0xFF166534),
@@ -708,7 +713,7 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
             Expanded(
               child: _statTile(
                 value: '${metrics.absentDays}',
-                label: 'Absent',
+                label: AppLocalizations.of(context)!.absentLabel,
                 bg: const Color(0xFFFEF2F2),
                 valueColor: const Color(0xFFDC2626),
                 labelColor: const Color(0xFF991B1B),
@@ -890,7 +895,17 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
                       color: HRColors.brandDarkText,
                     ),
                   ),
-                  if (calendar.monthName.isNotEmpty)
+                  if (calendar.year > 0 && calendar.month > 0)
+                    Text(
+                      L10nStatusMapper.monthYear(
+                          context, calendar.year, calendar.month),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: HRColors.brandGreyText,
+                      ),
+                    )
+                  else if (calendar.monthName.isNotEmpty)
                     Text(
                       calendar.monthName,
                       style: TextStyle(
@@ -918,7 +933,9 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      _showFullCalendar ? 'Week View' : 'Full Calendar',
+                      _showFullCalendar
+                          ? AppLocalizations.of(context)!.weekViewLabel
+                          : AppLocalizations.of(context)!.fullCalendarLabel,
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
@@ -1215,57 +1232,57 @@ class _MobileSummaryDashboardState extends State<MobileSummaryDashboard> {
     List<MobileCalendarDay> allDays,
     Color brandPrimary,
   ) {
-    final Map<String, ({String label, Color color})> seen = {};
+    final l10n = AppLocalizations.of(context)!;
+    final Map<String, ({String label, Color color, String rawKey})> seen = {};
 
     for (final day in allDays) {
-      String rawLabel = day.statusLabel.trim();
-      if (rawLabel.isEmpty && day.status.trim().isNotEmpty) {
-        rawLabel = day.status
-            .trim()
-            .split('_')
-            .where((w) => w.isNotEmpty)
-            .map((w) => '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
-            .join(' ');
-      }
-      if (rawLabel.isEmpty) continue;
+      final rawKey = day.status.trim().toLowerCase();
+      final localizedLabel = L10nStatusMapper.attendanceStatus(
+        context,
+        day.status,
+        fallbackLabel: day.statusLabel,
+      );
+      if (localizedLabel.isEmpty) continue;
 
-      final key = rawLabel.toLowerCase();
+      final key = rawKey.isNotEmpty ? rawKey : localizedLabel.toLowerCase();
       if (key == 'today' || seen.containsKey(key)) continue;
 
       final color = MobileSummaryModel.parseHexColor(
         day.badgeColorHex,
         const Color(0xFF94A3B8),
       );
-      seen[key] = (label: rawLabel, color: color);
+      seen[key] = (label: localizedLabel, color: color, rawKey: key);
     }
 
     const priorityOrder = [
       'present',
       'late',
       'absent',
-      'half day',
-      'short leave',
-      'on leave',
+      'half_day',
+      'short_leave',
+      'on_leave',
       'leave',
       'holiday',
-      'off day',
+      'off_day',
       'off',
       'scheduled',
       'upcoming',
     ];
 
-    final items = seen.values.toList()
+    final sorted = seen.values.toList()
       ..sort((a, b) {
-        final ai = priorityOrder.indexOf(a.label.toLowerCase());
-        final bi = priorityOrder.indexOf(b.label.toLowerCase());
+        final ai = priorityOrder.indexOf(a.rawKey);
+        final bi = priorityOrder.indexOf(b.rawKey);
         if (ai != -1 && bi != -1) return ai.compareTo(bi);
         if (ai != -1) return -1;
         if (bi != -1) return 1;
         return a.label.compareTo(b.label);
       });
 
+    final items = sorted.map((e) => (label: e.label, color: e.color)).toList();
+
     if (allDays.any((d) => d.isToday)) {
-      items.add((label: 'Today', color: brandPrimary));
+      items.add((label: l10n.todayLabel, color: brandPrimary));
     }
 
     return items;

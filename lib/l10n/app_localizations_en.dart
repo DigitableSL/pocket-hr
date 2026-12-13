@@ -1330,4 +1330,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gpsSignalPendingError => 'Still getting GPS signal. Wait a moment and scan again.';
+
+  @override
+  String get restDayLabel => 'Rest Day';
+
+  @override
+  String get holidayLabel => 'Holiday';
+
+  @override
+  String get publicHolidayLabel => 'Public Holiday';
+
+  @override
+  String get weeklyOffDayLabel => 'Weekly Off Day';
+
+  @override
+  String get noPunchLabel => 'No Punch';
+
+  @override
+  String get noAttendanceRecordedLabel => 'No attendance recorded';
+
+  @override
+  String get missingCheckInLabel => 'Missing Check-In';
+
+  @override
+  String get offDayLabel => 'Off Day';
+
+  @override
+  String get todayLabel => 'Today';
+
+  @override
+  String get fullCalendarLabel => 'Full Calendar';
+
+  @override
+  String get scheduledLabel => 'Scheduled';
+
+  @override
+  String get halfDayLabel => 'Half Day';
+
+  @override
+  String get lateArrivalLabel => 'Late Arrival';
+
+  @override
+  String get onTimeLabel => 'On Time';
+
+  @override
+  String get earlyDepartureLabel => 'Early Departure';
+
+  @override
+  String get workedSuffixLabel => 'worked';
+
+  @override
+  String get weekViewLabel => 'Week View';
 }
