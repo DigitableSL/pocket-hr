@@ -17,6 +17,8 @@ dependencies:
   connectivity_plus: 7.0.0
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   flutter_blurhash: ^0.9.1
   flutter_slidable: ^4.0.3
   flutter_svg: ^2.0.9
