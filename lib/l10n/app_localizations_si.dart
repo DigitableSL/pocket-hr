@@ -538,6 +538,20 @@ class AppLocalizationsSi extends AppLocalizations {
   }
 
   @override
+  String qrWeakGpsOutOfRange(String accuracy) {
+    return 'GPS සංඥාව දුර්වලයි (±${accuracy}m). තත්පර කිහිපයක් රැඳී හෝ Battery Saver Off කර නැවත ස්කෑන් කරන්න.';
+  }
+
+  @override
+  String get qrSubmitForApprovalButton => 'අනුමැතිය සඳහා යොමු කරන්න';
+
+  @override
+  String get qrSubmitForApprovalTitle => 'අනුමැතිය සඳහා යොමු කරන්න';
+
+  @override
+  String get qrSubmitForApprovalSubtitle => 'GPS සංඥාව දුර්වල නිසා මෙම පැමිණීම ඔබේ ප්‍රධානියාගේ අනුමැතියට යොමු කෙරේ.';
+
+  @override
   String get qrCoordinatesMismatchMessage => 'මෙම පැමිණීමේ QR එක අනුමත ස්ථානයට ඔබව ලියාපදිංචි කර නොමැත.';
 
   @override

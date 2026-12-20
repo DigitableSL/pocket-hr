@@ -150,7 +150,10 @@ class APIService {
       String? address,
       String? accuracy,
       String? distance,
-      bool isRemotePunch = false}) async {
+      bool isRemotePunch = false,
+      String? punchSource,
+      String? qrLocationName,
+      String? locationSensorStatus}) async {
     await storage.ready;
 
     // Silently refresh token if expired before making the request.
@@ -209,8 +212,17 @@ class APIService {
     if (address != null && address.isNotEmpty) data['address'] = address;
     if (accuracy != null && accuracy.isNotEmpty)
       data['location_accuracy'] = accuracy;
-    if (!isRemotePunch && distance != null && distance.isNotEmpty)
-      data['distance'] = distance;
+    if (distance != null && distance.isNotEmpty) data['distance'] = distance;
+    final resolvedSource = (punchSource != null && punchSource.isNotEmpty)
+        ? punchSource
+        : (isRemotePunch ? 'remote' : 'qr');
+    data['punch_source'] = resolvedSource;
+    if (qrLocationName != null && qrLocationName.isNotEmpty) {
+      data['qr_location_name'] = qrLocationName;
+    }
+    if (locationSensorStatus != null && locationSensorStatus.isNotEmpty) {
+      data['location_sensor_status'] = locationSensorStatus;
+    }
     try {
       final deviceService = DeviceDetailsService();
       final details = await deviceService.collectAll();

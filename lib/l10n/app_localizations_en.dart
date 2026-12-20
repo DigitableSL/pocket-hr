@@ -538,6 +538,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String qrWeakGpsOutOfRange(String accuracy) {
+    return 'Weak indoor GPS signal (±${accuracy}m). Wait a few seconds or check Battery Saver, then scan again.';
+  }
+
+  @override
+  String get qrSubmitForApprovalButton => 'Submit for Supervisor Approval';
+
+  @override
+  String get qrSubmitForApprovalTitle => 'Submit for Approval';
+
+  @override
+  String get qrSubmitForApprovalSubtitle => 'Weak indoor GPS detected. This punch will be sent to your supervisor for approval.';
+
+  @override
   String get qrCoordinatesMismatchMessage => 'You are not registered for this attendance QR location.';
 
   @override

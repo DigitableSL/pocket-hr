@@ -16,7 +16,6 @@ import 'package:cn_pocket_hr/helpers/liquid_side_menu.dart';
 import 'package:cn_pocket_hr/services/fcm_service.dart';
 import 'package:cn_pocket_hr/services/analytics_service.dart';
 import 'package:cn_pocket_hr/services/security_service.dart';
-import 'package:line_icons/line_icons.dart';
 
 class HRMain extends StatefulWidget {
   static String routeName = "/main";
@@ -144,13 +143,13 @@ class _HRMainState extends State<HRMain> with WidgetsBindingObserver {
                     children: [
                       Row(
                         children: [
-                          _navItem(LineIcons.qrcode,
+                          _navItem(Icons.qr_code_2_rounded,
                               AppLocalizations.of(context)!.punchText, 0),
-                          _navItem(LineIcons.umbrellaBeach,
+                          _navItem(Icons.beach_access_rounded,
                               AppLocalizations.of(context)!.leaveText, 1),
-                          _navItem(LineIcons.calendarCheck,
+                          _navItem(Icons.event_available_rounded,
                               AppLocalizations.of(context)!.attendanceText, 2),
-                          _navItem(LineIcons.userCircle,
+                          _navItem(Icons.account_circle_outlined,
                               AppLocalizations.of(context)!.profileText, 3),
                         ],
                       ),

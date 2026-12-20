@@ -538,6 +538,20 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String qrWeakGpsOutOfRange(String accuracy) {
+    return 'GPS சிக்னல் பலவீனமாக உள்ளது (±${accuracy}m). சில வினாடிகள் காத்திருக்கவும் அல்லது Battery Saver-ஐ அணைத்து மீண்டும் ஸ்கேன் செய்யவும்.';
+  }
+
+  @override
+  String get qrSubmitForApprovalButton => 'மேற்பார்வையாளர் ஒப்புதலுக்கு அனுப்பவும்';
+
+  @override
+  String get qrSubmitForApprovalTitle => 'ஒப்புதலுக்கு அனுப்பவும்';
+
+  @override
+  String get qrSubmitForApprovalSubtitle => 'பலவீனமான GPS சிக்னல் கண்டறியப்பட்டது. இந்த பதிவு உங்கள் மேற்பார்வையாளரின் ஒப்புதலுக்கு அனுப்பப்படும்.';
+
+  @override
   String get qrCoordinatesMismatchMessage => 'இந்த வருகை QR இடத்தில் நீங்கள் பதிவு செய்யப்படவில்லை.';
 
   @override

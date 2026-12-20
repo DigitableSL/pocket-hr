@@ -204,6 +204,17 @@
       }
     }
   },
+  "qrWeakGpsOutOfRange": "GPS சிக்னல் பலவீனமாக உள்ளது (±{accuracy}m). சில வினாடிகள் காத்திருக்கவும் அல்லது Battery Saver-ஐ அணைத்து மீண்டும் ஸ்கேன் செய்யவும்.",
+  "@qrWeakGpsOutOfRange": {
+    "placeholders": {
+      "accuracy": {
+        "type": "String"
+      }
+    }
+  },
+  "qrSubmitForApprovalButton": "மேற்பார்வையாளர் ஒப்புதலுக்கு அனுப்பவும்",
+  "qrSubmitForApprovalTitle": "ஒப்புதலுக்கு அனுப்பவும்",
+  "qrSubmitForApprovalSubtitle": "பலவீனமான GPS சிக்னல் கண்டறியப்பட்டது. இந்த பதிவு உங்கள் மேற்பார்வையாளரின் ஒப்புதலுக்கு அனுப்பப்படும்.",
   "scannText": "QR குறியீட்டை சதுரத்தின் மையத்தில் வைக்கவும். அது தானாகவே ஸ்கேன் செய்யப்படும்.",
   "qrCoordinatesMismatchMessage": "இந்த வருகை QR இடத்தில் நீங்கள் பதிவு செய்யப்படவில்லை.",
   "signIn": "உள்நுழைய",

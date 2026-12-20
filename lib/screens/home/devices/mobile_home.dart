@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:ui';
 import 'dart:math' as math;
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:cn_pocket_hr/screens/qr/qr_scanner_page.dart';
 import 'package:cn_pocket_hr/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -37,7 +38,6 @@ import 'package:cn_pocket_hr/models/hr/mobile_summary_model.dart';
 import 'package:cn_pocket_hr/screens/home/widgets/mobile_summary_dashboard.dart';
 import 'package:cn_pocket_hr/screens/leave/request_leave_screen.dart';
 import 'package:cn_pocket_hr/providers/connection_provider.dart';
-import 'package:syncfusion_flutter_calendar/calendar.dart';
 // import 'package:audioplayers/audioplayers.dart';
 
 class MobileHome extends StatefulWidget {
@@ -318,7 +318,11 @@ class _MobileHomeState extends State<MobileHome>
     }
   }
 
-  checkinCheckout(type, {bool isRemote = false}) async {
+  checkinCheckout(
+    type, {
+    bool isRemote = false,
+    bool fromQrFallback = false,
+  }) async {
     final isSecure = await SecurityService.verifyDeviceSecurity(
       currentPosition: _currentPosition,
       context: context,
@@ -328,14 +332,44 @@ class _MobileHomeState extends State<MobileHome>
     DateTime getCurrentTimestamp = DateTime.now();
     String date = controller.formatISOTime(getCurrentTimestamp);
 
-    final useQrLocation = !isRemote && qrLatitude != null;
+    final useQrLocation = (!isRemote || fromQrFallback) && qrLatitude != null;
     final activeLat = useQrLocation ? qrLatitude : latitude;
     final activeLng = useQrLocation ? qrLongitude : longitude;
     final activeAddr = useQrLocation ? (qrAddress ?? address) : address;
     final double? activeAccuracy =
         useQrLocation ? (qrAccuracy ?? accuracy) : accuracy;
     final double? activeDistance =
-        isRemote ? null : (useQrLocation ? qrDistance : null);
+        (isRemote && !fromQrFallback) ? null : (useQrLocation ? qrDistance : null);
+    final String punchSource =
+        fromQrFallback ? 'qr_weak_gps' : (isRemote ? 'remote' : 'qr');
+    final String? qrLocName =
+        (!isRemote || fromQrFallback) ? qrBranchName : null;
+
+    final String sensorQuality = activeAccuracy == null
+        ? 'unavailable'
+        : (activeAccuracy <= 25.0
+            ? 'high_accuracy'
+            : (activeAccuracy <= 50.0 ? 'moderate_accuracy' : 'weak_gps'));
+    String networkType = 'unknown';
+    try {
+      final results = await Connectivity().checkConnectivity();
+      if (results.isEmpty ||
+          results.every((r) => r == ConnectivityResult.none)) {
+        networkType = 'offline';
+      } else if (results.contains(ConnectivityResult.wifi)) {
+        networkType = 'wifi';
+      } else if (results.contains(ConnectivityResult.mobile)) {
+        networkType = 'mobile';
+      } else {
+        networkType = results.first.name;
+      }
+    } catch (_) {}
+    final String locationSensorStatus = jsonEncode({
+      'quality': sensorQuality,
+      'provider': HmsLocationHelper.activeProviderName,
+      'network': networkType,
+      if (activeAccuracy != null) 'accuracy_m': activeAccuracy.round(),
+    });
 
     final attendanceId = DateTime.now().millisecondsSinceEpoch.toString();
     final model = AttendancePunchModel(
@@ -352,6 +386,9 @@ class _MobileHomeState extends State<MobileHome>
       address: activeAddr?.toString() ?? '',
       locationAccuracy: activeAccuracy,
       distance: activeDistance,
+      punchSource: punchSource,
+      qrLocationName: qrLocName,
+      locationSensorStatus: locationSensorStatus,
       deviceId: '',
       deviceModel: '',
       deviceBrand: '',
@@ -474,6 +511,7 @@ class _MobileHomeState extends State<MobileHome>
   double? qrAccuracy;
   double? qrDistance;
   String? qrAddress;
+  String? qrBranchName;
 
   Future<void> getLocation() async {
     final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -616,11 +654,16 @@ class _MobileHomeState extends State<MobileHome>
 
   Future<Position?> _ensureReadyPosition() async {
     if (_currentPosition != null) {
-      final isClean = await SecurityService.verifyPosition(
-        _currentPosition!,
-        context: mounted ? context : null,
-      );
-      if (isClean) return _currentPosition;
+      final ageSeconds =
+          DateTime.now().difference(_currentPosition!.timestamp).inSeconds;
+      final isFresh = ageSeconds >= -5 && ageSeconds <= 30;
+      if (isFresh) {
+        final isClean = await SecurityService.verifyPosition(
+          _currentPosition!,
+          context: mounted ? context : null,
+        );
+        if (isClean) return _currentPosition;
+      }
     }
 
     Position? pos;
@@ -695,6 +738,7 @@ class _MobileHomeState extends State<MobileHome>
         qrLongitude = readyPos?.longitude;
         qrAccuracy = readyPos?.accuracy;
         qrAddress = address;
+        qrBranchName = null;
       });
       if (readyPos != null && (qrAddress == null || qrAddress!.isEmpty)) {
         unawaited(_getQrAddressFromLatLang(readyPos));
@@ -716,6 +760,7 @@ class _MobileHomeState extends State<MobileHome>
             showRemoteButton: false,
             tenantCoordinatesFailed: tenantCoordinatesFailed,
             initialPosition: readyPos,
+            assignedLocations: locations,
             onLocationUpdated: (pos) {
               if (!mounted) return;
               setState(() {
@@ -755,26 +800,9 @@ class _MobileHomeState extends State<MobileHome>
               double allowedRadius = 50.0;
 
               if (!tenantCoordinatesFailed) {
-                dynamic matchedLocation;
-                for (var loc in locations) {
-                  dynamic rawLat;
-                  dynamic rawLng;
-                  try {
-                    rawLat = loc.lat;
-                    rawLng = loc.lng;
-                  } catch (_) {}
-                  double currentLat = 0.0, currentLng = 0.0;
-                  if (rawLat is num) {
-                    currentLat = rawLat.toDouble();
-                  } else if (rawLat != null) {
-                    currentLat = double.tryParse(rawLat.toString()) ?? 0.0;
-                  }
-                  if (rawLng is num) {
-                    currentLng = rawLng.toDouble();
-                  } else if (rawLng != null) {
-                    currentLng = double.tryParse(rawLng.toString()) ?? 0.0;
-                  }
-                  if (qlat == currentLat && qlng == currentLng) {
+                UserLocation? matchedLocation;
+                for (final loc in locations) {
+                  if (qlat == loc.lat && qlng == loc.lng) {
                     matchedLocation = loc;
                     break;
                   }
@@ -785,13 +813,14 @@ class _MobileHomeState extends State<MobileHome>
                       .qrCoordinatesMismatchMessage;
                 }
 
-                try {
-                  final dynamic r = matchedLocation.radius ??
-                      matchedLocation.radiusMeters ??
-                      matchedLocation.range;
-                  if (r is num) allowedRadius = r.toDouble();
-                  if (r is String) allowedRadius = double.tryParse(r) ?? 50.0;
-                } catch (_) {}
+                qrBranchName = matchedLocation.name.trim().isNotEmpty
+                    ? matchedLocation.name.trim()
+                    : null;
+
+                if (matchedLocation.radius != null &&
+                    matchedLocation.radius! > 0) {
+                  allowedRadius = matchedLocation.radius!;
+                }
               }
 
               final double? dlat = (qrLatitude is num)
@@ -805,15 +834,33 @@ class _MobileHomeState extends State<MobileHome>
 
               final dist = _distanceBetween(dlat, dlng, qlat, qlng);
               qrDistance = dist;
-              if (dist > allowedRadius) {
+
+              // Accuracy-aware geofence: add a capped buffer (max 75m) to absorb
+              // indoor GNSS drift while still blocking large jumps (e.g. 400m).
+              const double maxAccuracyBuffer = 75.0;
+              final double accuracyBuffer = (qrAccuracy != null && qrAccuracy! > 0)
+                  ? qrAccuracy!.clamp(0.0, maxAccuracyBuffer).toDouble()
+                  : 0.0;
+              final double effectiveRadius = allowedRadius + accuracyBuffer;
+
+              if (dist > effectiveRadius) {
+                final l10n = AppLocalizations.of(context)!;
+                final suffix =
+                    ' (${dist.toStringAsFixed(0)}m / ${effectiveRadius.toStringAsFixed(0)}m)';
+                if (qrAccuracy != null && qrAccuracy! > allowedRadius) {
+                  return l10n.qrWeakGpsOutOfRange(
+                        qrAccuracy!.toStringAsFixed(0),
+                      ) +
+                      suffix;
+                }
                 final uname = (storage.getItem('name') ??
                         storage.getItem('username') ??
                         '')
                     .toString();
-                return AppLocalizations.of(context)!.qrCannotPunchHere(
+                return l10n.qrCannotPunchHere(
                       uname.isNotEmpty ? uname : 'User',
                     ) +
-                    ' (${dist.toStringAsFixed(0)}m / ${allowedRadius.toStringAsFixed(0)}m)';
+                    suffix;
               }
               return null;
             },
@@ -822,6 +869,10 @@ class _MobileHomeState extends State<MobileHome>
       );
 
       if (!mounted || qr == null || qr.trim().isEmpty) return;
+      if (qr == QrScannerPage.approvalFallbackResult) {
+        _showPunchBottomSheet(isRemote: true, fromQrFallback: true);
+        return;
+      }
       _showPunchBottomSheet(isRemote: false);
     } finally {
       _qrBusy = false;
@@ -848,15 +899,28 @@ class _MobileHomeState extends State<MobileHome>
     }
   }
 
-  void _showPunchBottomSheet({required bool isRemote}) {
+  void _showPunchBottomSheet({
+    required bool isRemote,
+    bool fromQrFallback = false,
+  }) {
     final primary = FlavorConfig.instance.primaryColor;
     final secondary = FlavorConfig.instance.secondaryColor;
+    final l10n = AppLocalizations.of(context)!;
 
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) {
+        final showCheckIn = !isRemote ||
+            fromQrFallback ||
+            apiService.remoteValue == 1 ||
+            apiService.remoteValue == 3;
+        final showCheckOut = !isRemote ||
+            fromQrFallback ||
+            apiService.remoteValue == 2 ||
+            apiService.remoteValue == 3;
+
         return Container(
           decoration: const BoxDecoration(
             color: Colors.white,
@@ -877,40 +941,60 @@ class _MobileHomeState extends State<MobileHome>
               ),
               const SizedBox(height: 20),
               Text(
-                isRemote
-                    ? AppLocalizations.of(context)!.remoteChecking
-                    : AppLocalizations.of(context)!.selectAction,
+                fromQrFallback
+                    ? l10n.qrSubmitForApprovalTitle
+                    : (isRemote ? l10n.remoteChecking : l10n.selectAction),
+                textAlign: TextAlign.center,
                 style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     color: Colors.black87),
               ),
+              if (fromQrFallback) ...[
+                const SizedBox(height: 6),
+                Text(
+                  l10n.qrSubmitForApprovalSubtitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Colors.black54,
+                    height: 1.35,
+                  ),
+                ),
+              ],
               const SizedBox(height: 24),
               Row(
                 children: [
-                  if (!isRemote || apiService.remoteValue == 1 || apiService.remoteValue == 3)
+                  if (showCheckIn)
                     Expanded(
                       child: _punchSheetButton(
-                        label: AppLocalizations.of(context)!.checkIn,
+                        label: l10n.checkIn,
                         icon: Icons.input,
                         color: primary,
                         onTap: () {
                           Navigator.pop(ctx);
-                          checkinCheckout('checkin', isRemote: isRemote);
+                          checkinCheckout(
+                            'checkin',
+                            isRemote: isRemote,
+                            fromQrFallback: fromQrFallback,
+                          );
                         },
                       ),
                     ),
-                  if (!isRemote || apiService.remoteValue == 3)
-                    const SizedBox(width: 12),
-                  if (!isRemote || apiService.remoteValue == 2 || apiService.remoteValue == 3)
+                  if (showCheckIn && showCheckOut) const SizedBox(width: 12),
+                  if (showCheckOut)
                     Expanded(
                       child: _punchSheetButton(
-                        label: AppLocalizations.of(context)!.checkOut,
+                        label: l10n.checkOut,
                         icon: Icons.output,
                         color: secondary,
                         onTap: () {
                           Navigator.pop(ctx);
-                          checkinCheckout('checkout', isRemote: isRemote);
+                          checkinCheckout(
+                            'checkout',
+                            isRemote: isRemote,
+                            fromQrFallback: fromQrFallback,
+                          );
                         },
                       ),
                     ),
@@ -1647,29 +1731,6 @@ class _MobileHomeState extends State<MobileHome>
                         }
                       },
                     ),
-                    if (_mobileSummary == null && !_loadingSummary)
-                      Padding(
-                        padding: EdgeInsetsDirectional.only(
-                            top: 10, start: 10, end: 10),
-                        child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Row(children: <Widget>[
-                                Padding(
-                                  padding: const EdgeInsets.all(10.0),
-                                  child: Text(
-                                    AppLocalizations.of(context)!.rosterText,
-                                    style: TextStyle(
-                                        color: HRColors.black,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 20),
-                                  ),
-                                ),
-                                Spacer(),
-                              ]),
-                              roster()
-                            ]),
-                      ),
                     const SizedBox(height: 110),
                   ],
                 ),
@@ -1706,88 +1767,4 @@ class _MobileHomeState extends State<MobileHome>
   Future<void> navigationPage() async {
     Navigator.pop(context);
   }
-
-  Widget roster() {
-    final CalendarController _controller = CalendarController();
-
-    const Color _surface = Color.fromARGB(255, 248, 250, 252);
-
-    return GestureDetector(
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            Container(
-              color: _surface,
-              child: SfCalendar(
-                view: CalendarView.month,
-                controller: _controller,
-                viewNavigationMode: ViewNavigationMode.none,
-                dataSource: MeetingDataSource(_getDataSource()),
-                headerStyle: const CalendarHeaderStyle(
-                    backgroundColor: _surface, textAlign: TextAlign.center),
-                monthViewSettings: MonthViewSettings(
-                  showTrailingAndLeadingDates: false,
-                  appointmentDisplayMode:
-                      MonthAppointmentDisplayMode.appointment,
-                  dayFormat: 'EEE',
-                  agendaViewHeight: MediaQuery.of(context).size.height / 580,
-                  showAgenda: true,
-                ),
-              ),
-            ),
-            Padding(
-                padding: EdgeInsets.only(
-                    bottom: MediaQuery.of(context).size.height * 0.40))
-          ],
-        ),
-      ),
-    );
-  }
-
-  List<Meeting> _getDataSource() {
-    final List<Meeting> meetings = <Meeting>[];
-    return meetings;
-  }
-}
-
-class MeetingDataSource extends CalendarDataSource {
-  MeetingDataSource(List<Meeting> source) {
-    appointments = source;
-  }
-
-  @override
-  DateTime getStartTime(int index) {
-    return appointments![index].from;
-  }
-
-  @override
-  DateTime getEndTime(int index) {
-    return appointments![index].to;
-  }
-
-  @override
-  String getSubject(int index) {
-    return appointments![index].eventName;
-  }
-
-  @override
-  Color getColor(int index) {
-    return appointments![index].background;
-  }
-
-  @override
-  bool isAllDay(int index) {
-    return appointments![index].isAllDay;
-  }
-}
-
-class Meeting {
-  Meeting(this.eventName, this.from, this.to, this.background, this.isAllDay);
-
-  String eventName;
-  DateTime from;
-  DateTime to;
-  Color background;
-  bool isAllDay;
 }

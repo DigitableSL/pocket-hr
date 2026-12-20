@@ -612,6 +612,12 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
         (item.payload?['address'] ?? item.payload?['location'] ?? '')
             .toString()
             .trim();
+    final isQrFallback = isRemote && _isQrWeakGpsFallback(item);
+    final qrBranch = (item.payload?['qr_location_name'] ?? '').toString().trim();
+    final rawDist = item.payload?['distance'];
+    final distText = (rawDist != null && rawDist.toString().trim().isNotEmpty)
+        ? '${rawDist}m'
+        : '';
     final Future<String?>? addressFuture =
         (isRemote && payloadAddress.isEmpty && lat != null && lng != null)
             ? _resolveAddress(lat, lng)
@@ -639,7 +645,9 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
-                      _todoTypeIcon(item.type),
+                      isQrFallback
+                          ? Icons.qr_code_2_rounded
+                          : _todoTypeIcon(item.type),
                       color: statusColor == AppSemanticColors.warning
                           ? AppSemanticColors.warningDark
                           : statusColor,
@@ -668,6 +676,10 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                   ),
                 ],
               ),
+              if (isQrFallback) ...[
+                const SizedBox(height: 10),
+                _buildQrFallbackChip(branch: qrBranch, distance: distText),
+              ],
               const SizedBox(height: 14),
 
               // 2-Column Key-Value Grid
@@ -918,6 +930,52 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
         .join(' ');
   }
 
+  bool _isQrWeakGpsFallback(TodoItem item) {
+    final source =
+        (item.payload?['punch_source'] ?? '').toString().toLowerCase();
+    return source == 'qr_weak_gps';
+  }
+
+  Widget _buildQrFallbackChip({String branch = '', String distance = ''}) {
+    final details = [
+      if (branch.isNotEmpty) branch,
+      if (distance.isNotEmpty) distance,
+    ].join(' · ');
+    final label =
+        details.isNotEmpty ? 'QR · Weak GPS ($details)' : 'QR · Weak GPS';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppSemanticColors.info.withOpacity(0.11),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppSemanticColors.info.withOpacity(0.32)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.qr_code_2_rounded,
+            size: 12,
+            color: AppSemanticColors.info,
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                color: AppSemanticColors.info,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildTodoRow(TodoItem item) {
     final l10n = AppLocalizations.of(context)!;
     final isRemote = item.type == 'remote_attendance';
@@ -1048,7 +1106,9 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                                 ? Icons.close_rounded
                                 : (isApproved
                                     ? Icons.check_rounded
-                                    : _todoTypeIcon(item.type)),
+                                    : (isRemote && _isQrWeakGpsFallback(item)
+                                        ? Icons.qr_code_2_rounded
+                                        : _todoTypeIcon(item.type))),
                             size: 19,
                             color: isRejected
                                 ? AppSemanticColors.absentStrong
@@ -1117,6 +1177,10 @@ class _MobileTodosScreenState extends State<MobileTodosScreen>
                                         color: AppSemanticColors.textMuted,
                                       ),
                                     ),
+                                  ],
+                                  if (isRemote && _isQrWeakGpsFallback(item)) ...[
+                                    _buildQrFallbackChip(),
+                                    const SizedBox(width: 6),
                                   ],
                                   Flexible(
                                     child: Text(

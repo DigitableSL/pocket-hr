@@ -13,6 +13,15 @@ class HmsLocationHelper {
   /// straight to native `LocationManager` without waiting for a timeout.
   static bool _forceAndroidLocationManager = false;
 
+  /// Returns the active OS location provider name for punch telemetry.
+  static String get activeProviderName {
+    if (!kIsWeb && Platform.isIOS) return 'core_location';
+    if (!kIsWeb && Platform.isAndroid) {
+      return _forceAndroidLocationManager ? 'location_manager' : 'fused_gms';
+    }
+    return 'unknown';
+  }
+
   static LocationSettings _buildSettings({
     required LocationAccuracy accuracy,
     int distanceFilter = 0,

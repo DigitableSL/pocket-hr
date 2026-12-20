@@ -45,6 +45,11 @@ on:
         required: false
         default: false
         type: boolean
+      enable_dev_telemetry:
+        description: 'Enable live QR DEV_TELEMETRY HUD (use for TestFlight dev testing only; keep false for App Store)'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   prepare:
@@ -59,6 +64,7 @@ jobs:
       runner: ${{ steps.config.outputs.runner }}
       deploy: ${{ steps.config.outputs.deploy }}
       upload_appetize: ${{ steps.config.outputs.upload_appetize }}
+      dev_telemetry: ${{ steps.config.outputs.dev_telemetry }}
     steps:
       - name: Checkout pubspec.yaml
         uses: actions/checkout@v7
@@ -124,6 +130,11 @@ jobs:
             RUNNER="${{ github.event.inputs.runner }}"
           fi
 
+          DEV_TELEMETRY="false"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.enable_dev_telemetry }}" = "true" ]; then
+            DEV_TELEMETRY="true"
+          fi
+
           echo "tenant=$TENANT" >> $GITHUB_OUTPUT
           echo "target=lib/main_${TENANT}.dart" >> $GITHUB_OUTPUT
           echo "export_method=$EXPORT_METHOD" >> $GITHUB_OUTPUT
@@ -132,6 +143,7 @@ jobs:
           echo "runner=$RUNNER" >> $GITHUB_OUTPUT
           echo "deploy=${DEPLOY:-false}" >> $GITHUB_OUTPUT
           echo "upload_appetize=${UPLOAD_APPETIZE:-false}" >> $GITHUB_OUTPUT
+          echo "dev_telemetry=$DEV_TELEMETRY" >> $GITHUB_OUTPUT
 
   build:
     name: Build iOS IPA (${{ needs.prepare.outputs.tenant }})
@@ -339,10 +351,16 @@ jobs:
         if: needs.prepare.outputs.upload_appetize != 'true'
         run: |
           flutter config --no-enable-swift-package-manager || true
+          EXTRA_DEFINES=""
+          if [ "${{ needs.prepare.outputs.dev_telemetry }}" = "true" ]; then
+            echo "Enabling DEV_TELEMETRY=true for iOS dev/TestFlight build."
+            EXTRA_DEFINES="--dart-define=DEV_TELEMETRY=true"
+          fi
           flutter build ipa --release \
             --tree-shake-icons \
             -t ${{ needs.prepare.outputs.target }} \
             --dart-define=tenant=${{ needs.prepare.outputs.tenant }} \
+            $EXTRA_DEFINES \
             --export-options-plist="$RUNNER_TEMP/ExportOptions.plist" \
             --build-name=${{ needs.prepare.outputs.build_name }} \
             --build-number=${{ needs.prepare.outputs.build_number }}

@@ -74,6 +74,9 @@ class OfflineAttendanceService {
       punch.attendanceId,
       locationAccuracy: punch.locationAccuracy,
       distance: punch.distance,
+      punchSource: punch.punchSource,
+      qrLocationName: punch.qrLocationName,
+      locationSensorStatus: punch.locationSensorStatus,
     );
     await refreshPendingCount();
   }
@@ -98,8 +101,11 @@ class OfflineAttendanceService {
         lat: r.lat,
         lng: r.lng,
         address: r.address,
-        locationAccuracy: meta?['location_accuracy'],
-        distance: meta?['distance'],
+        locationAccuracy: meta?['location_accuracy'] as double?,
+        distance: meta?['distance'] as double?,
+        punchSource: meta?['punch_source'] as String?,
+        qrLocationName: meta?['qr_location_name'] as String?,
+        locationSensorStatus: meta?['location_sensor_status'] as String?,
         deviceId: r.deviceId,
         deviceModel: r.deviceModel,
         deviceBrand: r.deviceBrand,
@@ -248,10 +254,14 @@ class OfflineAttendanceService {
                   longitude: p.lng.toString(),
                   address: p.address,
                   accuracy: p.locationAccuracy?.toStringAsFixed(2),
-                  distance: (p.isRemote == 0 && p.distance != null)
+                  distance: p.distance != null
                       ? p.distance!.toStringAsFixed(2)
                       : null,
                   isRemotePunch: p.isRemote == 1,
+                  punchSource:
+                      p.punchSource ?? (p.isRemote == 1 ? 'remote' : 'qr'),
+                  qrLocationName: p.qrLocationName,
+                  locationSensorStatus: p.locationSensorStatus,
                 )
                 .timeout(const Duration(seconds: 8));
 

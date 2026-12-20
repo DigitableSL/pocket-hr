@@ -11,6 +11,9 @@ class AttendancePunchModel {
   final String address;
   final double? locationAccuracy;
   final double? distance;
+  final String? punchSource; // 'qr' | 'remote' | 'qr_weak_gps'
+  final String? qrLocationName;
+  final String? locationSensorStatus; // compact JSON telemetry object
 
   final String deviceId;
   final String deviceModel;
@@ -38,6 +41,9 @@ class AttendancePunchModel {
     required this.address,
     this.locationAccuracy,
     this.distance,
+    this.punchSource,
+    this.qrLocationName,
+    this.locationSensorStatus,
     required this.deviceId,
     required this.deviceModel,
     required this.deviceBrand,
@@ -64,6 +70,9 @@ class AttendancePunchModel {
       'address': address,
       'location_accuracy': locationAccuracy,
       'distance': distance,
+      'punch_source': punchSource,
+      'qr_location_name': qrLocationName,
+      'location_sensor_status': locationSensorStatus,
       'device_id': deviceId,
       'device_model': deviceModel,
       'device_brand': deviceBrand,
@@ -95,6 +104,9 @@ class AttendancePunchModel {
       distance: (map['distance'] is num)
           ? (map['distance'] as num).toDouble()
           : double.tryParse(map['distance']?.toString() ?? ''),
+      punchSource: map['punch_source']?.toString(),
+      qrLocationName: map['qr_location_name']?.toString(),
+      locationSensorStatus: map['location_sensor_status']?.toString(),
       deviceId: map['device_id'],
       deviceModel: map['device_model'],
       deviceBrand: map['device_brand'],
@@ -121,7 +133,13 @@ class AttendancePunchModel {
       "lng": lng,
       "address": address,
       if (locationAccuracy != null) "location_accuracy": locationAccuracy,
-      if (isRemote == 0 && distance != null) "distance": distance,
+      if (distance != null) "distance": distance,
+      if (punchSource != null && punchSource!.isNotEmpty)
+        "punch_source": punchSource,
+      if (qrLocationName != null && qrLocationName!.isNotEmpty)
+        "qr_location_name": qrLocationName,
+      if (locationSensorStatus != null && locationSensorStatus!.isNotEmpty)
+        "location_sensor_status": locationSensorStatus,
       "device_id": deviceId,
       "device_model": deviceModel,
       "device_brand": deviceBrand,

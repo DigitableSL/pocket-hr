@@ -1135,6 +1135,30 @@ abstract class AppLocalizations {
   /// **'You are too far from the QR location. Move closer and scan again.'**
   String qrCannotPunchHere(String username);
 
+  /// No description provided for @qrWeakGpsOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak indoor GPS signal (±{accuracy}m). Wait a few seconds or check Battery Saver, then scan again.'**
+  String qrWeakGpsOutOfRange(String accuracy);
+
+  /// No description provided for @qrSubmitForApprovalButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for Supervisor Approval'**
+  String get qrSubmitForApprovalButton;
+
+  /// No description provided for @qrSubmitForApprovalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for Approval'**
+  String get qrSubmitForApprovalTitle;
+
+  /// No description provided for @qrSubmitForApprovalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak indoor GPS detected. This punch will be sent to your supervisor for approval.'**
+  String get qrSubmitForApprovalSubtitle;
+
   /// No description provided for @qrCoordinatesMismatchMessage.
   ///
   /// In en, this message translates to:

@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
+import 'package:cn_pocket_hr/models/hr/location_model.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:localstorage/localstorage.dart';
@@ -15,7 +18,15 @@ import 'package:cn_pocket_hr/services/security_service.dart';
 import 'package:cn_pocket_hr/ui/theme/app_tokens.dart';
 import 'package:cn_pocket_hr/ui/widgets/app_design_primitives.dart';
 
+/// Compile-time gate for the real-time QR scanner telemetry HUD.
+/// Active in local debug builds and CI test builds built with
+/// `--dart-define=DEV_TELEMETRY=true`; tree-shaken out of production releases.
+const bool kShowDevQrTelemetry =
+    kDebugMode || bool.fromEnvironment('DEV_TELEMETRY', defaultValue: false);
+
 class QrScannerPage extends StatefulWidget {
+  static const String approvalFallbackResult = '__QR_APPROVAL_FALLBACK__';
+
   final String? expectedValue;
   final String? Function(String code)? validator;
   final String? username;
@@ -24,6 +35,7 @@ class QrScannerPage extends StatefulWidget {
   final Function(Position position)? onLocationUpdated;
   final bool tenantCoordinatesFailed;
   final Position? initialPosition;
+  final List<UserLocation> assignedLocations;
 
   const QrScannerPage({
     Key? key,
@@ -35,6 +47,7 @@ class QrScannerPage extends StatefulWidget {
     this.onLocationUpdated,
     this.tenantCoordinatesFailed = false,
     this.initialPosition,
+    this.assignedLocations = const [],
   }) : super(key: key);
 
   @override
@@ -58,9 +71,14 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
   bool _accuracyAchieved = false;
   double? _currentAccuracy;
   QrDiagnosticSnapshot? _lastDiagnostic;
+  bool _canOfferApprovalFallback = false;
   late AnimationController _satelliteAnimationController;
   Timer? _stepTimer;
   Timer? _fallbackTimer;
+  Timer? _errorResetTimer;
+  Timer? _telemetryTimer;
+  bool _telemetryExpanded = true;
+  String _telemetryNetwork = '…';
   int _locationStepIndex = 0;
 
   bool _isPositionFresh(Position p, {int maxAgeSeconds = 30}) {
@@ -88,6 +106,14 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
       duration: const Duration(seconds: 2),
     )..repeat(reverse: true);
     _startLocationListening();
+    if (kShowDevQrTelemetry) {
+      _refreshTelemetryNetwork();
+      _telemetryTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        _refreshTelemetryNetwork();
+        setState(() {});
+      });
+    }
     if (widget.tenantCoordinatesFailed) {
       _isError = true;
     }
@@ -314,10 +340,209 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
   void dispose() {
     _stepTimer?.cancel();
     _fallbackTimer?.cancel();
+    _errorResetTimer?.cancel();
+    _telemetryTimer?.cancel();
     _positionStream?.cancel();
     _satelliteAnimationController.dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _refreshTelemetryNetwork() async {
+    try {
+      final results = await Connectivity().checkConnectivity();
+      String label;
+      if (results.isEmpty ||
+          results.every((r) => r == ConnectivityResult.none)) {
+        label = 'Offline';
+      } else if (results.contains(ConnectivityResult.wifi)) {
+        label = 'Wi-Fi';
+      } else if (results.contains(ConnectivityResult.mobile)) {
+        label = 'Mobile';
+      } else {
+        label = results.first.name;
+      }
+      if (mounted && label != _telemetryNetwork) {
+        setState(() => _telemetryNetwork = label);
+      }
+    } catch (_) {}
+  }
+
+  double _haversineMeters(double lat1, double lng1, double lat2, double lng2) {
+    const double R = 6371000.0;
+    final phi1 = lat1 * math.pi / 180.0;
+    final phi2 = lat2 * math.pi / 180.0;
+    final dPhi = (lat2 - lat1) * math.pi / 180.0;
+    final dLambda = (lng2 - lng1) * math.pi / 180.0;
+    final a = math.sin(dPhi / 2) * math.sin(dPhi / 2) +
+        math.cos(phi1) *
+            math.cos(phi2) *
+            math.sin(dLambda / 2) *
+            math.sin(dLambda / 2);
+    final c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+    return R * c;
+  }
+
+  Widget _buildDevTelemetryHud() {
+    final pos = _latestPosition;
+    final acc = pos?.accuracy;
+    final ageSec = pos != null
+        ? DateTime.now().difference(pos.timestamp).inSeconds.clamp(0, 9999)
+        : null;
+    final quality = acc == null
+        ? 'unavailable'
+        : (acc <= 25.0
+            ? 'high'
+            : (acc <= 50.0 ? 'moderate' : 'weak_gps'));
+    final Color accColor = acc == null
+        ? const Color(0xFF9CA3AF)
+        : (acc <= 25.0
+            ? const Color(0xFF34D399)
+            : (acc <= 50.0
+                ? const Color(0xFFFBBF24)
+                : const Color(0xFFF87171)));
+
+    String nearestLine;
+    if (widget.tenantCoordinatesFailed) {
+      nearestLine = 'SITES: Offline fallback (coords failed)';
+    } else if (widget.assignedLocations.isEmpty) {
+      nearestLine = 'SITES: 0 assigned';
+    } else if (pos == null) {
+      nearestLine = 'SITES: ${widget.assignedLocations.length} · Waiting for GPS…';
+    } else {
+      UserLocation? nearest;
+      double minDist = double.infinity;
+      for (final loc in widget.assignedLocations) {
+        final d = _haversineMeters(pos.latitude, pos.longitude, loc.lat, loc.lng);
+        if (d < minDist) {
+          minDist = d;
+          nearest = loc;
+        }
+      }
+      final baseRadius =
+          (nearest?.radius != null && nearest!.radius! > 0) ? nearest.radius! : 50.0;
+      final buf = (acc != null && acc > 0) ? acc.clamp(0.0, 75.0).toDouble() : 0.0;
+      final effRadius = baseRadius + buf;
+      final name = (nearest?.name.trim().isNotEmpty == true)
+          ? nearest!.name.trim()
+          : 'Site';
+      nearestLine =
+          'NEAR: $name · ${minDist.toStringAsFixed(0)}m / ${effRadius.toStringAsFixed(0)}m (${baseRadius.toStringAsFixed(0)}+${buf.toStringAsFixed(0)}m buf)';
+    }
+
+    final gpsLine = pos != null
+        ? 'GPS: ${pos.latitude.toStringAsFixed(5)}, ${pos.longitude.toStringAsFixed(5)} · ±${acc!.toStringAsFixed(0)}m ($quality) · ${ageSec}s'
+        : 'GPS: Waiting for lock…';
+    final srcLine =
+        'SRC: ${HmsLocationHelper.activeProviderName} · Net: $_telemetryNetwork · Mock: ${pos?.isMocked == true ? "YES" : "No"} · Sites: ${widget.assignedLocations.length}';
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => setState(() => _telemetryExpanded = !_telemetryExpanded),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            color: const Color(0xFF111827).withOpacity(0.90),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: accColor.withOpacity(0.55), width: 1),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: accColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  const Text(
+                    'DEV TELEMETRY',
+                    style: TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  if (!_telemetryExpanded)
+                    Expanded(
+                      child: Text(
+                        acc != null
+                            ? '±${acc.toStringAsFixed(0)}m · ${ageSec}s · $_telemetryNetwork'
+                            : 'No fix · $_telemetryNetwork',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 9.5,
+                          color: accColor,
+                        ),
+                      ),
+                    )
+                  else
+                    const Spacer(),
+                  Icon(
+                    _telemetryExpanded
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    size: 15,
+                    color: Colors.white70,
+                  ),
+                ],
+              ),
+              if (_telemetryExpanded) ...[
+                const SizedBox(height: 4),
+                Text(
+                  gpsLine,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 9.5,
+                    height: 1.35,
+                    color: accColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  srcLine,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 9.5,
+                    height: 1.35,
+                    color: Colors.white70,
+                  ),
+                ),
+                Text(
+                  nearestLine,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 9.5,
+                    height: 1.35,
+                    color: Color(0xFF93C5FD),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   bool get _isServerErrorActive {
@@ -509,31 +734,46 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
         // --- ERROR ---
         // Play negative audible error tone + vibration, log Crashlytics telemetry & show diagnostic strip
         await _playScanFeedback(success: false);
+        final activePos = _latestPosition ?? position;
         final diag = await QrDiagnosticService.buildAndReport(
           errorMessage: err,
-          position: _latestPosition ?? position,
+          position: activePos,
           rawQr: trimmed,
           tenantCoordinatesFailed: widget.tenantCoordinatesFailed,
         );
-        if (mounted) setState(() => _lastDiagnostic = diag);
+        // Offer supervisor-approval fallback ONLY when a valid assigned QR failed
+        // proximity (QR-201) due to coarse indoor GPS (> 50m accuracy).
+        final bool offerApprovalFallback =
+            diag.code == 'QR-201' && activePos.accuracy > 50.0;
+        if (mounted) {
+          setState(() {
+            _lastDiagnostic = diag;
+            _canOfferApprovalFallback = offerApprovalFallback;
+          });
+        }
         _setMessage(err, isError: true);
 
-        // After a delay, re-enable scanning
-        Future.delayed(const Duration(milliseconds: 3600), () {
-          if (!mounted) return;
-          setState(() {
-            _scanned = false;
-            _scanSuccess = false;
-            _isError = false;
-            _message = null;
-            _lastDiagnostic = null;
-          });
-          try {
-            if (_controller.value.isRunning == false) {
-              _controller.start();
-            }
-          } catch (_) {}
-        });
+        // Give extra time to tap "Submit for Approval" when fallback is offered
+        _errorResetTimer?.cancel();
+        _errorResetTimer = Timer(
+          Duration(milliseconds: offerApprovalFallback ? 10000 : 3600),
+          () {
+            if (!mounted) return;
+            setState(() {
+              _scanned = false;
+              _scanSuccess = false;
+              _isError = false;
+              _message = null;
+              _lastDiagnostic = null;
+              _canOfferApprovalFallback = false;
+            });
+            try {
+              if (_controller.value.isRunning == false) {
+                _controller.start();
+              }
+            } catch (_) {}
+          },
+        );
       } catch (_) {
         if (mounted) {
           setState(() {
@@ -868,7 +1108,7 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
                                     fontWeight: FontWeight.w600,
                                   ),
                                   textAlign: TextAlign.left,
-                                  maxLines: 2,
+                                  maxLines: 4,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
@@ -879,6 +1119,53 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
                                 color: AppSemanticColors.textMuted,
                               ),
                             ],
+                          ),
+                        ),
+                      ],
+                      if (_isError && _canOfferApprovalFallback) ...[
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              _errorResetTimer?.cancel();
+                              AnalyticsService.logQrScanResult(
+                                success: false,
+                                errorCode: 'QR-201-FALLBACK',
+                              );
+                              _controller.stop();
+                              Navigator.of(context).pop(
+                                QrScannerPage.approvalFallbackResult,
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.verified_user_outlined,
+                              size: 16,
+                            ),
+                            label: Text(
+                              AppLocalizations.of(context)!
+                                  .qrSubmitForApprovalButton,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppSemanticColors.pendingFg,
+                              backgroundColor: AppSemanticColors.lateBg,
+                              side: BorderSide(
+                                color: AppSemanticColors.warning
+                                    .withOpacity(0.55),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.tile),
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -957,6 +1244,14 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
                 ],
               ),
             ),
+
+            if (kShowDevQrTelemetry)
+              Positioned(
+                top: 8,
+                left: AppSpacing.gutter,
+                right: AppSpacing.gutter,
+                child: _buildDevTelemetryHud(),
+              ),
 
             if (widget.showRemoteButton)
               Positioned(

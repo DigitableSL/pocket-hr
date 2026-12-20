@@ -214,6 +214,17 @@
       }
     }
   },
+  "qrWeakGpsOutOfRange": "Weak indoor GPS signal (±{accuracy}m). Wait a few seconds or check Battery Saver, then scan again.",
+  "@qrWeakGpsOutOfRange": {
+    "placeholders": {
+      "accuracy": {
+        "type": "String"
+      }
+    }
+  },
+  "qrSubmitForApprovalButton": "Submit for Supervisor Approval",
+  "qrSubmitForApprovalTitle": "Submit for Approval",
+  "qrSubmitForApprovalSubtitle": "Weak indoor GPS detected. This punch will be sent to your supervisor for approval.",
   "qrCoordinatesMismatchMessage": "You are not registered for this attendance QR location.",
   "remoteChecking": "Remote Clocking",
   "scanCheckInOut": "Scan Check-In/Out",

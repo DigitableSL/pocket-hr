@@ -256,7 +256,11 @@ jobs:
           EXTRA_DEFINES=""
           if [ "${{ needs.prepare.outputs.upload_appetize }}" = "true" ] && [ "${{ needs.prepare.outputs.deploy }}" != "true" ]; then
             echo "Enabling PREVIEW_MODE=true for Appetize cloud emulator preview (non-Play-Store build)."
-            EXTRA_DEFINES="--dart-define=PREVIEW_MODE=true"
+            EXTRA_DEFINES="$EXTRA_DEFINES --dart-define=PREVIEW_MODE=true"
+          fi
+          if [ "${{ needs.prepare.outputs.upload_firebase }}" = "true" ] && [ "${{ needs.prepare.outputs.track }}" != "production" ]; then
+            echo "Enabling DEV_TELEMETRY=true for Firebase test APK build."
+            EXTRA_DEFINES="$EXTRA_DEFINES --dart-define=DEV_TELEMETRY=true"
           fi
           flutter build apk --release \
             --split-per-abi \

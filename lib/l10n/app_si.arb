@@ -204,6 +204,17 @@
       }
     }
   },
+  "qrWeakGpsOutOfRange": "GPS සංඥාව දුර්වලයි (±{accuracy}m). තත්පර කිහිපයක් රැඳී හෝ Battery Saver Off කර නැවත ස්කෑන් කරන්න.",
+  "@qrWeakGpsOutOfRange": {
+    "placeholders": {
+      "accuracy": {
+        "type": "String"
+      }
+    }
+  },
+  "qrSubmitForApprovalButton": "අනුමැතිය සඳහා යොමු කරන්න",
+  "qrSubmitForApprovalTitle": "අනුමැතිය සඳහා යොමු කරන්න",
+  "qrSubmitForApprovalSubtitle": "GPS සංඥාව දුර්වල නිසා මෙම පැමිණීම ඔබේ ප්‍රධානියාගේ අනුමැතියට යොමු කෙරේ.",
   "scannText": "QR කේතය කොටුවේ මැද තබන්න. එය ස්වයංක්‍රීයව ස්කෑන් වේ.",
   "qrCoordinatesMismatchMessage": "මෙම පැමිණීමේ QR එක අනුමත ස්ථානයට ඔබව ලියාපදිංචි කර නොමැත.",
   "signIn": "පිවිසෙන්න",

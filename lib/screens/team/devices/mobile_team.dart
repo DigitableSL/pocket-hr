@@ -1364,6 +1364,52 @@ class _MobileTeamState extends State<MobileTeam>
     );
   }
 
+  bool _isQrWeakGpsFallback(TodoItem todo) {
+    final source =
+        (todo.payload?['punch_source'] ?? '').toString().toLowerCase();
+    return source == 'qr_weak_gps';
+  }
+
+  Widget _buildQrFallbackChip({String branch = '', String distance = ''}) {
+    final details = [
+      if (branch.isNotEmpty) branch,
+      if (distance.isNotEmpty) distance,
+    ].join(' · ');
+    final label =
+        details.isNotEmpty ? 'QR · Weak GPS ($details)' : 'QR · Weak GPS';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppSemanticColors.info.withOpacity(0.11),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppSemanticColors.info.withOpacity(0.32)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.qr_code_2_rounded,
+            size: 12,
+            color: AppSemanticColors.info,
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                color: AppSemanticColors.info,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _openRemotePunchSheet(TodoItem todo) {
     final l10n = AppLocalizations.of(context)!;
     final dt = _extractTodoDateTime(todo);
@@ -1379,6 +1425,12 @@ class _MobileTeamState extends State<MobileTeam>
     final address = (todo.payload?['address'] ?? todo.payload?['location'] ?? '')
         .toString()
         .trim();
+    final isQrFallback = _isQrWeakGpsFallback(todo);
+    final qrBranch = (todo.payload?['qr_location_name'] ?? '').toString().trim();
+    final rawDist = todo.payload?['distance'];
+    final distText = (rawDist != null && rawDist.toString().trim().isNotEmpty)
+        ? '${rawDist}m'
+        : '';
     final canAct = !todo.completed && !todo.waitingForPreviousStage;
 
     AppModalSheet.show<void>(
@@ -1397,8 +1449,10 @@ class _MobileTeamState extends State<MobileTeam>
                     color: AppSemanticColors.warning.withOpacity(0.14),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
-                    Icons.location_on_rounded,
+                  child: Icon(
+                    isQrFallback
+                        ? Icons.qr_code_2_rounded
+                        : Icons.location_on_rounded,
                     color: AppSemanticColors.warningDark,
                     size: 20,
                   ),
@@ -1427,6 +1481,10 @@ class _MobileTeamState extends State<MobileTeam>
                 ),
               ],
             ),
+            if (isQrFallback) ...[
+              const SizedBox(height: 10),
+              _buildQrFallbackChip(branch: qrBranch, distance: distText),
+            ],
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(12),
@@ -2296,6 +2354,10 @@ class _MobileTeamState extends State<MobileTeam>
                                         : AppSemanticColors.info,
                                     fontSize: 10,
                                   ),
+                                  if (_isQrWeakGpsFallback(todo)) ...[
+                                    const SizedBox(width: 6),
+                                    Flexible(child: _buildQrFallbackChip()),
+                                  ],
                                   const SizedBox(width: 6),
                                   Text(
                                     timeStr,
