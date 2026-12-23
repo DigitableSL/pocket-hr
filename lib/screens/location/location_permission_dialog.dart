@@ -45,7 +45,7 @@ Future<bool> showLocationPermissionDialog(
 
   final dialogResult = (await showDialog<bool>(
         context: context,
-        barrierDismissible: false,
+        barrierDismissible: true,
         builder: (ctx) => const _LocationPermissionDialog(),
       )) ==
       true;
@@ -214,8 +214,9 @@ class _LocationPermissionDialogState extends State<_LocationPermissionDialog> wi
   Widget build(BuildContext context) {
     final accent = FlavorConfig.instance.secondaryColor;
 
-    final String title = 'Location permission required';
-    final String desc = 'We need your location to use attendance features.';
+    final String title = 'Location required for attendance';
+    final String desc =
+        'Location is only needed when marking QR or Remote attendance. All other features work without it.';
 
     String message = '';
     if (_error == 'LOCATION_SERVICE_DISABLED') {
@@ -247,7 +248,7 @@ class _LocationPermissionDialogState extends State<_LocationPermissionDialog> wi
     }
 
     return PopScope(
-      canPop: false,
+      canPop: true,
       child: Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -338,7 +339,21 @@ class _LocationPermissionDialogState extends State<_LocationPermissionDialog> wi
                   ),
                 ),
               const SizedBox(height: 10),
-              if (!_permissionGranted && !_busy && !_checkingAfterSettings)
+              if (!_permissionGranted && !_busy && !_checkingAfterSettings) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text(
+                      'Not Now',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
+                  ),
+                ),
                 AutoSizeText(
                   Platform.isIOS
                       ? 'iOS: allow "While Using the App"'
@@ -350,6 +365,7 @@ class _LocationPermissionDialogState extends State<_LocationPermissionDialog> wi
                   ),
                   textAlign: TextAlign.center,
                 ),
+              ],
             ],
           ),
         ),

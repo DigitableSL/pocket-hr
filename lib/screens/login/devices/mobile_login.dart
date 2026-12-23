@@ -155,14 +155,6 @@ class _MobileLoginState extends State<MobileLogin>
       }
 
       if (!mounted) return;
-      final gpsGranted = await showLocationPermissionDialog(
-        context,
-        navigateToLogin: false,
-      );
-      if (!gpsGranted) {
-        if (mounted) setState(() => _autoRedirecting = false);
-        return;
-      }
 
       final ok = await apiService.hasValidAccessToken();
       if (!ok) {
@@ -484,13 +476,6 @@ class _MobileLoginState extends State<MobileLogin>
       return;
     }
     if (!mounted) return;
-    final gpsGranted = await showLocationPermissionDialog(
-      context,
-      navigateToLogin: false,
-    );
-    if (!gpsGranted) {
-      return;
-    }
     setState(() {
       isLoading = true;
       buttonDisable = true;

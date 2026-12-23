@@ -93,11 +93,9 @@ class _MobileSplashState extends State<MobileSplash>
       final isSecure = await SecurityService.verifyDeviceSecurity(context: context);
       if (!isSecure) return;
 
-      // Require location service & permission before initiating any API or background services
-      _setStatus('Checking location permission...');
-      if (!mounted) return;
-      final granted = await showLocationPermissionDialog(context);
-      if (granted != true) return;
+      // Note (Apple Guideline 5.1.5): Do NOT gate startup on Location Services.
+      // Location permission is requested Just-In-Time only when the user taps
+      // QR Check-In/Out or Remote Clocking.
 
       // Require both saved tenant + access token
       final savedTenant = (storage.getItem('tenant') ?? '').toString();

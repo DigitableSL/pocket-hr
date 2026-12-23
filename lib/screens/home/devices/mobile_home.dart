@@ -513,22 +513,17 @@ class _MobileHomeState extends State<MobileHome>
   String? qrAddress;
   String? qrBranchName;
 
+  /// Passive location listener: only starts if Location Services are already
+  /// enabled and permission is already granted (Apple Guideline 5.1.5).
+  /// Interactive permission prompts happen Just-In-Time on Scan / Remote tap.
   Future<void> getLocation() async {
     final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      await Geolocator.openLocationSettings();
-      return Future.error('Location services are disabled.');
-    }
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        return Future.error('Location permissions are denied');
-      }
-    }
-    if (permission == LocationPermission.deniedForever) {
-      return Future.error(
-          'Location permissions are permanently denied, we cannot request permissions.');
+    if (!serviceEnabled) return;
+
+    final LocationPermission permission = await Geolocator.checkPermission();
+    if (permission != LocationPermission.whileInUse &&
+        permission != LocationPermission.always) {
+      return;
     }
 
     // Obtain an initial position immediately so punches don't wait for movement
