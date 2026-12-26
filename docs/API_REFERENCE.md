@@ -50,7 +50,7 @@ All requests routed through `lib/api/custom_http.dart` automatically attach:
 ### Attendance
 | Method | Path | Query / Body | Notes & Source |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/attendance/check-in` | Form: `uid`, `user-id`, `checked_at`, `remote` (`"true"`/`"false"`), `lat`, `lng`, `address?`, `location_accuracy?` (QR & Remote), `distance?` (QR only, omitted on Remote), `tenant`, device telemetry (`device_id` = `ANDROID_ID` / `identifierForVendor`, etc.) | All punches (online & offline) queue in Drift SQLite (`schemaVersion = 2`) via `OfflineAttendanceService` (`lib/api/api_service.dart#L149`) |
+| `POST` | `/attendance/check-in` | Form: `uid`, `user-id`, `checked_at`, `remote` (`"true"`/`"false"`), `lat`, `lng`, `address?`, `location_accuracy?`, `distance?` (sent whenever available, including `qr_weak_gps`), `punch_source` (`"qr"` \| `"remote"` \| `"qr_weak_gps"`), `qr_location_name?`, `location_sensor_status?` (JSON string: `{"quality","provider","network","accuracy_m"}`), `tenant`, device telemetry (`device_id` = `ANDROID_ID` / `identifierForVendor`, etc.) | All punches (online & offline) queue in Drift SQLite (`schemaVersion = 4`) via `OfflineAttendanceService` (`lib/api/api_service.dart#L149`) |
 | `POST` | `/attendance/check-out` | Same as check-in (`checkout_at` instead of `checked_at`) | Same SQLite FIFO queue (`lib/api/api_service.dart#L196`) |
 | `GET` | `/attendance/user/{tenant}/{uid}/` | `?tenant=<tenant>&month=<MM>&year=<YYYY>` (falls back to `/attendance/user/{uid}/`) | Monthly attendance records (`lib/api/api_service.dart#L1332`) |
 | `POST` | `/attendance/mark` | `?tenant=<tenant>`, JSON body | Manager/team attendance mark (`lib/api/api_service.dart#L2315`) |
@@ -75,7 +75,7 @@ All requests routed through `lib/api/custom_http.dart` automatically attach:
 ### Team & Locations
 | Method | Path | Query / Body | Notes & Source |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/teams/locations-by-userid/{userId}` | — | Allowed geofence/QR punch locations (`lib/api/api_service.dart#L2089`) |
+| `GET` | `/teams/locations-by-userid/{userId}` | — | Allowed geofence/QR punch locations (`lat`, `lng`, `name`, optional `radius`/`radiusMeters`/`range` defaulting to `50m`; client applies accuracy-aware `+75m` capped buffer) (`lib/api/api_service.dart#L2119`, `lib/models/hr/location_model.dart`) |
 | `GET` | `/teams/my-team` | `?tenant=<tenant>` | Team hierarchy & direct reports (`lib/api/api_service.dart#L2176`) |
 | `GET` | `/teams/my-team/leaves` | `?tenant=<tenant>` | Team leave requests (`lib/api/api_service.dart#L2194`) |
 | `GET` | `/teams/my-team/attendance` | `?tenant=<tenant>` | Team attendance overview (`lib/api/api_service.dart#L2343`) |
