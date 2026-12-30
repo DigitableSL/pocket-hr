@@ -31,7 +31,7 @@ class UserLocation {
       lat: (json['lat'] ?? 0).toDouble(),
       lng: (json['lng'] ?? 0).toDouble(),
       status: json['status'] ?? '',
-      qrEnabled: json['qrEnabled'] == false,
+      qrEnabled: json['qrEnabled'] == true,
       radius: _parseRadius(json),
     );
   }

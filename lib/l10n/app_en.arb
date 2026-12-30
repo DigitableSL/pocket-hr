@@ -247,7 +247,7 @@
   "failedToSubmitLeave": "Failed to submit leave.",
   "generalShift": "General Shift",
   "shortLeave": "Short Leave",
-  "morning": " Two hours in morning",
+  "morning": "Morning (2 hrs)",
   "evening": "Evening (2 hrs)",
   "morningLabel": "Morning",
   "eveningLabel": "Evening",

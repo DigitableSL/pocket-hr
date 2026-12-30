@@ -1294,7 +1294,7 @@ abstract class AppLocalizations {
   /// No description provided for @morning.
   ///
   /// In en, this message translates to:
-  /// **' Two hours in morning'**
+  /// **'Morning (2 hrs)'**
   String get morning;
 
   /// No description provided for @evening.

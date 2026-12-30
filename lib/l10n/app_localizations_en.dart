@@ -618,7 +618,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shortLeave => 'Short Leave';
 
   @override
-  String get morning => ' Two hours in morning';
+  String get morning => 'Morning (2 hrs)';
 
   @override
   String get evening => 'Evening (2 hrs)';

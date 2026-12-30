@@ -646,13 +646,13 @@ class _UnifiedMonthAttendanceViewState
     } else if (day.shortPeriod != null && day.shortPeriod!.trim().isNotEmpty) {
       final p = day.shortPeriod!.trim().toLowerCase();
       badgeText = p == 'morning'
-          ? '${l10n.shortLeave} · ${l10n.morning}'
-          : '${l10n.shortLeave} · ${l10n.evening}';
+          ? '${l10n.shortLeave} · ${l10n.morningLabel}'
+          : '${l10n.shortLeave} · ${l10n.eveningLabel}';
     } else if (day.halfPeriod != null && day.halfPeriod!.trim().isNotEmpty) {
       final p = day.halfPeriod!.trim().toLowerCase();
       badgeText = p == 'morning'
-          ? '${l10n.halfDayLabel} · ${l10n.morning}'
-          : '${l10n.halfDayLabel} · ${l10n.evening}';
+          ? '${l10n.halfDayLabel} · ${l10n.morningLabel}'
+          : '${l10n.halfDayLabel} · ${l10n.eveningLabel}';
     } else if (day.leaveType != null && day.leaveType!.trim().isNotEmpty) {
       badgeText = L10nStatusMapper.leaveType(context, day.leaveType!);
     }

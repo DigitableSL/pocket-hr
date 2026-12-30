@@ -502,8 +502,16 @@ class MobileLeaveState extends State<MobileLeave>
       ),
       backgroundColor: _pageBg,
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
+        child: RefreshIndicator(
+          color: _maroon,
+          onRefresh: () async {
+            await Future.wait<dynamic>([
+              _loadBalance(),
+              getMyLeaves(),
+            ]);
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.gutter,
@@ -722,6 +730,7 @@ class MobileLeaveState extends State<MobileLeave>
               ],
             ),
           ),
+        ),
         ),
       ),
       floatingActionButton: null,
