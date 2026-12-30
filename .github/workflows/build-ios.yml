@@ -406,10 +406,17 @@ jobs:
 
           IPA_FILE=$(ls build/ios/ipa/*.ipa | head -n1)
           echo "Uploading $IPA_FILE to App Store Connect / TestFlight (Key ID: ${ASC_KEY_ID})..."
+          set +e
           xcrun altool --upload-app \
             -t ios \
             -f "$IPA_FILE" \
             --apiKey "$ASC_KEY_ID" \
-            --apiIssuer "$ASC_ISSUER_ID"
-
+            --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/altool.log"
+          ALTOOL_STATUS=${PIPESTATUS[0]}
+          set -e
           rm -f "$KEY_PATH"
+
+          if [ "$ALTOOL_STATUS" -ne 0 ] || grep -qE "UPLOAD FAILED|Failed to upload package" "$RUNNER_TEMP/altool.log"; then
+            echo "::error::App Store Connect upload failed (exit=$ALTOOL_STATUS)."
+            exit 1
+          fi
