@@ -680,7 +680,8 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
 
   String? _getCategoryQuotaBadge(String typeKey) {
     if (_balanceData == null) return null;
-    final balMap = (_balanceData!['balance'] ?? _balanceData!['available']) as Map?;
+    final balMap =
+        (_balanceData!['available'] ?? _balanceData!['balance']) as Map?;
     final quotaMap = (_balanceData!['quota'] ?? _balanceData!['leave_quota']) as Map?;
     final avail = balMap != null ? balMap[typeKey] : null;
     final quota = quotaMap != null ? quotaMap[typeKey] : null;
@@ -1684,12 +1685,14 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
 
     try {
       final balanceData = await _leaveBalanceFuture;
-      if (balanceData != null && balanceData['balance'] != null) {
+      final balanceMap =
+          (balanceData?['available'] ?? balanceData?['balance']) as Map?;
+      if (balanceMap != null) {
         final currentType = typeValue!.toLowerCase();
 
         // Skip balance check for unpaid/no-pay leave types or short leaves
         if (currentType != 'nopay' && currentType != 'unpaid' && leaveTypeValue != 'short_leave') {
-          final bal = balanceData['balance'][currentType];
+          final bal = balanceMap[currentType];
           final num availableBalance =
               (bal is num) ? bal : num.tryParse(bal?.toString() ?? '') ?? 0;
 
@@ -1756,10 +1759,11 @@ class _MobileLeaveRequestPageState extends State<MobileLeaveRequestPage>
 
         final totalLeavesCount = leavesData.length;
 
-        // Parse balance
+        // Parse available balance (matches My Leaves top bar, subtracting pending leaves)
         Map<String, dynamic> balanceNested = {};
-        if (balanceData != null && balanceData['balance'] != null) {
-          balanceNested = Map<String, dynamic>.from(balanceData['balance']);
+        final rawBal = balanceData?['available'] ?? balanceData?['balance'];
+        if (rawBal is Map) {
+          balanceNested = Map<String, dynamic>.from(rawBal);
         }
 
         // Compact inline balance pills
