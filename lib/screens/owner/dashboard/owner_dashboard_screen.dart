@@ -66,6 +66,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
         : 'ABC Company';
 
     return Scaffold(
+      extendBody: true,
       backgroundColor: CommonHrTheme.bgDark,
       body: Container(
         width: double.infinity,
@@ -412,7 +413,9 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                           });
                         },
                       ),
-                      const SizedBox(height: 100), // padding for floating bottom dock
+                      SizedBox(
+                        height: 100 + MediaQuery.paddingOf(context).bottom,
+                      ), // padding for floating bottom dock + system nav bar
                     ],
                   ),
                 ),
@@ -505,54 +508,57 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
   }
 
   Widget _buildFloatingBottomDock() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      height: 64,
-      decoration: BoxDecoration(
-        color: const Color(0xFF081224).withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(
-          color: const Color(0xFF1E355B),
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.5),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
+    return SafeArea(
+      top: false,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        height: 64,
+        decoration: BoxDecoration(
+          color: const Color(0xFF081224).withValues(alpha: 0.95),
+          borderRadius: BorderRadius.circular(32),
+          border: Border.all(
+            color: const Color(0xFF1E355B),
+            width: 1.5,
           ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _buildNavIconButton(0, Icons.home_rounded),
-          _buildNavIconButton(1, Icons.folder_rounded),
-          // Center Elevated Glowing Plus Button
-          GestureDetector(
-            onTap: _showQuickActionSheet,
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF0066FE), Color(0xFF00D2FF)],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF00D2FF).withValues(alpha: 0.4),
-                    blurRadius: 12,
-                    spreadRadius: 1,
-                  ),
-                ],
-              ),
-              child: const Icon(Icons.add_rounded, color: Colors.white, size: 26),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.5),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
             ),
-          ),
-          _buildNavIconButton(3, Icons.menu_book_rounded),
-          _buildNavIconButton(4, Icons.workspace_premium_rounded),
-        ],
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            _buildNavIconButton(0, Icons.home_rounded),
+            _buildNavIconButton(1, Icons.folder_rounded),
+            // Center Elevated Glowing Plus Button
+            GestureDetector(
+              onTap: _showQuickActionSheet,
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF0066FE), Color(0xFF00D2FF)],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF00D2FF).withValues(alpha: 0.4),
+                      blurRadius: 12,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.add_rounded, color: Colors.white, size: 26),
+              ),
+            ),
+            _buildNavIconButton(3, Icons.menu_book_rounded),
+            _buildNavIconButton(4, Icons.workspace_premium_rounded),
+          ],
+        ),
       ),
     );
   }

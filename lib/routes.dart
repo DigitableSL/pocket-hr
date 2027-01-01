@@ -20,6 +20,11 @@ import 'package:cn_pocket_hr/screens/organization/organization_screen.dart';
 
 // Common HR Multi-Company SaaS Routes
 import 'package:cn_pocket_hr/screens/onboarding/onboarding_screen.dart';
+import 'package:cn_pocket_hr/screens/auth/unified_login_screen.dart';
+import 'package:cn_pocket_hr/screens/auth/join_company_screen.dart';
+import 'package:cn_pocket_hr/screens/auth/employee_register_screen.dart';
+import 'package:cn_pocket_hr/screens/auth/pending_approval_screen.dart';
+import 'package:cn_pocket_hr/screens/auth/forgot_password_screen.dart';
 import 'package:cn_pocket_hr/screens/auth/owner_register_screen.dart';
 import 'package:cn_pocket_hr/screens/auth/otp_verification_screen.dart';
 import 'package:cn_pocket_hr/screens/owner/company_setup/company_setup_screen.dart';
@@ -33,7 +38,7 @@ import 'package:cn_pocket_hr/screens/owner/subscription/subscription_screen.dart
 final Map<String, WidgetBuilder> routes = {
   SplashScreen.routeName: (context) => SplashScreen(),
   HRIntroduction.routeName: (context) => HRIntroduction(),
-  HRLogin.routeName: (context) => const OnboardingScreen(), // Prevent navigating to SSO
+  HRLogin.routeName: (context) => const UnifiedLoginScreen(), // Non-SSO Unified Login
   LocationPermissionGate.routeName: (context) => const LocationPermissionGate(),
   HRMain.routeName: (context) => HRMain(),
   HRHome.routeName: (context) => HRHome(),
@@ -50,8 +55,14 @@ final Map<String, WidgetBuilder> routes = {
   HROrganization.routeName: (context) => const HROrganization(),
   HRContactUs.routeName: (context) => HRContactUs(),
 
-  // SaaS Multi-Company Additions (Owner & Employee Flows)
+  // SaaS Multi-Company Additions (Owner & Employee Non-SSO Flows)
   OnboardingScreen.routeName: (context) => const OnboardingScreen(),
+  UnifiedLoginScreen.routeName: (context) => const UnifiedLoginScreen(),
+  JoinCompanyScreen.routeName: (context) => const JoinCompanyScreen(),
+  EmployeeRegisterScreen.routeName: (context) => const EmployeeRegisterScreen(),
+  PendingApprovalScreen.routeName: (context) => const PendingApprovalScreen(),
+  ForgotPasswordScreen.routeName: (context) => const ForgotPasswordScreen(),
+  ResetPasswordScreen.routeName: (context) => const ResetPasswordScreen(),
   OwnerRegisterScreen.routeName: (context) => const OwnerRegisterScreen(),
   OtpVerificationScreen.routeName: (context) => const OtpVerificationScreen(),
   CompanySetupScreen.routeName: (context) => const CompanySetupScreen(),

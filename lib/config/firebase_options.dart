@@ -19,11 +19,11 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAs2jL8Lox1iJIifbEgZ3GolyiZmlBknlw',
-    appId: '1:444016119144:android:5802859fd5c6c78aee5add',
-    messagingSenderId: '444016119144',
-    projectId: 'pocket-hr-4ca30',
-    storageBucket: 'pocket-hr-4ca30.firebasestorage.app',
+    apiKey: 'AIzaSyBdiBH_uJYTaDBEV5zP4JTOZF0oef1wrgM',
+    appId: '1:1049172536794:android:72dee4849152477c2a24e3',
+    messagingSenderId: '1049172536794',
+    projectId: 'domex-go',
+    storageBucket: 'domex-go.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(

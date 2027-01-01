@@ -1195,39 +1195,51 @@ class APIService {
     } catch (_) {}
   }
 
-  // Resolve tenant from storage or access token payload
+  // Resolve tenant from dynamic storage, JWT payload, or flavor fallback
   Future<String?> _resolveTenant() async {
-    // Check flavor-level hardcoded tenant first
+    // 1. Always prefer an explicitly connected company tenant saved in storage
+    try {
+      await storage.ready;
+      String tenant = storage.getItem('tenant')?.toString().trim() ?? '';
+      if (tenant.isEmpty) {
+        tenant = storage.getItem('company')?.toString().trim() ?? '';
+      }
+      if (tenant.isNotEmpty && tenant != 'common' && tenant != 'common_hr') {
+        return tenant;
+      }
+
+      // 2. Fallback to JWT claim if present
+      final accessToken = SecureTokenService.getAccessTokenSync();
+      if (accessToken.isNotEmpty) {
+        final payload = _decodeJwtPayload(accessToken);
+        if (payload != null) {
+          tenant = (payload['tenant'] ?? payload['company'] ?? '').toString().trim();
+          if (tenant.isEmpty && payload.containsKey('client_id')) {
+            final cid = payload['client_id']?.toString().trim() ?? '';
+            if (cid.isNotEmpty) {
+              final parts = cid.split(RegExp(r'[_-]'));
+              tenant = parts.isNotEmpty ? parts.last : cid;
+            }
+          }
+          if (tenant.isNotEmpty && tenant != 'common' && tenant != 'common_hr') {
+            return tenant;
+          }
+        }
+      }
+
+      if (tenant.isNotEmpty) {
+        return tenant;
+      }
+    } catch (_) {}
+
+    // 3. Final fallback to FlavorConfig tenant
     try {
       final flavorTenant = FlavorConfig.instance.tenant;
       if (flavorTenant != null && flavorTenant.isNotEmpty) {
         return flavorTenant;
       }
     } catch (_) {}
-    try {
-      await storage.ready;
-      String tenant = storage.getItem('tenant')?.toString() ?? '';
-      if (tenant.isEmpty) tenant = storage.getItem('company')?.toString() ?? '';
-      if (tenant.isEmpty) {
-        final accessToken = SecureTokenService.getAccessTokenSync();
-        if (accessToken.isNotEmpty) {
-          final payload = _decodeJwtPayload(accessToken);
-          if (payload != null) {
-            tenant = (payload['tenant'] ?? payload['company'] ?? '').toString();
-            if (tenant.isEmpty && payload.containsKey('client_id')) {
-              final cid = payload['client_id']?.toString() ?? '';
-              if (cid.isNotEmpty) {
-                final parts = cid.split(RegExp(r'[_-]'));
-                tenant = parts.isNotEmpty ? parts.last : cid;
-              }
-            }
-          }
-        }
-      }
-      return tenant.isNotEmpty ? tenant : null;
-    } catch (_) {
-      return null;
-    }
+    return null;
   }
 
   // Build a Uri and append tenant as query parameter when available.

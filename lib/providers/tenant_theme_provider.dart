@@ -2,15 +2,18 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:localstorage/localstorage.dart';
 import 'package:provider/provider.dart';
+import 'package:cn_pocket_hr/design_system/theme/app_theme.dart';
 import 'package:cn_pocket_hr/models/tenant_profile.dart';
 
-/// Central provider managing dynamic client-side theming and multi-tenant branding
-/// for the Common HR single mobile app platform.
+/// Central provider managing dynamic client-side theming, Light/Dark appearance
+/// mode (Light-first default), and multi-tenant branding for Common HR.
 class TenantThemeProvider extends ChangeNotifier {
   static final LocalStorage _storage = LocalStorage('pocketHR');
   static const String _storageKey = 'common_hr_tenant_profile';
+  static const String _themeModeStorageKey = 'common_hr_theme_mode';
 
   TenantProfile _profile = TenantProfile.defaultCommonHr();
+  ThemeMode _themeMode = ThemeMode.light;
 
   // Static accessors for non-widget contexts (services, background tasks)
   static TenantProfile _staticProfile = TenantProfile.defaultCommonHr();
@@ -19,6 +22,8 @@ class TenantThemeProvider extends ChangeNotifier {
   static Color get staticSecondary => _staticProfile.secondaryColor;
 
   TenantProfile get profile => _profile;
+  ThemeMode get themeMode => _themeMode;
+  bool get isDarkMode => _themeMode == ThemeMode.dark;
   Color get primaryColor => _profile.primaryColor;
   Color get secondaryColor => _profile.secondaryColor;
   Color get accent => _profile.primaryColor;
@@ -38,8 +43,10 @@ class TenantThemeProvider extends ChangeNotifier {
   bool get shouldShowAds => !isSubscribed;
 
   /// High contrast tonal tint for container backgrounds and active pills
-  Color get lightAccent =>
-      Color.alphaBlend(_profile.primaryColor.withOpacity(0.12), Colors.white);
+  Color get lightAccent => Color.alphaBlend(
+        _profile.primaryColor.withValues(alpha: 0.12),
+        Colors.white,
+      );
 
   TenantThemeProvider() {
     loadStoredProfile();
@@ -48,10 +55,19 @@ class TenantThemeProvider extends ChangeNotifier {
   static TenantThemeProvider of(BuildContext context, {bool listen = false}) =>
       Provider.of<TenantThemeProvider>(context, listen: listen);
 
-  /// Load persisted tenant profile from local storage upon app startup
+  /// Load persisted tenant profile and theme mode from local storage upon startup
   Future<void> loadStoredProfile() async {
     try {
       await _storage.ready;
+      final savedMode = _storage.getItem(_themeModeStorageKey)?.toString();
+      if (savedMode == 'dark') {
+        _themeMode = ThemeMode.dark;
+      } else if (savedMode == 'system') {
+        _themeMode = ThemeMode.system;
+      } else {
+        _themeMode = ThemeMode.light;
+      }
+
       final raw = _storage.getItem(_storageKey);
       if (raw != null) {
         final Map<String, dynamic> data =
@@ -65,6 +81,24 @@ class TenantThemeProvider extends ChangeNotifier {
       _apply(TenantProfile.defaultCommonHr(), persist: false);
     }
   }
+
+  /// Switches between Light, Dark, or System appearance and persists the choice.
+  Future<void> setThemeMode(ThemeMode mode) async {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    notifyListeners();
+    try {
+      await _storage.ready;
+      await _storage.setItem(_themeModeStorageKey, mode.name);
+    } catch (e) {
+      debugPrint('[TenantThemeProvider] Error persisting theme mode: $e');
+    }
+  }
+
+  /// Convenience toggle between Light and Dark themes.
+  Future<void> toggleThemeMode() => setThemeMode(
+        _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
+      );
 
   /// Updates the company branding dynamically (e.g. after login, QR scan, or Owner update)
   Future<void> updateTenantProfile(TenantProfile newProfile) async {
@@ -92,58 +126,21 @@ class TenantThemeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Material 3 ThemeData dynamically computed for Common HR Cyber Dark Theme
-  ThemeData get themeData {
-    final seed = _profile.primaryColor;
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: seed,
-        primary: seed,
-        secondary: _profile.secondaryColor,
-        surface: const Color(0xFF0F1B2F),
-        onPrimary: Colors.white,
-        onSecondary: Colors.white,
-        primaryContainer: const Color(0xFF132238),
-        onPrimaryContainer: Colors.white,
-        brightness: Brightness.dark,
-      ),
-      primaryColor: seed,
-      scaffoldBackgroundColor: const Color(0xFF060B13),
-      cardColor: const Color(0xFF0F1B2F),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF060B13),
-        foregroundColor: Colors.white,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        iconTheme: IconThemeData(color: Color(0xFF00D2FF)),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: seed,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: seed,
-          side: BorderSide(color: seed, width: 1.5),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-        ),
-      ),
-    );
-  }
+  bool get _isCustomTenant => _profile.companyId != 'common_hr';
+
+  /// Daylight-friendly Material 3 Light Theme (default).
+  ThemeData get lightTheme => HrAppTheme.light(
+        brandPrimary: _isCustomTenant ? _profile.primaryColor : null,
+        brandSecondary: _isCustomTenant ? _profile.secondaryColor : null,
+      );
+
+  /// Calm slate-navy Material 3 Dark Theme with full token parity.
+  ThemeData get darkTheme => HrAppTheme.dark(
+        brandPrimary: _isCustomTenant ? _profile.primaryColor : null,
+        brandSecondary: _isCustomTenant ? _profile.secondaryColor : null,
+      );
+
+  /// Backward-compatible alias returning the active theme (Light-first).
+  ThemeData get themeData =>
+      _themeMode == ThemeMode.dark ? darkTheme : lightTheme;
 }

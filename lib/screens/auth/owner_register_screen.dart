@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:cn_pocket_hr/models/auth/auth_exception.dart';
+import 'package:cn_pocket_hr/models/auth/auth_session.dart';
+import 'package:cn_pocket_hr/providers/auth_provider.dart';
 import 'package:cn_pocket_hr/screens/auth/otp_verification_screen.dart';
-import 'package:cn_pocket_hr/screens/owner/dashboard/owner_dashboard_screen.dart';
+import 'package:cn_pocket_hr/screens/auth/unified_login_screen.dart';
 
 /// Owner Registration Screen for Common HR (Screen 2 - Owner Flow)
 class OwnerRegisterScreen extends StatefulWidget {
@@ -32,12 +36,18 @@ class _OwnerRegisterScreenState extends State<OwnerRegisterScreen> {
     super.dispose();
   }
 
-  void _submitRegistration() {
+  Future<void> _submitRegistration() async {
     if (!_formKey.currentState!.validate()) return;
-
+    FocusScope.of(context).unfocus();
     setState(() => _isLoading = true);
 
-    Future.delayed(const Duration(milliseconds: 700), () {
+    try {
+      final challenge = await context.read<AuthProvider>().registerOwner(
+            fullName: _fullNameController.text.trim(),
+            email: _emailController.text.trim(),
+            mobile: _mobileController.text.trim(),
+            password: _passwordController.text,
+          );
       if (!mounted) return;
       setState(() => _isLoading = false);
 
@@ -45,14 +55,34 @@ class _OwnerRegisterScreenState extends State<OwnerRegisterScreen> {
         context,
         OtpVerificationScreen.routeName,
         arguments: {
+          'verificationId': challenge.verificationId,
           'email': _emailController.text.trim(),
+          'maskedTarget': challenge.maskedTarget,
           'mobile': _mobileController.text.trim(),
           'fullName': _fullNameController.text.trim(),
-          'password': _passwordController.text,
           'targetRole': 'owner',
+          'flowType': OtpFlowType.ownerSignup,
         },
       );
-    });
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.message),
+          backgroundColor: const Color(0xFFEF4444),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Registration failed. Please try again.'),
+          backgroundColor: Color(0xFFEF4444),
+        ),
+      );
+    }
   }
 
   @override
@@ -279,7 +309,7 @@ class _OwnerRegisterScreenState extends State<OwnerRegisterScreen> {
                       ),
                       GestureDetector(
                         onTap: () {
-                          Navigator.pushReplacementNamed(context, OwnerDashboardScreen.routeName);
+                          Navigator.pushReplacementNamed(context, UnifiedLoginScreen.routeName);
                         },
                         child: const Text(
                           'Login',

@@ -13,13 +13,17 @@ import 'package:cn_pocket_hr/l10n/l10n.dart';
 import 'package:cn_pocket_hr/providers/locale_provider.dart';
 import 'package:cn_pocket_hr/routes.dart';
 import 'package:provider/provider.dart';
+import 'package:cn_pocket_hr/design_system/theme/app_theme.dart';
+import 'package:cn_pocket_hr/providers/auth_provider.dart';
 import 'package:cn_pocket_hr/providers/connection_provider.dart';
 import 'package:cn_pocket_hr/providers/tenant_theme_provider.dart';
 import 'package:cn_pocket_hr/services/app_data_service.dart';
+import 'package:cn_pocket_hr/services/auth/deep_link_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   AppDataService.data; // Pre-warm cache from assets/data/app_data.json
+  DeepLinkService.initialize(); // Capture cold-start & warm-start /join QR links
   setupHttpOverride();
   SystemChrome.setPreferredOrientations(
       [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
@@ -28,11 +32,11 @@ Future<void> main() async {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
     systemStatusBarContrastEnforced: false,
     systemNavigationBarColor: Colors.transparent,
-    systemNavigationBarIconBrightness: Brightness.light,
+    systemNavigationBarIconBrightness: Brightness.dark,
     systemNavigationBarContrastEnforced: false,
   ));
 
@@ -45,14 +49,14 @@ Future<void> main() async {
     } catch (_) {}
   }
 
-  // Base fallback FlavorConfig for common app
+  // Base fallback FlavorConfig for common app (Light-first Design System)
   if (!FlavorConfig.isInitialized) {
-    const Color primary = Color(0xFF00D2FF);
-    const Color secondary = Color(0xFF0066FE);
+    const Color primary = Color(0xFF0B57D0);
+    const Color secondary = Color(0xFF0E858C);
     FlavorConfig.init(
       appName: 'Digitable HR',
       apiBaseUrl: 'https://api.human.go.digitable.io/human/v2/api',
-      packageName: 'asia.ceynet.human.pocket',
+      packageName: 'asia.ceynet.human.common',
       splashLogoAsset: 'assets/images/app_logo_rounded.png',
       primaryColor: primary,
       secondaryColor: secondary,
@@ -61,18 +65,7 @@ Future<void> main() async {
       eveningBg: '',
       nightBg: '',
       tenant: 'common',
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF060B13),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: primary,
-          primary: primary,
-          secondary: secondary,
-          brightness: Brightness.dark,
-        ),
-        primaryColor: primary,
-        fontFamily: 'Poppins',
-      ),
+      theme: HrAppTheme.light(),
     );
   }
 
@@ -88,6 +81,7 @@ class PocketHR extends StatelessWidget {
           ChangeNotifierProvider(create: (_) => LocaleProvider()),
           ChangeNotifierProvider(create: (_) => ConnectionProvider()),
           ChangeNotifierProvider(create: (_) => TenantThemeProvider()),
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
         ],
         builder: (context, child) {
           final provider = Provider.of<LocaleProvider>(context);
@@ -95,7 +89,9 @@ class PocketHR extends StatelessWidget {
           final tenant = Provider.of<TenantThemeProvider>(context);
           return MaterialApp(
             title: tenant.companyName,
-            theme: tenant.themeData,
+            theme: tenant.lightTheme,
+            darkTheme: tenant.darkTheme,
+            themeMode: tenant.themeMode,
             navigatorKey: FCMService.navigatorKey,
             supportedLocales: L10n.all,
             locale: provider.locale,

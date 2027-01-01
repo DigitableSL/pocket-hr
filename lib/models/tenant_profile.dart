@@ -29,8 +29,8 @@ class TenantProfile {
     required this.companyName,
     this.logoUrl,
     this.localLogoAsset,
-    this.primaryColor = const Color(0xFF00D2FF), // Neon Cyan
-    this.secondaryColor = const Color(0xFF0066FE), // Electric Blue
+    this.primaryColor = const Color(0xFF0B57D0), // Trust Blue
+    this.secondaryColor = const Color(0xFF0E858C), // Calm Teal
     this.role = UserRole.guest,
     this.membershipStatus = MembershipStatus.none,
     this.subscriptionTier = 'Free',
@@ -42,8 +42,8 @@ class TenantProfile {
       companyId: 'common_hr',
       companyName: 'Digitable HR',
       localLogoAsset: 'assets/images/app_logo.png',
-      primaryColor: Color(0xFF00D2FF),
-      secondaryColor: Color(0xFF0066FE),
+      primaryColor: Color(0xFF0B57D0),
+      secondaryColor: Color(0xFF0E858C),
       role: UserRole.guest,
       membershipStatus: MembershipStatus.none,
       subscriptionTier: 'Free',

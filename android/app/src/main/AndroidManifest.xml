@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="asia.ceynet.human.pocket">
+    package="asia.ceynet.human.common">
 
     <!-- Features -->
     <uses-feature
@@ -83,7 +83,25 @@
                 <data android:scheme="r3human" />
             </intent-filter>
 
+            <!-- Company Join QR Smart Links (Employee Onboarding) -->
+            <intent-filter android:label="pockethr_company_join">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="pocket-hr.ceynet.asia"
+                    android:pathPrefix="/join" />
+            </intent-filter>
 
+            <intent-filter android:label="pockethr_custom_join">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="pockethr"
+                    android:host="join" />
+            </intent-filter>
 
         </activity>
 

@@ -55,6 +55,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       backgroundColor: CommonHrTheme.bgDark,
       body: Container(
         height: double.infinity,
@@ -63,7 +64,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           gradient: CommonHrTheme.backgroundGradient,
         ),
         child: SafeArea(
-          bottom: false,
+          bottom: _currentStep != _SubscriptionStep.planSelection,
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 320),
             transitionBuilder: (child, animation) {
@@ -150,7 +151,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
 
           // Title & Subtitle
           const Text(
-            'Get Pro',
+            'Pocket HR Pro',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w800,
@@ -160,7 +161,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Unlock Pro Create Without Limits',
+            'Unlock full HR, attendance & workforce tools without limits',
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w400,
@@ -326,17 +328,19 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 const SizedBox(height: 24),
 
                 // Feature Checklist
-                _buildFeatureCheckItem('Unlimited Access To Premium Templates'),
-                _buildFeatureCheckItem('140M + Photos, Videos, Graphics, Audio'),
-                _buildFeatureCheckItem('1000 Brand Kits To Manage Your Brand'),
-                _buildFeatureCheckItem('Quickly Resize And Translate Designs'),
-                _buildFeatureCheckItem('Remove Backgrounds In A Click'),
-                _buildFeatureCheckItem('Auto-Detect Video Highlights'),
-                _buildFeatureCheckItem('Improve Voice Clarity On Videos'),
+                _buildFeatureCheckItem('Up to 100 Active Employee Seats'),
+                _buildFeatureCheckItem('Ad-Free Experience Across All Devices'),
+                _buildFeatureCheckItem('QR Code & GPS Geofenced Attendance'),
+                _buildFeatureCheckItem('Offline Punch Sync & Anti-Spoof Security'),
+                _buildFeatureCheckItem('Leave, Overtime & Shift Request Approvals'),
+                _buildFeatureCheckItem('Muster Roll, Attendance & Payroll Reports'),
+                _buildFeatureCheckItem('Instant Onboarding via Company QR Code'),
               ],
             ),
           ),
-          const SizedBox(height: 100), // padding for floating bottom bar
+          SizedBox(
+            height: 100 + MediaQuery.paddingOf(context).bottom,
+          ), // padding for floating bottom bar + system nav bar
         ],
       ),
     );
@@ -402,62 +406,65 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   // FLOATING BOTTOM DOCK NAVIGATION BAR
   // ==========================================
   Widget _buildFloatingBottomBar() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      height: 64,
-      decoration: BoxDecoration(
-        color: const Color(0xFF081224).withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(
-          color: const Color(0xFF1E355B),
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.5),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
+    return SafeArea(
+      top: false,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        height: 64,
+        decoration: BoxDecoration(
+          color: const Color(0xFF081224).withValues(alpha: 0.95),
+          borderRadius: BorderRadius.circular(32),
+          border: Border.all(
+            color: const Color(0xFF1E355B),
+            width: 1.5,
           ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _buildNavIconButton(0, Icons.home_rounded),
-          _buildNavIconButton(1, Icons.folder_rounded),
-          // Center Elevated Glowing Plus Button
-          GestureDetector(
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Quick Action Menu: Add Member or Shift'),
-                  backgroundColor: Color(0xFF0066FE),
-                  duration: Duration(seconds: 1),
-                ),
-              );
-            },
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF0066FE), Color(0xFF00D2FF)],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF00D2FF).withValues(alpha: 0.4),
-                    blurRadius: 12,
-                    spreadRadius: 1,
-                  ),
-                ],
-              ),
-              child: const Icon(Icons.add_rounded, color: Colors.white, size: 26),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.5),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
             ),
-          ),
-          _buildNavIconButton(3, Icons.menu_book_rounded),
-          _buildNavIconButton(4, Icons.workspace_premium_rounded),
-        ],
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            _buildNavIconButton(0, Icons.home_rounded),
+            _buildNavIconButton(1, Icons.folder_rounded),
+            // Center Elevated Glowing Plus Button
+            GestureDetector(
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Quick Action Menu: Add Member or Shift'),
+                    backgroundColor: Color(0xFF0066FE),
+                    duration: Duration(seconds: 1),
+                  ),
+                );
+              },
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF0066FE), Color(0xFF00D2FF)],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF00D2FF).withValues(alpha: 0.4),
+                      blurRadius: 12,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.add_rounded, color: Colors.white, size: 26),
+              ),
+            ),
+            _buildNavIconButton(3, Icons.menu_book_rounded),
+            _buildNavIconButton(4, Icons.workspace_premium_rounded),
+          ],
+        ),
       ),
     );
   }
@@ -914,7 +921,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Your transaction is complete—thank you for your purchase!',
+                  'Your Pocket HR Starter Plan is now active for your company.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -932,9 +939,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         icon: Icons.share_rounded,
                         label: 'Share',
                         onTap: () {
-                          Clipboard.setData(const ClipboardData(
+                          final totalLabel = _isMonthly ? '\$202' : '\$2,002';
+                          final billingCycle = _isMonthly ? 'Monthly' : 'Yearly';
+                          Clipboard.setData(ClipboardData(
                             text:
-                                'Pocket HR Pro Plan Invoice #400015647 - Total \$202 paid successfully.',
+                                'Pocket HR Starter Plan ($billingCycle) Invoice #400015647 - Total $totalLabel paid successfully.',
                           ));
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
@@ -964,7 +973,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 ),
                 const SizedBox(height: 28),
 
-                // Transactions Details Card
+                // Transaction Details Card
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -979,7 +988,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Transactions Details',
+                        'Transaction Details',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -987,13 +996,22 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      _buildReceiptRow('Transactions Date', '12/ 2025 10:13 AM'),
-                      _buildReceiptRow('Amount', '\$200'),
-                      _buildReceiptRow('Transactions ID', '#400015647'),
-                      _buildReceiptRow('Note', 'For Pocket HR Monthly Pro Plan'),
+                      _buildReceiptRow('Transaction Date', '12/ 2025 10:13 AM'),
+                      _buildReceiptRow('Amount', _isMonthly ? '\$200' : '\$2,000'),
+                      _buildReceiptRow('Transaction ID', '#400015647'),
+                      _buildReceiptRow(
+                        'Plan',
+                        _isMonthly
+                            ? 'Pocket HR Starter Plan (Monthly)'
+                            : 'Pocket HR Starter Plan (Yearly)',
+                      ),
                       _buildReceiptRow('Fees', '\$2'),
                       const Divider(color: Color(0xFF1E355B), height: 20),
-                      _buildReceiptRow('Total Amount', '\$202', isTotal: true),
+                      _buildReceiptRow(
+                        'Total Amount',
+                        _isMonthly ? '\$202' : '\$2,002',
+                        isTotal: true,
+                      ),
                     ],
                   ),
                 ),
@@ -1085,6 +1103,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
@@ -1094,12 +1113,16 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               color: isTotal ? Colors.white : CommonHrTheme.textSecondary,
             ),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: isTotal ? 15 : 13,
-              fontWeight: isTotal ? FontWeight.w800 : FontWeight.w600,
-              color: isTotal ? const Color(0xFF00D2FF) : Colors.white,
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontSize: isTotal ? 15 : 13,
+                fontWeight: isTotal ? FontWeight.w800 : FontWeight.w600,
+                color: isTotal ? const Color(0xFF00D2FF) : Colors.white,
+              ),
             ),
           ),
         ],

@@ -16,7 +16,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>asia.ceynet.human.pocket.sso</string>
+			<string>asia.ceynet.human.common.sso</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>r3human</string>

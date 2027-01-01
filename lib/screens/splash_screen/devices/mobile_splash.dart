@@ -9,7 +9,16 @@ import 'package:cn_pocket_hr/api/api_service.dart';
 import 'package:cn_pocket_hr/helpers/hr_colors.dart';
 import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:cn_pocket_hr/screens/location/location_permission_dialog.dart';
+import 'package:cn_pocket_hr/models/tenant_profile.dart';
+import 'package:cn_pocket_hr/providers/auth_provider.dart';
 import 'package:cn_pocket_hr/providers/locale_provider.dart';
+import 'package:cn_pocket_hr/providers/tenant_theme_provider.dart';
+import 'package:cn_pocket_hr/screens/auth/join_company_screen.dart';
+import 'package:cn_pocket_hr/screens/auth/pending_approval_screen.dart';
+import 'package:cn_pocket_hr/screens/onboarding/onboarding_screen.dart';
+import 'package:cn_pocket_hr/screens/owner/dashboard/owner_dashboard_screen.dart';
+import 'package:cn_pocket_hr/services/auth/auth_repository.dart';
+import 'package:cn_pocket_hr/services/auth/deep_link_service.dart';
 import 'package:provider/provider.dart';
 
 import 'package:cn_pocket_hr/services/security_service.dart';
@@ -99,7 +108,42 @@ class _MobileSplashState extends State<MobileSplash>
       final granted = await showLocationPermissionDialog(context);
       if (granted != true) return;
 
-      // Require both saved tenant + access token
+      // 1. Restore standard non-SSO session (Central Auth Gate)
+      _setStatus('Restoring workspace...');
+      if (!mounted) return;
+      final authProvider = context.read<AuthProvider>();
+      final tenantProvider = context.read<TenantThemeProvider>();
+      final restored = await authProvider.restoreSession(
+        tenantProvider: tenantProvider,
+      );
+
+      if (restored != null) {
+        final membership = restored.activeMembership;
+        if (!mounted) return;
+
+        if (membership.role == UserRole.owner) {
+          Navigator.pushReplacementNamed(context, OwnerDashboardScreen.routeName);
+          return;
+        }
+        if (membership.companyId == 'common_hr' ||
+            membership.membershipStatus == MembershipStatus.none) {
+          Navigator.pushReplacementNamed(context, JoinCompanyScreen.routeName);
+          return;
+        }
+        if (membership.membershipStatus == MembershipStatus.pending ||
+            membership.membershipStatus == MembershipStatus.rejected) {
+          Navigator.pushReplacementNamed(context, PendingApprovalScreen.routeName);
+          return;
+        }
+
+        // Active employee -> verify token validity in live mode (or enter directly in mock mode)
+        if (AuthConfig.useMockAuth) {
+          Navigator.pushReplacementNamed(context, HRMain.routeName);
+          return;
+        }
+      }
+
+      // 2. Fallback session validation (live backend / legacy tokens)
       final savedTenant = (storage.getItem('tenant') ?? '').toString();
       final hasSavedTenant = savedTenant.trim().isNotEmpty;
 
@@ -126,13 +170,13 @@ class _MobileSplashState extends State<MobileSplash>
 
           if (me != null || hasCachedProfile) {
             if (!mounted) return;
-            Navigator.pushNamed(context, HRMain.routeName);
+            Navigator.pushReplacementNamed(context, HRMain.routeName);
             return;
           }
         } else if (hasCachedProfile && refreshToken.isNotEmpty) {
           // Offline or slow network at startup: allow entry with cached profile
           if (!mounted) return;
-          Navigator.pushNamed(context, HRMain.routeName);
+          Navigator.pushReplacementNamed(context, HRMain.routeName);
           return;
         }
       }
@@ -140,12 +184,16 @@ class _MobileSplashState extends State<MobileSplash>
       debugPrint('[SPLASH] navigationPage error: $e');
     }
 
-    // Default -> Onboarding screen (Common HR)
+    // 3. Unauthenticated -> If launched via a Company QR Smart Link, go straight to JoinCompanyScreen
     try {
       await SecureTokenService.clearTokens();
     } catch (_) {}
     if (!mounted) return;
-    Navigator.pushReplacementNamed(context, '/onboarding');
+    if (DeepLinkService.pendingInvite != null) {
+      Navigator.pushReplacementNamed(context, JoinCompanyScreen.routeName);
+      return;
+    }
+    Navigator.pushReplacementNamed(context, OnboardingScreen.routeName);
   }
 
   setLanguage(saveLang) async {

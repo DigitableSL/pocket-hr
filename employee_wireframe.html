@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DigiTally Human (Pocket HR) — Employee Registration &amp; Auth Wireframe</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand-primary: #0B57D0;
+      --brand-primary-tint: rgba(11, 87, 208, 0.11);
+      --brand-secondary: #0E858C;
+      --brand-secondary-tint: rgba(14, 133, 140, 0.12);
+      --mesh-bg: linear-gradient(135deg, #CCFBF1 0%, #F4F6FB 52%, #DBEAFE 100%);
+      --orb-1: rgba(14, 133, 140, 0.18);
+      --orb-2: rgba(11, 87, 208, 0.16);
+      --orb-3: rgba(16, 185, 129, 0.12);
+      --glass-bg: rgba(255, 255, 255, 0.74);
+      --glass-strong: rgba(255, 255, 255, 0.90);
+      --surface-solid: #FFFFFF;
+      --surface-subtle: rgba(15, 23, 42, 0.045);
+      --text-primary: #141923;
+      --text-secondary: #5B6472;
+      --text-tertiary: #8A94A6;
+      --separator: rgba(15, 23, 42, 0.09);
+      --ok-bg: rgba(21, 128, 61, 0.12);
+      --ok-fg: #15803D;
+      --warn-bg: rgba(217, 119, 6, 0.14);
+      --warn-fg: #B45309;
+      --err-bg: rgba(220, 38, 38, 0.12);
+      --err-fg: #DC2626;
+      --info-bg: rgba(2, 132, 199, 0.12);
+      --info-fg: #0284C7;
+      --trial-bg: #FEF3C7;
+      --trial-fg: #78350F;
+    }
+
+    .dark-theme {
+      --brand-primary: #4D90FE;
+      --brand-primary-tint: rgba(77, 144, 254, 0.18);
+      --brand-secondary: #2DD4BF;
+      --brand-secondary-tint: rgba(45, 212, 191, 0.16);
+      --mesh-bg: linear-gradient(135deg, #071D20 0%, #0E1117 52%, #0B1930 100%);
+      --orb-1: rgba(45, 212, 191, 0.14);
+      --orb-2: rgba(77, 144, 254, 0.14);
+      --orb-3: rgba(16, 185, 129, 0.10);
+      --glass-bg: rgba(26, 33, 48, 0.76);
+      --glass-strong: rgba(20, 26, 38, 0.92);
+      --surface-solid: #171D29;
+      --surface-subtle: rgba(255, 255, 255, 0.07);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-tertiary: #64748B;
+      --separator: rgba(255, 255, 255, 0.10);
+      --ok-bg: rgba(74, 222, 128, 0.16);
+      --ok-fg: #4ADE80;
+      --warn-bg: rgba(251, 191, 36, 0.16);
+      --warn-fg: #FBBF24;
+      --err-bg: rgba(248, 113, 113, 0.16);
+      --err-fg: #F87171;
+      --info-bg: rgba(56, 189, 248, 0.16);
+      --info-fg: #38BDF8;
+      --trial-bg: rgba(251, 191, 36, 0.18);
+      --trial-fg: #FDE68A;
+    }
+
+    .wireframe-theme {
+      --brand-primary: #1E293B;
+      --brand-primary-tint: #E2E8F0;
+      --brand-secondary: #1E293B;
+      --brand-secondary-tint: #E2E8F0;
+      --mesh-bg: #F8FAFC;
+      --orb-1: transparent;
+      --orb-2: transparent;
+      --orb-3: transparent;
+      --glass-bg: #FFFFFF;
+      --glass-strong: #FFFFFF;
+      --surface-solid: #FFFFFF;
+      --surface-subtle: #F1F5F9;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-tertiary: #64748B;
+      --separator: #CBD5E1;
+      --ok-bg: #F1F5F9;
+      --ok-fg: #0F172A;
+      --warn-bg: #F1F5F9;
+      --warn-fg: #0F172A;
+      --err-bg: #F1F5F9;
+      --err-fg: #0F172A;
+      --info-bg: #F1F5F9;
+      --info-fg: #0F172A;
+      --trial-bg: #E2E8F0;
+      --trial-fg: #0F172A;
+    }
+    .wireframe-theme .glass-tile,
+    .wireframe-theme .solid-tile,
+    .wireframe-theme .glass-tab-bar {
+      border: 1.5px dashed #94A3B8 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 12% 14%, #D4F7F4 0%, #F2F4F8 50%, #E0ECFF 100%);
+      color: #141923;
+      overflow-x: hidden;
+    }
+    body.studio-dark {
+      background: radial-gradient(circle at 12% 14%, #071A1E 0%, #090C12 52%, #0B1930 100%);
+      color: #F8FAFC;
+    }
+    body.studio-wireframe { background: #E2E8F0; }
+
+    .app-mesh { background: var(--mesh-bg); color: var(--text-primary); }
+    .glass-tile {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: none;
+      box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+    }
+    .solid-tile {
+      background: var(--surface-solid);
+      border: none;
+      box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.06);
+    }
+    .glass-tab-bar {
+      background: var(--glass-strong);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: none;
+      box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.16);
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, var(--brand-secondary) 0%, #0C6F8C 52%, var(--brand-primary) 100%);
+    }
+    .dark-theme .hero-gradient {
+      background: linear-gradient(135deg, #0D5E64 0%, #0C476B 55%, #163C7A 100%);
+    }
+    .wireframe-theme .hero-gradient {
+      background: #1E293B;
+    }
+
+    .text-t1 { color: var(--text-primary); }
+    .text-t2 { color: var(--text-secondary); }
+    .text-t3 { color: var(--text-tertiary); }
+    .bg-subtle { background: var(--surface-subtle); }
+    .border-sep { border-color: var(--separator); }
+    .bg-brand { background: var(--brand-primary); }
+    .text-brand { color: var(--brand-primary); }
+    .bg-brand-tint { background: var(--brand-primary-tint); color: var(--brand-primary); }
+    .bg-sec { background: var(--brand-secondary); }
+    .text-sec { color: var(--brand-secondary); }
+    .bg-sec-tint { background: var(--brand-secondary-tint); color: var(--brand-secondary); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge-err { background: var(--err-bg); color: var(--err-fg); }
+    .badge-info { background: var(--info-bg); color: var(--info-fg); }
+    .badge-trial { background: var(--trial-bg); color: var(--trial-fg); }
+    .bg-danger { background: var(--err-fg); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .phone-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+    .phone-scroll::-webkit-scrollbar { display: none; }
+
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .screen-enter { animation: fadeSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes slideInLeft { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: translateX(0); } }
+    .drawer-enter { animation: slideInLeft 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes orbFloat { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(10px, -10px) scale(1.06); } }
+    .orb-float { animation: orbFloat 11s ease-in-out infinite; }
+    .press-scale { transition: transform 0.13s ease, box-shadow 0.13s ease, background-color 0.13s ease; }
+    .press-scale:active { transform: scale(0.96); }
+
+    .iphone-frame {
+      box-shadow: 0 30px 70px -15px rgba(15, 23, 42, 0.26), 0 0 0 1px rgba(255, 255, 255, 0.45) inset, 0 0 0 10px #1C1C1E, 0 0 0 12px #3A3A3C;
+    }
+    body.studio-dark .iphone-frame {
+      box-shadow: 0 30px 80px -10px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.15) inset, 0 0 0 10px #141416, 0 0 0 12px #2C2C2E;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="min-h-screen w-full flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-10 px-3 sm:px-6 py-4 lg:py-8 max-w-[1260px] mx-auto">
+
+    <!-- Mobile Top Bar -->
+    <div class="w-full max-w-[412px] lg:hidden flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white/85 backdrop-blur-md shadow-sm">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#0E858C] text-white shrink-0"><span class="ico text-[15px]">badge_user</span></span>
+        <div class="truncate">
+          <p class="text-xs font-bold leading-tight text-slate-900">Employee Wireframe</p>
+          <p class="text-[11px] text-slate-500 leading-tight truncate" id="mobile-bar-screen">01. Onboarding</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <a href="owner_wireframe.html" class="press-scale px-2 py-1.5 rounded-xl bg-[#E8F1FF] text-[#08398C] text-[10.5px] font-bold">&larr; Owner</a>
+        <button type="button" data-action="open-screen-drawer" class="press-scale px-2.5 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] font-semibold flex items-center gap-1"><span class="ico text-[13px]">apps</span><span>17</span></button>
+        <button type="button" data-action="cycle-size" class="press-scale px-2 h-8 rounded-xl bg-slate-100 text-slate-800 text-[10.5px] font-bold" id="mobile-size-btn">390px</button>
+        <button type="button" data-action="cycle-language" class="press-scale px-2 h-8 rounded-xl bg-[#E0F6F6] text-[#085358] text-[11px] font-bold" id="mobile-lang-btn">සිංහල</button>
+        <button type="button" data-action="cycle-mode" class="press-scale px-2 h-8 rounded-xl bg-slate-100 text-slate-800 text-[10.5px] font-bold" id="mobile-mode-btn">Light</button>
+      </div>
+    </div>
+
+    <!-- Phone Frame -->
+    <div id="phone-frame-wrap" class="relative w-full shrink-0 transition-all duration-300" style="max-width: 390px;">
+      <div id="device-shell" class="iphone-frame relative w-full rounded-[42px] overflow-hidden app-mesh flex flex-col transition-all duration-300" style="height: 820px; max-height: 88vh;">
+        <!-- Ambient Mesh Orbs -->
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden z-0">
+          <div class="orb-float absolute -top-16 -left-16 w-[220px] h-[220px] rounded-full blur-3xl" style="background: var(--orb-1);"></div>
+          <div class="orb-float absolute top-[36%] -right-20 w-[240px] h-[240px] rounded-full blur-3xl" style="background: var(--orb-2); animation-delay:-4s;"></div>
+          <div class="orb-float absolute bottom-10 -left-12 w-[200px] h-[200px] rounded-full blur-3xl" style="background: var(--orb-3); animation-delay:-7s;"></div>
+        </div>
+        <!-- Status Bar -->
+        <div class="relative z-30 shrink-0 px-6 pt-3 pb-1.5 flex items-center justify-between text-[12px] font-semibold text-t1 select-none">
+          <span class="tabular-nums">9:41</span>
+          <div id="dynamic-island" class="w-[92px] h-[23px] rounded-full bg-black/90 flex items-center justify-end pr-2.5 transition-all"><span class="w-2 h-2 rounded-full bg-emerald-500/80"></span></div>
+          <div class="flex items-center gap-1"><span class="ico text-[14px]">signal</span><span class="ico text-[14px]">wifi</span><span class="ico text-[15px]">battery</span></div>
+        </div>
+        <!-- Viewport -->
+        <div id="screen-viewport" class="relative z-10 flex-1 overflow-y-auto phone-scroll"></div>
+        <!-- Floating Bubble Bottom Bar (shown on HRMain tabs) -->
+        <div id="bottom-tab-bar" class="relative z-30 shrink-0 px-4 pb-3.5 pt-1 pointer-events-none"></div>
+        <!-- Toast -->
+        <div id="app-toast" class="pointer-events-none absolute top-14 left-4 right-4 z-50 flex justify-center transition-all duration-200 opacity-0 -translate-y-2"></div>
+        <!-- Modal Sheet -->
+        <div id="app-modal" class="hidden absolute inset-0 z-50 bg-slate-950/45 backdrop-blur-xs flex items-end justify-center p-3"></div>
+        <!-- LiquidSideMenu Drawer -->
+        <div id="side-drawer" class="hidden absolute inset-0 z-[55] bg-slate-950/45 backdrop-blur-[2px] flex justify-start"></div>
+      </div>
+    </div>
+
+    <!-- Desktop Studio Controls -->
+    <aside class="hidden lg:flex flex-col gap-4 w-full max-w-[430px] pt-1">
+      <div class="rounded-3xl p-4 bg-white/90 backdrop-blur-xl shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0E858C] to-[#0B57D0] text-white flex items-center justify-center shadow-md"><span class="ico text-[20px]">badge_user</span></div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h1 class="text-[15px] font-bold tracking-tight text-slate-900">Employee Flow</h1>
+                <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#E0F6F6] text-[#085358]">FULL DOMEX</span>
+              </div>
+              <p class="text-[11.5px] text-slate-500">Auth + HRMain + 6 Drawer Screens (17 Total)</p>
+            </div>
+          </div>
+          <a href="owner_wireframe.html" class="press-scale px-2.5 py-1.5 rounded-xl bg-[#E8F1FF] text-[#08398C] text-[11px] font-bold whitespace-nowrap">&larr; Owner</a>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">View Mode</p>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100">
+              <button type="button" data-action="set-mode" data-mode="wireframe" class="mode-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">Wire</button>
+              <button type="button" data-action="set-mode" data-mode="light" class="mode-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">Light</button>
+              <button type="button" data-action="set-mode" data-mode="dark" class="mode-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">Dark</button>
+            </div>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Language</p>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100">
+              <button type="button" data-action="set-lang" data-lang="en" class="lang-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">EN</button>
+              <button type="button" data-action="set-lang" data-lang="si" class="lang-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">සිං</button>
+              <button type="button" data-action="set-lang" data-lang="ta" class="lang-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">தமி</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Screen Size</p>
+            <span id="size-readout" class="font-mono text-[10px] font-semibold text-slate-500">390 × 820dp · Phone</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100">
+            <button type="button" data-action="set-size" data-size="sm" class="size-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">Small</button>
+            <button type="button" data-action="set-size" data-size="md" class="size-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">Phone</button>
+            <button type="button" data-action="set-size" data-size="lg" class="size-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">Large</button>
+            <button type="button" data-action="set-size" data-size="tablet" class="size-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">Tablet</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-3xl p-4 bg-white/90 backdrop-blur-xl shadow-sm max-h-[430px] overflow-y-auto phone-scroll">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Employee Path (17 Screens)</h2>
+          <button type="button" data-action="reset-demo" class="text-[11.5px] font-semibold text-[#0E858C] hover:underline flex items-center gap-1"><span class="ico text-[12px]">refresh</span>Reset</button>
+        </div>
+        <div id="desktop-screen-grid" class="space-y-3"></div>
+      </div>
+
+      <div class="rounded-3xl p-4 bg-gradient-to-br from-[#ECFEFF] to-[#EFF6FF] text-xs text-slate-700 space-y-1">
+        <p class="font-bold text-[#085358] flex items-center gap-1.5"><span class="ico text-[15px]">info</span><span id="ux-note-title">API &amp; UX Note</span></p>
+        <p class="leading-relaxed text-[11.5px]" id="ux-note-body"></p>
+      </div>
+    </aside>
+
+    <!-- Mobile Screen Drawer -->
+    <div id="screen-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-end justify-center p-3 lg:hidden">
+      <div class="w-full max-w-[412px] rounded-3xl bg-white p-4 shadow-2xl max-h-[82vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-900">Employee Flow (17)</h2>
+          <button type="button" data-action="close-screen-drawer" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700"><span class="ico text-[16px]">close</span></button>
+        </div>
+        <div id="mobile-screen-grid" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SVG_PATHS = {
+      apps: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+      signal: '<path d="M4 20v-4m5 4v-8m5 8V8m5 12V4"/>',
+      wifi: '<path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>',
+      battery: '<rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2"/><rect x="5" y="10" width="10" height="4" rx="0.5" fill="currentColor" stroke="none"/>',
+      refresh: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+      close: '<path d="M18 6 6 18M6 6l12 12"/>',
+      info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/>',
+      back: '<path d="m15 18-6-6 6-6"/>',
+      arrow_right: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+      chevron_right: '<path d="m9 18 6-6-6-6"/>',
+      chevron_down: '<path d="m6 9 6 6 6-6"/>',
+      badge_user: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h10"/>',
+      check_circle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+      check: '<path d="M20 6 9 17l-5-5"/>',
+      clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+      calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+      scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/>',
+      qr: '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zm4 0h2v2h-2zm-4 4h2v2h-2zm4 0h2v2h-2zm-2-2h2v2h-2z"/>',
+      search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+      user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+      mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+      lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+      building: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01"/>',
+      umbrella: '<path d="M22 12a10.06 10.06 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/>',
+      menu: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
+      logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+      bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+      phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+      map_pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+      camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/>',
+      wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+      checklist: '<path d="M11 6h9M11 12h9M11 18h9"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
+      cake: '<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3M12 8v3M17 8v3"/>',
+      chevron_left: '<path d="m15 18-6-6 6-6"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    };
+
+    function iconSvg(name, size = 18, cls = '') {
+      const p = SVG_PATHS[name] || SVG_PATHS.info;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 ${cls}" aria-hidden="true">${p}</svg>`;
+    }
+    function upgradeStaticIcons() {
+      document.querySelectorAll('span.ico').forEach(el => {
+        const name = el.textContent.trim();
+        const m = el.className.match(/text-\[(\d+)px\]/);
+        const sz = m ? Number(m[1]) : 18;
+        const clean = el.className.replace(/\bico\b/g, '').replace(/text-\[\d+px\]/g, '').trim();
+        const wrap = document.createElement('span');
+        wrap.innerHTML = iconSvg(name, sz, clean);
+        el.replaceWith(wrap.firstElementChild);
+      });
+    }
+
+    const SCREENS = [
+      { id: 'onboarding', group: '1. Employee Registration (3 Steps)', step: '01', name: 'Onboarding (Role Select)' },
+      { id: 'join_company', group: '1. Employee Registration (3 Steps)', step: '02', name: 'Join Company (Resolve)' },
+      { id: 'emp_register', group: '1. Employee Registration (3 Steps)', step: '03', name: 'Employee Register' },
+      { id: 'otp', group: '1. Employee Registration (3 Steps)', step: '04', name: 'OTP Verify' },
+      { id: 'pending_approval', group: '1. Employee Registration (3 Steps)', step: '05', name: 'Pending Approval' },
+      { id: 'login', group: '2. Smart Sign In (Resolve)', step: '06', name: 'Smart Sign In' },
+      { id: 'forgot_password', group: '2. Smart Sign In (Resolve)', step: '07', name: 'Forgot Password' },
+      { id: 'hr_home', group: '3. Existing HRMain (Domex Tabs)', step: '08', name: 'Punch (HRHome)' },
+      { id: 'hr_leave', group: '3. Existing HRMain (Domex Tabs)', step: '09', name: 'Leave (HRLeave)' },
+      { id: 'hr_attendance', group: '3. Existing HRMain (Domex Tabs)', step: '10', name: 'Attendance' },
+      { id: 'hr_profile', group: '3. Existing HRMain (Domex Tabs)', step: '11', name: 'Profile' },
+      { id: 'domex_team', group: '4. Existing Domex Drawer Screens', step: '12', name: 'My Team' },
+      { id: 'domex_org', group: '4. Existing Domex Drawer Screens', step: '13', name: 'Organization' },
+      { id: 'domex_slips', group: '4. Existing Domex Drawer Screens', step: '14', name: 'Salary Slips' },
+      { id: 'domex_allowances', group: '4. Existing Domex Drawer Screens', step: '15', name: 'Allowances & Ded.' },
+      { id: 'domex_debts', group: '4. Existing Domex Drawer Screens', step: '16', name: 'Debts & Loans' },
+      { id: 'domex_todos', group: '4. Existing Domex Drawer Screens', step: '17', name: 'Todos & Approvals' },
+    ];
+
+    const UX_NOTES = {
+      onboarding: 'Shared Open Screen (/onboarding): Compact My Wijaya glass hero, trilingual switcher, BOTH Role CTAs ("Join Your Company (Employee)" & "Register Your Company (Owner)") + Sign In. Zero ads on Employee screens.',
+      join_company: 'POST /tenants/resolve with { inviteCode: "ACMES-4064" } or Company QR scan. Hydrates live company branding (GET /tenants/public/:tenant) in the Verified Company confirmation sheet.',
+      emp_register: 'Step 2/3 under resolved company (Acme Solutions · ACMES-4064): Full Name, Email, Mobile (+94), Password + Confirm (or SMS PIN-only), and expandable Optional Work Details (EPF/Code, Dept, Designation).',
+      otp: 'Step 3/3: 6-digit SMS/Email OTP verification linking the employee to the company tenant.',
+      pending_approval: '3-step waiting card until Owner accepts in Join Requests → unlocks existing Domex HRMain (/main).',
+      login: 'POST /tenants/resolve (Invisible Tenant Resolution): Enter email, +94 mobile, or inviteCode (ACMES-4064). Preview 1-company auto-resolve (SMS PIN / Password SSO), Multi-company picker, or Not-found prompt.',
+      forgot_password: 'Password / PIN recovery via registered email or +94 mobile.',
+      hr_home: 'Exact Domex HRHome (/main tab 0) adapted to Employee wireframe palette: Curved hero banner with Drawer/Sync/Bell, GlassBox Check-In/Check-Out card, MobileSummaryDashboard (Today Status + Segmented Timeline + Monthly 3-stat card + Expandable Week/Month Roster) & Bubble Bottom Nav.',
+      hr_leave: 'Exact Domex HRLeave (/main tab 1) in wireframe palette: 3 Leave Balance Quota cards (Annual/Casual/Medical with progress bars), Leave History + "+ Leave" CTA, and 4-tab filter (All / Approved / Pending / Rejected).',
+      hr_attendance: 'Exact Domex HRAttendance (/main tab 2 · UnifiedMonthAttendanceView) in wireframe palette: Month/Year picker pill, monthly summary counters, and daily IN/OUT punch log cards.',
+      hr_profile: 'Exact Domex HRProfile (/main tab 3) in wireframe palette: Circular avatar with camera badge, EPF/Dept chips, grouped contact & ID cards (Phone, Email, Address, NIC, DOB), and Language/Theme settings.',
+      domex_team: 'Exact Domex My Team (mobile_team.dart): Team member selector dropdown, Segmented Tabs with live pending badges (Team Leaves | Team Attendance), interactive Leave & Remote Punch Approve/Reject rows, and daily team attendance logs.',
+      domex_org: 'Exact Domex Organization (mobile_organization.dart): Search bar + Department filter chips + Reset, "Your Team" (org hierarchy tree) vs "Other Organization" directory toggle, and tap-to-view colleague contact modal.',
+      domex_slips: 'Exact Domex Salary Slips (mobile_salary_slip.dart): Year switcher, latest Net Pay highlight card, monthly payslip history list, and interactive Payslip Breakdown / PDF download sheet.',
+      domex_allowances: 'Exact Domex Allowances & Deductions (mobile_allowances_deductions_screen.dart): 3-tab filter (All / Allowances / Deductions) with signed LKR amounts (+ / -), issued dates, and Processed / Pending badges.',
+      domex_debts: 'Exact Domex Debts & Loans (mobile_debts_and_loans_screen.dart): 3-tab filter (All / Debts / Loans) with amounts, issued dates, installment notes, and Collected / Pending status pills.',
+      domex_todos: 'Exact Domex Todos (mobile_todos_screen.dart): 2 segmented tabs with live pending counts (Remote Attendance | Others), status chip bar (Pending / Approved / Rejected), QR fallback distance chips, and live Approve / Reject actions.',
+    };
+
+    const COPY = {
+      en: {
+        tagline: 'Attendance & Staff App · Sri Lanka',
+        startBadge: 'EASY SETUP',
+        heroTitle: 'Simple attendance & work in one app',
+        heroSub: 'For business owners and staff across Sri Lanka — in Sinhala, Tamil & English.',
+        f1T: 'Quick QR Check-In',
+        f1S: 'Scan at your workplace entrance in seconds',
+        f2T: 'Daily Attendance & Leave',
+        f2S: 'Track work hours & leave right on your phone',
+        f3T: 'Simple Mobile Sign In',
+        f3S: 'Sign in with your phone number — no tech setup',
+        joinEmpBtn: 'I’m a Staff Member (Join)',
+        regOwnerBtn: 'Register My Business',
+        alreadyAccount: 'Already registered?',
+        signIn: 'Sign In',
+        joinTitle: 'Join Your Workplace',
+        joinSub: 'Scan your shop QR or enter the join code from your owner.',
+        empS1: 'Scan QR / Code',
+        empS2: 'Your details',
+        empS3: 'Mark work',
+        tabQr: 'Scan QR',
+        tabCode: 'Join Code',
+        scanHint: 'Point camera at your shop QR (#SAMAN-4064)',
+        codeLbl: 'Shop Join Code',
+        verifyCompBtn: 'Find My Workplace',
+        regTitle: 'Create Staff Account',
+        regSub: 'Step 2/3 · Joining Saman Hardware & Builders',
+        fullNameLbl: 'Full Name *',
+        emailLbl: 'Email Address (Optional)',
+        mobileLbl: 'Mobile Number (+94) *',
+        passLbl: 'Password (Optional · SMS code if blank)',
+        confirmPassLbl: 'Confirm Password',
+        workDetailsToggle: 'Optional Work Details (EPF / Dept / Role)',
+        createEmpBtn: 'Create Staff Account',
+        otpTitle: 'Verify Mobile Number',
+        otpSub: 'Step 3/3 · Enter the 6-digit SMS code sent to +94 77 201 3341',
+        autofill: 'Auto-fill 482910',
+        verifyBtn: 'Verify & Send Join Request',
+        waitTitle: 'Waiting for Owner Approval',
+        waitSub: 'Your request is with Saman Hardware & Builders. Once accepted, your Home screen opens automatically.',
+        simApprove: 'Simulate Approved → Open Home',
+        loginTitle: 'Welcome Back',
+        loginSub: 'Enter your mobile number or email to sign in.',
+        idLbl: 'Mobile Number or Email',
+        continueBtn: 'Continue',
+        signInBtn: 'Sign In',
+        forgotLink: 'Forgot?',
+        forgotTitle: 'Reset Password',
+        forgotSub: 'Enter your mobile number or email to receive a 6-digit code.',
+        sendResetBtn: 'Send 6-Digit Code',
+        tabPunch: 'Punch', tabLeave: 'Leave', tabAtt: 'Att.', tabProfile: 'Profile',
+        welcomeBack: 'Good Morning,', checkIn: 'Check IN', checkOut: 'Check OUT',
+        todayStatus: "Today's Status", monthlySummary: 'Monthly Summary', workRoster: 'Work Roster',
+        leaveTitle: 'Leave', leaveHistory: 'Leave History', addLeave: '+ Leave',
+        attTitle: 'Attendance', profileTitle: 'Profile', signOut: 'Sign Out',
+      },
+      si: {
+        tagline: 'සේවක පැමිණීමේ යෙදුම · ශ්‍රී ලංකාව',
+        startBadge: 'පහසු සැකසුම',
+        heroTitle: 'එක් යෙදුමකින් පහසු පැමිණීම සහ රාජකාරි',
+        heroSub: 'ශ්‍රී ලංකාවේ ව්‍යාපාර හිමිකරුවන්ට සහ සේවකයින්ට — ඔබේ භාෂාවෙන්.',
+        f1T: 'ක්ෂණික QR පැමිණීම',
+        f1S: 'ආයතන දොරටුවේදී තත්පර ගණනකින් ස්කෑන් කරන්න',
+        f2T: 'දිනපතා පැමිණීම සහ නිවාඩු',
+        f2S: 'වැඩ වේලාවන් සහ නිවාඩු දුරකථනයෙන් බලන්න',
+        f3T: 'දුරකථන අංකයෙන් පහසු ඇතුල්වීම',
+        f3S: 'සංකීර්ණ සැකසුම් නැත — SMS කේතයෙන් පිවිසෙන්න',
+        joinEmpBtn: 'මම සේවකයෙක් (සම්බන්ධ වන්න)',
+        regOwnerBtn: 'මගේ ව්‍යාපාරය ලියාපදිංචි කරන්න',
+        alreadyAccount: 'දැනටමත් ලියාපදිංචිද?',
+        signIn: 'ඇතුල් වන්න',
+        joinTitle: 'ඔබේ ආයතනයට සම්බන්ධ වන්න',
+        joinSub: 'ඔබේ හිමිකරු දුන් QR කේතය ස්කෑන් කරන්න හෝ කේතය ඇතුළත් කරන්න.',
+        empS1: 'QR / කේතය',
+        empS2: 'ඔබේ විස්තර',
+        empS3: 'වැඩ අරඹන්න',
+        tabQr: 'QR ස්කෑන්',
+        tabCode: 'කේතය',
+        scanHint: 'QR ස්කෑන් පරීක්ෂා කිරීමට ඔබන්න (#SAMAN-4064)',
+        codeLbl: 'ආයතන කේතය',
+        verifyCompBtn: 'ආයතනය සොයන්න',
+        regTitle: 'සේවක ගිණුම සාදන්න',
+        regSub: 'පියවර 2/3 · Saman Hardware & Builders',
+        fullNameLbl: 'සම්පූර්ණ නම *',
+        emailLbl: 'ඊමේල් ලිපිනය (අත්‍යවශ්‍ය නොවේ)',
+        mobileLbl: 'ජංගම දුරකථන අංකය *',
+        passLbl: 'මුරපදය (SMS කේතය සඳහා හිස්ව තබන්න)',
+        confirmPassLbl: 'මුරපදය තහවුරු කරන්න',
+        workDetailsToggle: 'අමතර රැකියා තොරතුරු (EPF / අංශය)',
+        createEmpBtn: 'සේවක ගිණුම සාදන්න',
+        otpTitle: 'දුරකථන අංකය තහවුරු කරන්න',
+        otpSub: 'පියවර 3/3 · +94 77 201 3341 වෙත එවූ අංක 6 කේතය',
+        autofill: '482910 පුරවන්න',
+        verifyBtn: 'තහවුරු කර ඉල්ලීම යවන්න',
+        waitTitle: 'හිමිකරුගේ අනුමැතිය අපේක්ෂාවෙන්',
+        waitSub: 'අනුමත කළ විගස ඔබේ මුල් පිටුව ස්වයංක්‍රීයව විවෘත වේ.',
+        simApprove: 'අනුමත වූ බව පෙන්වන්න → මුල් පිටුව',
+        loginTitle: 'ආයුබෝවන්',
+        loginSub: 'ඇතුල් වීමට ඔබේ දුරකථන අංකය හෝ ඊමේල් දෙන්න.',
+        idLbl: 'දුරකථන අංකය හෝ ඊමේල්',
+        continueBtn: 'ඉදිරියට යන්න',
+        signInBtn: 'ඇතුල් වන්න',
+        forgotLink: 'අමතකද?',
+        forgotTitle: 'මුරපදය නැවත සකසන්න',
+        forgotSub: 'අංක 6 කේතය ලබා ගැනීමට දුරකථන අංකය හෝ ඊමේල් දෙන්න.',
+        sendResetBtn: 'කේතය එවන්න',
+        tabPunch: 'පැමිණීම', tabLeave: 'නිවාඩු', tabAtt: 'වාර්තා', tabProfile: 'ගිණුම',
+        welcomeBack: 'සුබ උදෑසනක්,', checkIn: 'Check IN', checkOut: 'Check OUT',
+        todayStatus: 'අද තත්ත්වය', monthlySummary: 'මාසික සාරාංශය', workRoster: 'සේවා කාලසටහන',
+        leaveTitle: 'නිවාඩු', leaveHistory: 'නිවාඩු ඉතිහාසය', addLeave: '+ නිවාඩු',
+        attTitle: 'පැමිණීමේ වාර්තා', profileTitle: 'මගේ ගිණුම', signOut: 'පිටවන්න',
+      },
+      ta: {
+        tagline: 'ஊழியர் வருகை செயலி · இலங்கை',
+        startBadge: 'எளிய அமைப்பு',
+        heroTitle: 'ஒரே செயலியில் எளிய வருகை & பணி',
+        heroSub: 'இலங்கை வணிக உரிமையாளர்கள் மற்றும் ஊழியர்களுக்காக — உங்கள் மொழியில்.',
+        f1T: 'விரைவு QR வருகை',
+        f1S: 'நுழைவாயிலில் நொடிகளில் ஸ்கேன் செய்யுங்கள்',
+        f2T: 'தினசரி வருகை & விடுப்பு',
+        f2S: 'பணி நேரம் & விடுப்பை மொபைலில் பார்க்கலாம்',
+        f3T: 'மொபைல் எண் மூலம் எளிய உள்நுழைவு',
+        f3S: 'சிக்கலான அமைப்புகள் இல்லை — SMS குறியீட்டில் உள்ளே வாருங்கள்',
+        joinEmpBtn: 'நான் ஊழியர் (சேரவும்)',
+        regOwnerBtn: 'எனது வணிகத்தை பதிவு செய்க',
+        alreadyAccount: 'ஏற்கனவே பதிவு செய்தீர்களா?',
+        signIn: 'உள்நுழையவும்',
+        joinTitle: 'பணியிடத்தில் சேரவும்',
+        joinSub: 'கடை QR ஸ்கேன் செய்க அல்லது உரிமையாளர் தந்த குறியீட்டை உள்ளிடவும்.',
+        empS1: 'QR / குறியீடு',
+        empS2: 'உங்கள் விவரம்',
+        empS3: 'பணி தொடங்கு',
+        tabQr: 'QR ஸ்கேன்',
+        tabCode: 'குறியீடு',
+        scanHint: 'QR ஸ்கேன் சோதிக்க தட்டவும் (#SAMAN-4064)',
+        codeLbl: 'கடை குறியீடு',
+        verifyCompBtn: 'பணியிடத்தைக் கண்டறி',
+        regTitle: 'ஊழியர் கணக்கு உருவாக்கவும்',
+        regSub: 'படி 2/3 · Saman Hardware & Builders',
+        fullNameLbl: 'முழுப் பெயர் *',
+        emailLbl: 'மின்னஞ்சல் (விருப்பம்)',
+        mobileLbl: 'மொபைல் எண் *',
+        passLbl: 'கடவுச்சொல் (SMS குறியீடு என்றால் காலியாக)',
+        confirmPassLbl: 'கடவுச்சொல்லை உறுதிப்படுத்துக',
+        workDetailsToggle: 'விருப்ப வேலை விவரங்கள் (EPF / துறை)',
+        createEmpBtn: 'ஊழியர் கணக்கை உருவாக்கவும்',
+        otpTitle: 'மொபைல் எண்ணை உறுதிப்படுத்துக',
+        otpSub: 'படி 3/3 · +94 77 201 3341 எண்ணுக்கு அனுப்பப்பட்ட 6 இலக்க குறியீடு',
+        autofill: '482910 நிரப்புக',
+        verifyBtn: 'உறுதிப்படுத்தி கோரிக்கை அனுப்பவும்',
+        waitTitle: 'உரிமையாளர் அனுமதிக்காக காத்திருக்கிறது',
+        waitSub: 'அனுமதி கிடைத்ததும் உங்கள் முகப்புப் பக்கம் தானாக திறக்கும்.',
+        simApprove: 'அனுமதிக்கப்பட்டதாகக் காட்டு → முகப்பு',
+        loginTitle: 'வணக்கம்',
+        loginSub: 'உள்நுழைய உங்கள் மொபைல் எண் அல்லது மின்னஞ்சலை உள்ளிடவும்.',
+        idLbl: 'மொபைல் எண் அல்லது மின்னஞ்சல்',
+        continueBtn: 'தொடரவும்',
+        signInBtn: 'உள்நுழையவும்',
+        forgotLink: 'மறந்ததா?',
+        forgotTitle: 'கடவுச்சொல் மீட்டமை',
+        forgotSub: '6 இலக்க குறியீடு பெற மொபைல் எண் அல்லது மின்னஞ்சல் உள்ளிடவும்.',
+        sendResetBtn: 'குறியீடு அனுப்பு',
+        tabPunch: 'வருகை', tabLeave: 'விடுப்பு', tabAtt: 'பதிவு', tabProfile: 'சுயவிவரம்',
+        welcomeBack: 'காலை வணக்கம்,', checkIn: 'Check IN', checkOut: 'Check OUT',
+        todayStatus: 'இன்றைய நிலை', monthlySummary: 'மாதாந்திர சுருக்கம்', workRoster: 'பணி அட்டவணை',
+        leaveTitle: 'விடுப்பு', leaveHistory: 'விடுப்பு வரலாறு', addLeave: '+ விடுப்பு',
+        attTitle: 'வருகை பதிவுகள்', profileTitle: 'சுயவிவரம்', signOut: 'வெளியேறு',
+      }
+    };
+
+    const DEVICE_SIZES = {
+      sm: { w: 360, h: 740, r: 36, label: '360 × 740dp · Small Android', short: '360px', island: true },
+      md: { w: 390, h: 820, r: 42, label: '390 × 820dp · Standard Phone', short: '390px', island: true },
+      lg: { w: 430, h: 874, r: 46, label: '430 × 874dp · Large Phone', short: '430px', island: true },
+      tablet: { w: 600, h: 840, r: 28, label: '600 × 840dp · Tablet (<=600dp)', short: '600px', island: false },
+    };
+
+    const HR_MAIN_TABS = ['hr_home', 'hr_leave', 'hr_attendance', 'hr_profile'];
+    const HR_DRAWER_SCREENS = ['domex_team', 'domex_org', 'domex_slips', 'domex_allowances', 'domex_debts', 'domex_todos'];
+    const HR_ALL_SCREENS = [...HR_MAIN_TABS, ...HR_DRAWER_SCREENS];
+
+    const ATT_MONTHS = [
+      {
+        label: 'December 2026', present: 21, late: 2, leave: 1, hrs: '174h',
+        logs: [
+          { day: '30', dow: 'WED', status: 'Present', badge: 'badge-ok', checkIn: '08:28 AM', checkOut: '05:32 PM', total: '9h 04m', loc: 'Head Office · GPS' },
+          { day: '29', dow: 'TUE', status: 'Present', badge: 'badge-ok', checkIn: '08:24 AM', checkOut: '05:35 PM', total: '9h 11m', loc: 'Head Office · QR' },
+          { day: '28', dow: 'MON', status: 'Late', badge: 'badge-warn', checkIn: '08:47 AM', checkOut: '05:45 PM', total: '8h 58m', loc: 'Head Office · GPS' },
+          { day: '27', dow: 'SUN', status: 'Weekend', badge: 'bg-subtle text-t2', checkIn: '--:--', checkOut: '--:--', total: 'Off Day', loc: 'Weekly Off' },
+          { day: '26', dow: 'SAT', status: 'Leave', badge: 'badge-info', checkIn: '--:--', checkOut: '--:--', total: 'Annual', loc: 'Approved Leave' },
+          { day: '25', dow: 'FRI', status: 'Holiday', badge: 'badge-info', checkIn: '--:--', checkOut: '--:--', total: 'Public', loc: 'Christmas Day' },
+          { day: '24', dow: 'THU', status: 'Present', badge: 'badge-ok', checkIn: '08:21 AM', checkOut: '05:30 PM', total: '9h 09m', loc: 'Head Office · GPS' },
+        ]
+      },
+      {
+        label: 'November 2026', present: 22, late: 1, leave: 2, hrs: '182h',
+        logs: [
+          { day: '30', dow: 'MON', status: 'Present', badge: 'badge-ok', checkIn: '08:19 AM', checkOut: '05:36 PM', total: '9h 17m', loc: 'Head Office · QR' },
+          { day: '27', dow: 'FRI', status: 'Present', badge: 'badge-ok', checkIn: '08:29 AM', checkOut: '05:31 PM', total: '9h 02m', loc: 'Head Office · GPS' },
+          { day: '26', dow: 'THU', status: 'Leave', badge: 'badge-info', checkIn: '--:--', checkOut: '--:--', total: 'Casual', loc: 'Approved Leave' },
+          { day: '25', dow: 'WED', status: 'Late', badge: 'badge-warn', checkIn: '08:52 AM', checkOut: '05:40 PM', total: '8h 48m', loc: 'Head Office · GPS' },
+        ]
+      },
+      {
+        label: 'October 2026', present: 23, late: 0, leave: 1, hrs: '190h',
+        logs: [
+          { day: '30', dow: 'FRI', status: 'Present', badge: 'badge-ok', checkIn: '08:15 AM', checkOut: '05:34 PM', total: '9h 19m', loc: 'Head Office · GPS' },
+          { day: '29', dow: 'THU', status: 'Present', badge: 'badge-ok', checkIn: '08:22 AM', checkOut: '05:30 PM', total: '9h 08m', loc: 'Head Office · QR' },
+          { day: '28', dow: 'WED', status: 'Present', badge: 'badge-ok', checkIn: '08:27 AM', checkOut: '05:33 PM', total: '9h 06m', loc: 'Head Office · GPS' },
+        ]
+      }
+    ];
+
+    const ORG_DIRECTORY = [
+      { id: 'm1', name: 'Sanjeewa Rathnayake', role: 'Operations Manager', dept: 'Operations', epf: '#4010', phone: '+94 77 102 4410', email: 'sanjeewa@acmesolutions.lk', branch: 'Head Office', group: 'manager' },
+      { id: 'm2', name: 'Kasun Perera', role: 'Operations Coordinator', dept: 'Operations', epf: '#4088', phone: '+94 71 445 8821', email: 'kasun@acmesolutions.lk', branch: 'Head Office', group: 'team' },
+      { id: 'm3', name: 'Dilini Fernando', role: 'Logistics Executive', dept: 'Operations', epf: '#4091', phone: '+94 77 889 1204', email: 'dilini@acmesolutions.lk', branch: 'Colombo Hub', group: 'team' },
+      { id: 'm4', name: 'Tharindu Silva', role: 'Field Officer', dept: 'Operations', epf: '#4105', phone: '+94 76 312 6640', email: 'tharindu@acmesolutions.lk', branch: 'Kandy Branch', group: 'team' },
+      { id: 'o1', name: 'Hashini Wijesinghe', role: 'HR Business Partner', dept: 'HR', epf: '#4022', phone: '+94 77 551 0098', email: 'hashini@acmesolutions.lk', branch: 'Head Office', group: 'other' },
+      { id: 'o2', name: 'Ruwan Bandara', role: 'Senior Accountant', dept: 'Finance', epf: '#4034', phone: '+94 71 290 7731', email: 'ruwan@acmesolutions.lk', branch: 'Head Office', group: 'other' },
+      { id: 'o3', name: 'Chathura De Silva', role: 'Software Engineer', dept: 'Engineering', epf: '#4060', phone: '+94 77 624 9182', email: 'chathura@acmesolutions.lk', branch: 'Colombo Tech', group: 'other' },
+      { id: 'o4', name: 'Kavindi Jayasuriya', role: 'Payroll Executive', dept: 'Finance', epf: '#4075', phone: '+94 76 802 3390', email: 'kavindi@acmesolutions.lk', branch: 'Head Office', group: 'other' },
+    ];
+
+    const SALARY_SLIPS_DATA = {
+      '2026': [
+        { id: 'dec26', title: 'December 2026', period: '01 Dec – 31 Dec 2026', net: 'LKR 148,500.00', basic: '125,000.00', allow: '38,500.00', ded: '15,000.00', epf: '10,000.00', apit: '5,000.00' },
+        { id: 'nov26', title: 'November 2026', period: '01 Nov – 30 Nov 2026', net: 'LKR 146,200.00', basic: '125,000.00', allow: '36,200.00', ded: '15,000.00', epf: '10,000.00', apit: '5,000.00' },
+        { id: 'oct26', title: 'October 2026', period: '01 Oct – 31 Oct 2026', net: 'LKR 145,000.00', basic: '125,000.00', allow: '35,000.00', ded: '15,000.00', epf: '10,000.00', apit: '5,000.00' },
+        { id: 'sep26', title: 'September 2026', period: '01 Sep – 30 Sep 2026', net: 'LKR 144,800.00', basic: '125,000.00', allow: '34,800.00', ded: '15,000.00', epf: '10,000.00', apit: '5,000.00' },
+      ],
+      '2025': [
+        { id: 'dec25', title: 'December 2025', period: '01 Dec – 31 Dec 2025', net: 'LKR 162,000.00', basic: '115,000.00', allow: '60,000.00', ded: '13,000.00', epf: '9,200.00', apit: '3,800.00' },
+        { id: 'nov25', title: 'November 2025', period: '01 Nov – 30 Nov 2025', net: 'LKR 134,500.00', basic: '115,000.00', allow: '32,500.00', ded: '13,000.00', epf: '9,200.00', apit: '3,800.00' },
+      ]
+    };
+
+    const SHARED_BRAND_KEY = 'digitally_hr_shared_brand';
+    function hexToRgba(hex, alpha = 0.12) {
+      const h = (hex || '#0B57D0').replace('#', '');
+      if (h.length !== 6) return `rgba(11, 87, 208, ${alpha})`;
+      const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+    function darkenHex(hex, amount = 26) {
+      const h = (hex || '#0B57D0').replace('#', '');
+      if (h.length !== 6) return '#08398C';
+      const clamp = v => Math.max(0, Math.min(255, v));
+      const r = clamp(parseInt(h.slice(0, 2), 16) - amount);
+      const g = clamp(parseInt(h.slice(2, 4), 16) - amount);
+      const b = clamp(parseInt(h.slice(4, 6), 16) - amount);
+      return `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')}`;
+    }
+    function readOwnerBrand() {
+      try {
+        const raw = localStorage.getItem(SHARED_BRAND_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+
+    function createInitialState() {
+      const saved = readOwnerBrand();
+      return {
+        mode: 'light', lang: 'en', size: 'md', screen: 'onboarding',
+        joinMode: 'qr', showWorkDetails: false,
+        nameInput: 'Nimal Jayasinghe', emailInput: 'nimal.j@gmail.com', phoneInput: '77 201 3341', otpCode: '',
+        companyName: (saved && saved.companyName) || 'Saman Hardware & Builders',
+        companyCode: (saved && saved.companyCode) || 'SAMAN-4064',
+        companySub: (saved && saved.companySub) || 'Hardware · Gampaha',
+        brandColor: (saved && saved.primaryColor) || '#0B57D0',
+        companyLogo: (saved && saved.logoDataUrl) || '',
+        loginIdentifier: '077 201 3341', resolveScenario: 'single', resolvedTenant: null, loginMethod: 'pin',
+        // Existing Domex HRMain state
+        checkInTime: '08:28 AM', checkOutTime: null, checkInOffline: false, offlinePending: 1,
+        rosterExpanded: false, selectedDay: 30,
+        leaveTab: 'all',
+        leaveList: [
+          { id: 1, type: 'Annual Leave', dates: '05 Jan – 06 Jan 2027', days: '2 Days', reason: 'Family trip to Kandy', status: 'pending' },
+          { id: 2, type: 'Casual Leave', dates: '26 Dec 2026', days: '1 Day', reason: 'Personal bank errand', status: 'approved' },
+          { id: 3, type: 'Medical Leave', dates: '11 Dec 2026', days: '1 Day', reason: 'Dental appointment & rest', status: 'approved' },
+          { id: 4, type: 'Short Leave', dates: '04 Dec 2026 (03:30 PM)', days: '1.5 Hrs', reason: 'School pick-up', status: 'rejected' },
+        ],
+        attMonthIdx: 0,
+        drawerOpen: false,
+        unreadNotifs: 2,
+        // Existing Domex Drawer Screens state
+        teamMember: 'all',
+        teamTab: 'leaves',
+        teamLeaves: [
+          { id: 'tl1', member: 'Kasun Perera', epf: '#4088', type: 'Annual Leave', dates: '06 Jan – 07 Jan 2027', days: '2 Days', reason: 'Family wedding in Galle', status: 'pending' },
+          { id: 'tl2', member: 'Dilini Fernando', epf: '#4091', type: 'Medical Leave', dates: '31 Dec 2026', days: '1 Day', reason: 'Clinic follow-up visit', status: 'pending' },
+          { id: 'tl3', member: 'Tharindu Silva', epf: '#4105', type: 'Casual Leave', dates: '23 Dec 2026', days: '1 Day', reason: 'Personal errand', status: 'approved' },
+        ],
+        teamRemotes: [
+          { id: 'tr1', member: 'Tharindu Silva', epf: '#4105', punch: 'Check IN', time: '08:34 AM · Today', branch: 'Kandy Site', dist: '2.1 km', note: 'Client site delivery handover', status: 'pending' },
+          { id: 'tr2', member: 'Dilini Fernando', epf: '#4091', punch: 'Check IN', time: '08:41 AM · Today', branch: 'Colombo Hub', dist: '840 m', note: 'QR fallback · Warehouse gate', status: 'pending' },
+        ],
+        orgTab: 'team',
+        orgDept: 'All',
+        orgSearch: '',
+        slipYear: '2026',
+        allowTab: 'all',
+        allowItems: [
+          { id: 'a1', kind: 'allowance', title: 'Transport Allowance', amount: '15,000.00', date: '25 Dec 2026', processed: true },
+          { id: 'a2', kind: 'allowance', title: 'Meal & Attendance Bonus', amount: '12,500.00', date: '25 Dec 2026', processed: true },
+          { id: 'a3', kind: 'deduction', title: 'EPF Employee Contribution (8%)', amount: '10,000.00', date: '25 Dec 2026', processed: true },
+          { id: 'a4', kind: 'allowance', title: 'Overtime Payout (6.5 hrs)', amount: '6,850.00', date: '29 Dec 2026', processed: false },
+          { id: 'a5', kind: 'deduction', title: 'Late Attendance Deduction', amount: '1,250.00', date: '28 Dec 2026', processed: false },
+        ],
+        debtTab: 'all',
+        debtItems: [
+          { id: 'd1', kind: 'loan', title: 'Staff Festival Advance', amount: '45,000.00', date: '10 Dec 2026', note: 'Installment 1 / 6 · LKR 7,500/mo', collected: false },
+          { id: 'd2', kind: 'debt', title: 'Mid-Month Salary Advance', amount: '15,000.00', date: '15 Nov 2026', note: 'Settled via Nov Payroll', collected: true },
+          { id: 'd3', kind: 'loan', title: 'Laptop Purchase Loan', amount: '120,000.00', date: '01 Jun 2026', note: 'Installment 7 / 12 · LKR 10,000/mo', collected: false },
+          { id: 'd4', kind: 'debt', title: 'Fuel Card Overuse Recovery', amount: '4,200.00', date: '20 Oct 2026', note: 'Settled via Oct Payroll', collected: true },
+        ],
+        todoTab: 'remote',
+        todoStatus: 'pending',
+        todoItems: [
+          { id: 'td1', cat: 'remote', employee: 'Tharindu Silva', epf: '#4105', title: 'Remote Check IN', time: '08:34 AM · 30 Dec', branch: 'Kandy Site', dist: '2.1 km', note: 'Client site delivery handover', status: 'pending' },
+          { id: 'td2', cat: 'remote', employee: 'Dilini Fernando', epf: '#4091', title: 'Remote Check IN (QR Fallback)', time: '08:41 AM · 30 Dec', branch: 'Colombo Hub', dist: '840 m', note: 'Warehouse gate scanner offline', status: 'pending' },
+          { id: 'td3', cat: 'remote', employee: 'Kasun Perera', epf: '#4088', title: 'Remote Check OUT', time: '06:15 PM · 29 Dec', branch: 'Head Office', dist: '420 m', note: 'Bank deposit run', status: 'approved' },
+          { id: 'td4', cat: 'others', employee: 'Kasun Perera', epf: '#4088', title: 'Annual Leave Request (2 Days)', time: '06 Jan – 07 Jan 2027', branch: 'Operations', dist: '', note: 'Family wedding in Galle', status: 'pending' },
+          { id: 'td5', cat: 'others', employee: 'Dilini Fernando', epf: '#4091', title: 'OT Pre-Approval (3 hrs)', time: '30 Dec · 05:30–08:30 PM', branch: 'Colombo Hub', dist: '', note: 'Year-end stock audit', status: 'pending' },
+          { id: 'td6', cat: 'others', employee: 'Tharindu Silva', epf: '#4105', title: 'Shift Swap Request', time: '27 Dec 2026', branch: 'Kandy Site', dist: '', note: 'No backup coverage available', status: 'rejected' },
+        ],
+      };
+    }
+
+    let state = createInitialState(), toastTimer = null;
+    function t(k) { return (COPY[state.lang] && COPY[state.lang][k]) || COPY.en[k] || k; }
+    function initials(name) { return (name || 'U').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase(); }
+    function showToast(msg) {
+      const el = document.getElementById('app-toast');
+      el.innerHTML = `<div class="px-3.5 py-2 rounded-2xl bg-slate-900/95 text-white text-[11.5px] font-semibold shadow-lg flex items-center gap-2">${iconSvg('check_circle', 14, 'text-emerald-400')}<span>${msg}</span></div>`;
+      el.classList.remove('opacity-0', '-translate-y-2'); el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.classList.add('opacity-0', '-translate-y-2'); el.classList.remove('opacity-100', 'translate-y-0'); }, 2200);
+    }
+    function openModal(title, bodyHtml) {
+      const modal = document.getElementById('app-modal');
+      modal.innerHTML = `<div class="w-full rounded-[28px] solid-tile p-4 shadow-2xl screen-enter"><div class="w-9 h-1 rounded-full bg-slate-300 mx-auto mb-3"></div><div class="flex items-center justify-between gap-2 mb-3"><h3 class="text-[15px] font-bold text-t1">${title}</h3><button type="button" data-action="close-modal" class="w-7 h-7 rounded-full bg-subtle flex items-center justify-center text-t2">${iconSvg('close', 14)}</button></div>${bodyHtml}</div>`;
+      modal.classList.remove('hidden'); modal.onclick = (ev) => { if (ev.target === modal) closeModal(); };
+    }
+    function closeModal() { document.getElementById('app-modal').classList.add('hidden'); }
+    function renderLangPills() {
+      const langs = [{ c: 'si', l: 'සිංහල' }, { c: 'ta', l: 'தமிழ்' }, { c: 'en', l: 'English' }];
+      return `<div class="glass-tile rounded-full p-0.5 grid grid-cols-3 gap-0.5">${langs.map(x => `<button type="button" data-action="set-lang" data-lang="${x.c}" class="press-scale py-1.5 rounded-full text-[11.5px] font-bold ${state.lang === x.c ? 'bg-brand text-white shadow-xs' : 'text-t2'}">${x.l}</button>`).join('')}</div>`;
+    }
+    function stepDots(n) {
+      return `<div class="flex items-center gap-1">${[1, 2, 3].map(i => `<span class="h-1.5 rounded-full ${i <= n ? 'w-6 bg-sec' : 'w-3.5 bg-subtle'}"></span>`).join('')}<span class="text-[11px] font-bold text-t2 ml-1">${n}/3</span></div>`;
+    }
+
+    // ==================== 01. SHARED START PAGE (IDENTICAL FOR OWNER & STAFF) ====================
+    function renderOnboarding() {
+      return `
+        <div class="screen-enter min-h-full px-5 pt-1.5 pb-6 flex flex-col justify-between gap-4">
+          <div class="space-y-3.5">
+            ${renderLangPills()}
+            <div class="flex items-center justify-between pt-0.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-[12px] bg-brand text-white flex items-center justify-center shadow-md">${iconSvg('building', 19)}</div>
+                <div>
+                  <p class="text-[16px] font-extrabold tracking-tight text-t1 leading-tight">DigiTally HR</p>
+                  <p class="text-[11px] text-t2">${t('tagline')}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full badge-trial text-[10px] font-bold tracking-wide">${t('startBadge')}</span>
+            </div>
+
+            <div class="relative overflow-hidden rounded-[22px] p-4 glass-tile">
+              <div class="pointer-events-none absolute -top-8 -right-8 w-28 h-28 rounded-full opacity-20 blur-2xl bg-brand"></div>
+              <h1 class="text-[22px] leading-[1.2] font-bold tracking-tight text-t1 mb-1.5">${t('heroTitle')}</h1>
+              <p class="text-[12.5px] leading-relaxed text-t2">${t('heroSub')}</p>
+            </div>
+
+            <div class="space-y-2">
+              <div class="glass-tile rounded-[16px] p-3 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-brand-tint flex items-center justify-center shrink-0">${iconSvg('qr', 17)}</div>
+                <div class="min-w-0"><p class="text-[13px] font-semibold text-t1 leading-tight">${t('f1T')}</p><p class="text-[11px] text-t2 truncate">${t('f1S')}</p></div>
+              </div>
+              <div class="glass-tile rounded-[16px] p-3 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-sec-tint flex items-center justify-center shrink-0">${iconSvg('users', 17)}</div>
+                <div class="min-w-0"><p class="text-[13px] font-semibold text-t1 leading-tight">${t('f2T')}</p><p class="text-[11px] text-t2 truncate">${t('f2S')}</p></div>
+              </div>
+              <div class="glass-tile rounded-[16px] p-3 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl badge-ok flex items-center justify-center shrink-0">${iconSvg('phone', 17)}</div>
+                <div class="min-w-0"><p class="text-[13px] font-semibold text-t1 leading-tight">${t('f3T')}</p><p class="text-[11px] text-t2 truncate">${t('f3S')}</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button type="button" data-action="open-owner-flow" class="press-scale w-full h-[48px] px-4 rounded-[14px] bg-brand text-white font-semibold text-[14px] shadow-md flex items-center justify-center gap-2">
+              ${iconSvg('building', 17)}<span class="truncate">${t('regOwnerBtn')}</span>
+            </button>
+            <button type="button" data-action="nav" data-screen="join_company" class="press-scale w-full h-[46px] px-4 rounded-[14px] solid-tile text-sec font-semibold text-[13.5px] flex items-center justify-center gap-2">
+              ${iconSvg('scan', 17)}<span class="truncate">${t('joinEmpBtn')}</span>
+            </button>
+            <p class="text-center text-[12px] text-t2 pt-0.5">${t('alreadyAccount')} <button type="button" data-action="nav" data-screen="login" class="font-bold text-brand ml-1">${t('signIn')}</button></p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 02. JOIN WORKPLACE (STAFF PAGE 2 WITH STEP-BY-STEP GUIDE) ====================
+    function renderJoinCompany() {
+      return `
+        <div class="screen-enter px-5 pt-1.5 pb-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <button type="button" data-action="nav" data-screen="onboarding" class="press-scale w-9 h-9 rounded-full glass-tile flex items-center justify-center text-t1">${iconSvg('back', 17)}</button>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-sec-tint text-[9.5px] font-bold">STAFF</span>
+              ${stepDots(1)}
+            </div>
+          </div>
+          <div>
+            <h1 class="text-[20px] font-bold text-t1 leading-tight">${t('joinTitle')}</h1>
+            <p class="text-[12px] text-t2 mt-0.5">${t('joinSub')}</p>
+          </div>
+
+          <!-- Staff Step-by-Step Mini Guide (moved from Start Page) -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <div class="solid-tile rounded-[12px] px-2 py-2 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-sec text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">1</span>
+              <span class="text-[10.5px] font-bold text-t1 truncate">${t('empS1')}</span>
+            </div>
+            <div class="glass-tile rounded-[12px] px-2 py-2 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-sec-tint text-[10px] font-extrabold flex items-center justify-center shrink-0">2</span>
+              <span class="text-[10.5px] font-semibold text-t2 truncate">${t('empS2')}</span>
+            </div>
+            <div class="glass-tile rounded-[12px] px-2 py-2 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full badge-ok text-[10px] font-extrabold flex items-center justify-center shrink-0">3</span>
+              <span class="text-[10.5px] font-semibold text-t2 truncate">${t('empS3')}</span>
+            </div>
+          </div>
+
+          <div class="glass-tile rounded-full p-0.5 grid grid-cols-2 gap-1">
+            <button type="button" data-action="set-join-mode" data-mode="qr" class="press-scale py-1.5 rounded-full text-[12px] font-bold ${state.joinMode === 'qr' ? 'bg-sec text-white shadow-xs' : 'text-t2'}">${t('tabQr')}</button>
+            <button type="button" data-action="set-join-mode" data-mode="code" class="press-scale py-1.5 rounded-full text-[12px] font-bold ${state.joinMode === 'code' ? 'bg-sec text-white shadow-xs' : 'text-t2'}">${t('tabCode')}</button>
+          </div>
+
+          ${state.joinMode === 'qr' ? `
+            <button type="button" data-action="confirm-company-sheet" class="press-scale w-full glass-tile rounded-[22px] p-6 text-center space-y-2.5">
+              <div class="w-14 h-14 rounded-2xl bg-sec text-white flex items-center justify-center mx-auto shadow-md">${iconSvg('scan', 26)}</div>
+              <p class="text-[14.5px] font-bold text-t1">${t('tabQr')}</p>
+              <p class="text-[11.5px] text-t2">${t('scanHint')}</p>
+              <span class="inline-block px-3 py-1 rounded-full bg-sec-tint text-[11px] font-bold">Tap to Scan Shop QR</span>
+            </button>
+          ` : `
+            <div class="glass-tile rounded-[20px] p-4 space-y-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-t2 mb-1">${t('codeLbl')}</label>
+                <input id="inp-invite-code" type="text" value="${state.companyCode}" class="w-full h-[46px] px-4 rounded-[12px] solid-tile font-mono text-[17px] font-bold text-center tracking-widest text-t1 outline-none" />
+              </div>
+              <button type="button" data-action="confirm-company-sheet" class="press-scale w-full h-[46px] rounded-[13px] bg-sec text-white font-semibold text-[14px] shadow-md">${t('verifyCompBtn')}</button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // ==================== 03. EMPLOYEE REGISTER ====================
+    function renderEmpRegister() {
+      return `
+        <div class="screen-enter px-5 pt-1.5 pb-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <button type="button" data-action="nav" data-screen="join_company" class="press-scale w-9 h-9 rounded-full glass-tile flex items-center justify-center text-t1">${iconSvg('back', 17)}</button>
+            ${stepDots(2)}
+          </div>
+
+          <!-- Verified Business Pill -->
+          <div class="solid-tile rounded-[16px] p-2.5 flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-brand text-white text-xs font-bold flex items-center justify-center shrink-0">${initials(state.companyName)}</div>
+            <div class="min-w-0 flex-1">
+              <p class="text-[12.5px] font-bold text-t1 truncate">${state.companyName}</p>
+              <p class="text-[10.5px] text-t2 truncate">${state.companySub} · #${state.companyCode}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full badge-ok text-[9.5px] font-bold shrink-0">Verified</span>
+          </div>
+
+          <div>
+            <h1 class="text-[20px] font-bold text-t1 leading-tight">${t('regTitle')}</h1>
+          </div>
+
+          <div class="glass-tile rounded-[20px] p-3.5 space-y-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">${t('fullNameLbl')}</label>
+              <div class="flex items-center h-[41px] px-3 rounded-[12px] solid-tile gap-2">${iconSvg('user', 14, 'text-t3')}<input id="emp-name" type="text" value="${state.nameInput}" class="w-full bg-transparent text-[13.5px] font-medium text-t1 outline-none" /></div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">${t('mobileLbl')}</label>
+              <div class="flex items-center h-[41px] rounded-[12px] solid-tile overflow-hidden">
+                <span class="px-2.5 font-mono font-bold text-[12.5px] text-t1 border-r border-sep">+94</span>
+                <input id="emp-phone" type="tel" value="${state.phoneInput}" class="w-full bg-transparent px-3 text-[13.5px] font-medium text-t1 tabular-nums outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">${t('emailLbl')}</label>
+              <div class="flex items-center h-[41px] px-3 rounded-[12px] solid-tile gap-2">${iconSvg('mail', 14, 'text-t3')}<input id="emp-email" type="email" value="${state.emailInput}" class="w-full bg-transparent text-[13.5px] font-medium text-t1 outline-none" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10.5px] font-semibold text-t2 mb-1">Password</label>
+                <input type="password" value="Emp@1234" class="w-full h-[40px] px-3 rounded-[11px] solid-tile text-[13px] text-t1 outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-semibold text-t2 mb-1">${t('confirmPassLbl')}</label>
+                <input type="password" value="Emp@1234" class="w-full h-[40px] px-3 rounded-[11px] solid-tile text-[13px] text-t1 outline-none" />
+              </div>
+            </div>
+
+            <!-- Collapsible Optional Work Details -->
+            <button type="button" data-action="toggle-work-details" class="w-full py-2 px-3 rounded-xl bg-subtle flex items-center justify-between text-[11.5px] font-semibold text-t2">
+              <span>${t('workDetailsToggle')}</span>
+              <span class="transition-transform ${state.showWorkDetails ? 'rotate-180' : ''}">${iconSvg('chevron_down', 14)}</span>
+            </button>
+            ${state.showWorkDetails ? `
+              <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+                <input type="text" placeholder="EPF #" class="h-[38px] px-2.5 rounded-xl solid-tile text-[12px] text-t1 outline-none" />
+                <input type="text" placeholder="Dept" class="h-[38px] px-2.5 rounded-xl solid-tile text-[12px] text-t1 outline-none" />
+                <input type="text" placeholder="Role" class="h-[38px] px-2.5 rounded-xl solid-tile text-[12px] text-t1 outline-none" />
+              </div>
+            ` : ''}
+          </div>
+
+          <button type="button" data-action="submit-emp-reg" class="press-scale w-full h-[46px] rounded-[13px] bg-sec text-white font-semibold text-[14px] shadow-md">${t('createEmpBtn')}</button>
+        </div>
+      `;
+    }
+
+    // ==================== 04. OTP VERIFY ====================
+    function renderOtp() {
+      return `
+        <div class="screen-enter px-5 pt-1.5 pb-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" data-action="nav" data-screen="emp_register" class="press-scale w-9 h-9 rounded-full glass-tile flex items-center justify-center text-t1">${iconSvg('back', 17)}</button>
+            ${stepDots(3)}
+          </div>
+          <div>
+            <h1 class="text-[21px] font-bold text-t1">${t('otpTitle')}</h1>
+            <p class="text-[12px] text-t2 mt-0.5">${t('otpSub')}</p>
+          </div>
+          <div class="glass-tile rounded-[20px] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-t2">6-Digit SMS Code</span>
+              <button type="button" data-action="autofill-otp" class="text-[11px] font-bold text-sec">${t('autofill')}</button>
+            </div>
+            <input id="otp-input" type="text" maxlength="6" value="${state.otpCode}" placeholder="• • • • • •" class="w-full h-[48px] px-4 rounded-[12px] solid-tile text-center font-mono text-[20px] font-bold tracking-[0.35em] text-t1 outline-none" />
+            <button type="button" data-action="verify-otp" class="press-scale w-full h-[46px] rounded-[13px] bg-sec text-white font-semibold text-[14px] shadow-md">${t('verifyBtn')}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 05. PENDING APPROVAL ====================
+    function renderPendingApproval() {
+      return `
+        <div class="screen-enter min-h-full px-5 pt-2 pb-6 flex flex-col justify-between gap-4">
+          <div class="space-y-4">
+            <div class="text-center space-y-2 pt-4">
+              <div class="w-12 h-12 rounded-2xl badge-warn flex items-center justify-center mx-auto">${iconSvg('clock', 24)}</div>
+              <h1 class="text-[20px] font-bold text-t1">${t('waitTitle')}</h1>
+              <p class="text-[12px] text-t2 leading-relaxed max-w-[290px] mx-auto">${t('waitSub')}</p>
+            </div>
+            <div class="glass-tile rounded-[20px] p-4 space-y-2.5">
+              <div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full badge-ok flex items-center justify-center">${iconSvg('check', 13)}</span><span class="text-[12.5px] font-semibold text-t1">${state.companyName} Found</span></div>
+              <div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full badge-ok flex items-center justify-center">${iconSvg('check', 13)}</span><span class="text-[12.5px] font-semibold text-t1">Phone Number Verified</span></div>
+              <div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full badge-warn flex items-center justify-center">${iconSvg('clock', 13)}</span><span class="text-[12.5px] font-semibold text-t1">Waiting for Owner Approval</span></div>
+            </div>
+          </div>
+          <button type="button" data-action="nav" data-screen="hr_home" class="press-scale w-full h-[48px] rounded-[14px] bg-sec text-white font-semibold text-[13.5px] shadow-md">${t('simApprove')}</button>
+        </div>
+      `;
+    }
+
+    // ==================== 06. SIMPLE SIGN IN ====================
+    function renderLogin() {
+      return `
+        <div class="screen-enter px-5 pt-1.5 pb-6 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <button type="button" data-action="nav" data-screen="onboarding" class="press-scale w-9 h-9 rounded-full glass-tile flex items-center justify-center text-t1">${iconSvg('back', 17)}</button>
+            <div class="w-9"></div>
+          </div>
+
+          <div>
+            <h1 class="text-[22px] font-bold tracking-tight text-t1">${t('loginTitle')}</h1>
+            <p class="text-[12px] text-t2 mt-0.5 leading-relaxed">${t('loginSub')}</p>
+          </div>
+
+          <div class="glass-tile rounded-[20px] p-4 space-y-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">${t('idLbl')}</label>
+              <div class="flex items-center h-[44px] px-3 rounded-[12px] solid-tile gap-2">
+                ${iconSvg('search', 15, 'text-t3')}
+                <input id="inp-login-id" type="text" value="${state.loginIdentifier}" placeholder="077 201 3341 or email" class="w-full bg-transparent text-[13.5px] font-medium text-t1 outline-none" />
+              </div>
+            </div>
+
+            ${!state.resolvedTenant ? `
+              <button type="button" data-action="resolve-tenant" class="press-scale w-full h-[46px] rounded-[13px] bg-sec text-white font-semibold text-[14px] shadow-md flex items-center justify-center gap-1.5">
+                <span>${t('continueBtn')}</span>${iconSvg('arrow_right', 16)}
+              </button>
+            ` : `
+              <div class="solid-tile rounded-[14px] p-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-xl bg-brand text-white text-xs font-bold flex items-center justify-center shrink-0">${initials(state.resolvedTenant.name)}</div>
+                  <div class="min-w-0">
+                    <p class="text-[12.5px] font-bold text-t1 truncate">${state.resolvedTenant.name}</p>
+                    <p class="text-[10.5px] text-t2 truncate">${state.resolvedTenant.sub}</p>
+                  </div>
+                </div>
+                <button type="button" data-action="clear-resolved" class="text-[11px] font-bold text-sec shrink-0">Change</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-subtle">
+                <button type="button" data-action="set-login-method" data-val="pin" class="py-1.5 rounded-lg text-[11px] font-bold ${state.loginMethod === 'pin' ? 'solid-tile text-t1' : 'text-t2'}">SMS Code</button>
+                <button type="button" data-action="set-login-method" data-val="password" class="py-1.5 rounded-lg text-[11px] font-bold ${state.loginMethod === 'password' ? 'solid-tile text-t1' : 'text-t2'}">Password</button>
+              </div>
+
+              ${state.loginMethod === 'pin' ? `
+                <div>
+                  <label class="block text-[11px] font-semibold text-t2 mb-1">6-Digit SMS Code</label>
+                  <input type="text" maxlength="6" value="482910" class="w-full h-[42px] px-3 rounded-[12px] solid-tile font-mono text-center text-[15px] font-bold tracking-[0.3em] text-t1 outline-none" />
+                </div>
+              ` : `
+                <div>
+                  <div class="flex items-center justify-between mb-1"><label class="text-[11px] font-semibold text-t2">Password</label><button type="button" data-action="nav" data-screen="forgot_password" class="text-[11px] font-bold text-sec">${t('forgotLink')}</button></div>
+                  <div class="flex items-center h-[42px] px-3 rounded-[12px] solid-tile gap-2">${iconSvg('lock', 14, 'text-t3')}<input type="password" value="Emp@1234" class="w-full bg-transparent text-[13.5px] text-t1 outline-none" /></div>
+                </div>
+              `}
+
+              <button type="button" data-action="nav" data-screen="hr_home" class="press-scale w-full h-[46px] rounded-[13px] bg-sec text-white font-semibold text-[14px] shadow-md">${t('signInBtn')}</button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 07. FORGOT PASSWORD ====================
+    function renderForgotPassword() {
+      return `
+        <div class="screen-enter px-5 pt-1.5 pb-6 space-y-4">
+          <button type="button" data-action="nav" data-screen="login" class="press-scale w-9 h-9 rounded-full glass-tile flex items-center justify-center text-t1">${iconSvg('back', 17)}</button>
+          <div><h1 class="text-[21px] font-bold text-t1">${t('forgotTitle')}</h1><p class="text-[12px] text-t2 mt-0.5">${t('forgotSub')}</p></div>
+          <div class="glass-tile rounded-[20px] p-4 space-y-3">
+            <div><label class="block text-[11px] font-semibold text-t2 mb-1">${t('idLbl')}</label><input type="text" value="${state.emailInput}" class="w-full h-[42px] px-3 rounded-[12px] solid-tile text-[13.5px] text-t1 outline-none" /></div>
+            <button type="button" data-action="send-reset" class="press-scale w-full h-[46px] rounded-[13px] bg-sec text-white font-semibold text-[14px] shadow-md">${t('sendResetBtn')}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== SHARED HRMAIN TOP BAR (DOMEX PATTERN) ====================
+    function renderHrTopBar(title) {
+      return `
+        <div class="flex items-center justify-between gap-2 px-4 pt-1 pb-2">
+          <button type="button" data-action="open-drawer" class="press-scale w-9 h-9 rounded-xl glass-tile flex items-center justify-center text-t1" aria-label="Menu">${iconSvg('menu', 18)}</button>
+          <div class="text-center min-w-0">
+            <h1 class="text-[16px] font-bold text-t1 leading-tight truncate">${title}</h1>
+            <p class="text-[10px] text-t2 truncate">${state.companyName}</p>
+          </div>
+          <button type="button" data-action="open-notifs" class="press-scale relative w-9 h-9 rounded-xl glass-tile flex items-center justify-center text-t1" aria-label="Notifications">
+            ${iconSvg('bell', 17)}
+            ${state.unreadNotifs > 0 ? `<span class="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-danger text-white text-[9px] font-bold flex items-center justify-center">${state.unreadNotifs}</span>` : ''}
+          </button>
+        </div>
+      `;
+    }
+
+    // ==================== 08. HRHOME (DOMEX mobile_home.dart + mobile_summary_dashboard.dart) ====================
+    const ROSTER_META = {
+      25: { dow: 'Fri', shift: 'Public Holiday · Christmas', status: 'Holiday', dot: 'bg-brand' },
+      26: { dow: 'Sat', shift: 'Annual Leave (Approved)', status: 'Leave', dot: 'bg-amber-500' },
+      27: { dow: 'Sun', shift: 'Weekly Off Day', status: 'Off Day', dot: 'bg-slate-400' },
+      28: { dow: 'Mon', shift: 'Morning Shift · 08:30 – 17:30', status: 'Late (08:47 AM)', dot: 'bg-amber-500' },
+      29: { dow: 'Tue', shift: 'Morning Shift · 08:30 – 17:30', status: 'Present · 9h 11m', dot: 'bg-sec' },
+      30: { dow: 'Wed', shift: 'Morning Shift · 08:30 – 17:30', status: 'Today · Active Shift', dot: 'bg-sec' },
+      31: { dow: 'Thu', shift: 'Morning Shift · 08:30 – 17:30', status: 'Scheduled', dot: 'bg-brand' },
+    };
+
+    function getDayMeta(d) {
+      if (ROSTER_META[d]) return ROSTER_META[d];
+      const w = (d + 1) % 7;
+      if (w === 0) return { dow: 'Sun', shift: 'Weekly Off Day', status: 'Off Day', dot: 'bg-slate-400' };
+      if (d === 11) return { dow: 'Fri', shift: 'Medical Leave (Approved)', status: 'Leave', dot: 'bg-amber-500' };
+      if (d === 16) return { dow: 'Wed', shift: 'Morning Shift · 08:30 – 17:30', status: 'Absent', dot: 'bg-danger' };
+      return { dow: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w], shift: 'Morning Shift · 08:30 – 17:30', status: d < 30 ? 'Present · 9h 05m' : 'Scheduled', dot: 'bg-sec' };
+    }
+
+    function renderHrHome() {
+      const checkedIn = !!state.checkInTime;
+      const checkedOut = !!state.checkOutTime;
+      const punctualityBadge = checkedOut ? { cls: 'badge-info', text: 'Completed' }
+        : checkedIn ? { cls: 'badge-ok', text: 'On Time' }
+        : { cls: 'badge-warn', text: 'Not Punched' };
+      const progressPct = checkedOut ? 100 : checkedIn ? 34 : 0;
+      const activeSegments = Math.round((progressPct / 100) * 12);
+      const selMeta = getDayMeta(state.selectedDay);
+
+      const weekDays = [
+        { d: 28, l: 'M' }, { d: 29, l: 'T' }, { d: 30, l: 'W' },
+        { d: 31, l: 'T' }, { d: 1, l: 'F' }, { d: 2, l: 'S' }, { d: 3, l: 'S' }
+      ];
+
+      return `
+        <div class="screen-enter pb-5 space-y-3">
+          <!-- Curved Bottom Hero Banner (Domex mobile_home.dart geometry in Teal/Blue palette) -->
+          <div class="relative">
+            <div class="hero-gradient rounded-b-[28px] px-4 pt-1.5 pb-14 text-white">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <button type="button" data-action="open-drawer" class="press-scale w-9 h-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center text-white" aria-label="Menu">${iconSvg('menu', 18)}</button>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-action="sync-offline" class="press-scale h-8 px-2.5 rounded-full ${state.offlinePending > 0 ? 'bg-amber-400/95 text-slate-950' : 'bg-white/15 text-white'} text-[10.5px] font-bold flex items-center gap-1">
+                    ${iconSvg('refresh', 12)}
+                    <span>${state.offlinePending > 0 ? `${state.offlinePending} Sync` : 'Synced'}</span>
+                  </button>
+                  <button type="button" data-action="open-notifs" class="press-scale relative w-9 h-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center text-white" aria-label="Notifications">
+                    ${iconSvg('bell', 17)}
+                    ${state.unreadNotifs > 0 ? `<span class="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-danger text-white text-[9px] font-bold flex items-center justify-center">${state.unreadNotifs}</span>` : ''}
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 px-0.5">
+                <div class="min-w-0">
+                  <p class="text-[11px] text-white/80 font-medium">${t('welcomeBack')}</p>
+                  <h1 class="text-[18px] font-extrabold tracking-tight leading-tight truncate">${state.nameInput}</h1>
+                  <p class="text-[10.5px] text-white/80 truncate mt-0.5">${state.companyName} · EPF #4082</p>
+                </div>
+                ${state.companyLogo
+                  ? `<div class="w-11 h-11 rounded-2xl bg-white p-0.5 shadow-sm overflow-hidden shrink-0"><img src="${state.companyLogo}" alt="${state.companyName}" class="w-full h-full object-cover rounded-[13px]" /></div>`
+                  : `<div class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-[13px] font-extrabold shrink-0">${initials(state.nameInput)}</div>`}
+              </div>
+            </div>
+
+            <!-- Overlapping GlassBox Live Clock + Check IN / Check OUT Card -->
+            <div class="px-4 -mt-11">
+              <div class="glass-tile rounded-[22px] p-3.5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-[10.5px] font-semibold text-t2">Wed, 30 Dec 2026</p>
+                    <p class="text-[22px] font-extrabold tracking-tight text-t1 tabular-nums leading-tight">09:41 <span class="text-[12px] font-bold text-t2">AM</span></p>
+                  </div>
+                  <div class="text-right">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sec-tint text-[10px] font-bold">${iconSvg('map_pin', 11)}Head Office</span>
+                    <p class="text-[10px] text-t3 mt-0.5 tabular-nums">GPS 18m · Verified</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" data-action="punch-in" class="press-scale h-[44px] rounded-[13px] ${checkedIn && !checkedOut ? 'bg-sec-tint font-bold' : 'bg-sec text-white font-bold shadow-sm'} text-[13px] flex items-center justify-center gap-1.5">
+                    ${iconSvg('scan', 15)}
+                    <span>${t('checkIn')}</span>
+                  </button>
+                  <button type="button" data-action="punch-out" class="press-scale h-[44px] rounded-[13px] ${checkedIn && !checkedOut ? 'bg-danger text-white font-bold shadow-sm' : 'bg-subtle text-t2 font-semibold'} text-[13px] flex items-center justify-center gap-1.5">
+                    ${iconSvg('logout', 15)}
+                    <span>${t('checkOut')}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MobileSummaryDashboard Cards (Exact Domex 3-card stack) -->
+          <div class="px-4 space-y-3">
+            <!-- 1. Today's Status Card -->
+            <div class="solid-tile rounded-[20px] p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-[13px] font-bold text-t1 leading-tight">${t('todayStatus')}</p>
+                  <p class="text-[10.5px] text-t2">Shift: 08:30 AM – 05:30 PM</p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full ${punctualityBadge.cls} text-[10px] font-bold">${punctualityBadge.text}</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div class="rounded-[14px] bg-subtle p-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-wide text-t3">Check In</span>
+                    ${state.checkInOffline ? `<span class="px-1.5 py-0.5 rounded-md badge-warn text-[8.5px] font-bold">Offline</span>` : `<span class="w-1.5 h-1.5 rounded-full ${checkedIn ? 'bg-sec' : 'bg-slate-400'}"></span>`}
+                  </div>
+                  <p class="text-[15px] font-extrabold text-t1 tabular-nums mt-0.5">${state.checkInTime || '--:--'}</p>
+                  <p class="text-[9.5px] text-t3 truncate">${checkedIn ? 'GPS · Verified' : 'Tap Check IN above'}</p>
+                </div>
+                <div class="rounded-[14px] bg-subtle p-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-wide text-t3">Check Out</span>
+                    <span class="w-1.5 h-1.5 rounded-full ${checkedOut ? 'bg-brand' : 'bg-slate-400'}"></span>
+                  </div>
+                  <p class="text-[15px] font-extrabold text-t1 tabular-nums mt-0.5">${state.checkOutTime || '--:--'}</p>
+                  <p class="text-[9.5px] text-t3 truncate">${checkedOut ? 'Shift Completed' : 'Pending checkout'}</p>
+                </div>
+              </div>
+
+              <!-- Segmented Shift Timeline Bar -->
+              <div class="space-y-1">
+                <div class="grid grid-cols-12 gap-1">
+                  ${Array.from({ length: 12 }, (_, idx) => `<span class="h-1.5 rounded-full ${idx < activeSegments ? 'bg-sec' : 'bg-subtle'}"></span>`).join('')}
+                </div>
+                <div class="flex items-center justify-between text-[10px] font-semibold text-t2 tabular-nums">
+                  <span>08:30 AM</span>
+                  <span class="text-sec font-bold">${checkedOut ? 'Shift Complete · 9h 04m' : checkedIn ? '7h 49m remaining' : 'Shift starts 08:30 AM'}</span>
+                  <span>05:30 PM</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Monthly Summary Card -->
+            <div class="solid-tile rounded-[20px] p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <p class="text-[13px] font-bold text-t1">${t('monthlySummary')}</p>
+                <span class="text-[10.5px] font-semibold text-t2">Dec 2026</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="rounded-[14px] bg-sec-tint p-2.5 text-center">
+                  <p class="text-[18px] font-extrabold tabular-nums leading-tight">21</p>
+                  <p class="text-[10px] font-bold opacity-85 mt-0.5">Present</p>
+                </div>
+                <div class="rounded-[14px] badge-err p-2.5 text-center">
+                  <p class="text-[18px] font-extrabold tabular-nums leading-tight">1</p>
+                  <p class="text-[10px] font-bold opacity-85 mt-0.5">Absent</p>
+                </div>
+                <div class="rounded-[14px] bg-brand-tint p-2.5 text-center">
+                  <p class="text-[18px] font-extrabold tabular-nums leading-tight">14</p>
+                  <p class="text-[10px] font-bold opacity-85 mt-0.5">Leave Left</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-0.5 text-[11px] font-semibold text-t2">
+                <span class="inline-flex items-center gap-1">${iconSvg('clock', 12, 'text-sec')}OT Hours: <strong class="text-t1 tabular-nums">6.5h</strong></span>
+                <span class="inline-flex items-center gap-1">${iconSvg('umbrella', 12, 'text-brand')}Short Leave: <strong class="text-t1 tabular-nums">1 / 2</strong></span>
+              </div>
+            </div>
+
+            <!-- 3. Expandable Roster Card (Week ↔ Full Month) -->
+            <div class="solid-tile rounded-[20px] p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  ${iconSvg('calendar', 14, 'text-sec')}
+                  <p class="text-[13px] font-bold text-t1">${t('workRoster')}</p>
+                </div>
+                <button type="button" data-action="toggle-roster" class="press-scale px-2.5 py-1 rounded-full bg-subtle text-[10.5px] font-bold text-sec flex items-center gap-1">
+                  <span>${state.rosterExpanded ? 'Week View' : 'Full Month'}</span>
+                  <span class="transition-transform ${state.rosterExpanded ? 'rotate-180' : ''}">${iconSvg('chevron_down', 12)}</span>
+                </button>
+              </div>
+
+              ${!state.rosterExpanded ? `
+                <div class="grid grid-cols-7 gap-1">
+                  ${weekDays.map(w => {
+                    const meta = getDayMeta(w.d);
+                    const isSel = state.selectedDay === w.d;
+                    return `<button type="button" data-action="select-day" data-day="${w.d}" class="press-scale py-2 rounded-[12px] flex flex-col items-center gap-1 ${isSel ? 'bg-sec text-white shadow-xs' : 'bg-subtle text-t1'}">
+                      <span class="text-[9.5px] font-semibold ${isSel ? 'text-white/80' : 'text-t3'}">${w.l}</span>
+                      <span class="text-[12px] font-bold tabular-nums">${w.d}</span>
+                      <span class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-white' : meta.dot}"></span>
+                    </button>`;
+                  }).join('')}
+                </div>
+              ` : `
+                <div class="space-y-1">
+                  <div class="grid grid-cols-7 gap-1 text-center text-[9.5px] font-bold text-t3">
+                    <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+                  </div>
+                  <div class="grid grid-cols-7 gap-1">
+                    <span></span><span></span>
+                    ${Array.from({ length: 31 }, (_, i) => {
+                      const d = i + 1;
+                      const meta = getDayMeta(d);
+                      const isSel = state.selectedDay === d;
+                      return `<button type="button" data-action="select-day" data-day="${d}" class="press-scale h-8 rounded-lg flex flex-col items-center justify-center gap-0.5 ${isSel ? 'bg-sec text-white' : 'bg-subtle text-t1'}">
+                        <span class="text-[11px] font-bold tabular-nums leading-none">${d}</span>
+                        <span class="w-1 h-1 rounded-full ${isSel ? 'bg-white' : meta.dot}"></span>
+                      </button>`;
+                    }).join('')}
+                  </div>
+                </div>
+              `}
+
+              <!-- Roster Day Detail Footer -->
+              <div class="rounded-[13px] bg-subtle px-3 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-[11.5px] font-bold text-t1 truncate">${selMeta.dow}, ${state.selectedDay} Dec · ${selMeta.status}</p>
+                  <p class="text-[10px] text-t2 truncate">${selMeta.shift}</p>
+                </div>
+                <span class="w-2 h-2 rounded-full shrink-0 ${selMeta.dot}"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 09. HRLEAVE (DOMEX mobile_leave.dart) ====================
+    function renderHrLeave() {
+      const quotas = [
+        { name: 'Annual', left: 8, total: 14, pct: 57, bar: 'bg-sec', tint: 'bg-sec-tint' },
+        { name: 'Casual', left: 4, total: 7, pct: 57, bar: 'bg-brand', tint: 'bg-brand-tint' },
+        { name: 'Medical', left: 5, total: 7, pct: 71, bar: 'bg-emerald-500', tint: 'badge-ok' },
+      ];
+      const tabs = [
+        { id: 'all', label: 'All' },
+        { id: 'approved', label: 'Approved' },
+        { id: 'pending', label: 'Pending' },
+        { id: 'rejected', label: 'Rejected' },
+      ];
+      const filtered = state.leaveTab === 'all' ? state.leaveList : state.leaveList.filter(x => x.status === state.leaveTab);
+      const statusPill = (s) => s === 'approved' ? '<span class="px-2 py-0.5 rounded-full badge-ok text-[9.5px] font-bold">Approved</span>'
+        : s === 'pending' ? '<span class="px-2 py-0.5 rounded-full badge-warn text-[9.5px] font-bold">Pending</span>'
+        : '<span class="px-2 py-0.5 rounded-full badge-err text-[9.5px] font-bold">Rejected</span>';
+
+      return `
+        <div class="screen-enter pb-5 space-y-3">
+          ${renderHrTopBar(t('leaveTitle'))}
+
+          <div class="px-4 space-y-3">
+            <!-- _leaveBalanceSummary(): 3 Quota Cards with progress bars -->
+            <div class="grid grid-cols-3 gap-2">
+              ${quotas.map(q => `
+                <div class="solid-tile rounded-[18px] p-2.5 space-y-1.5">
+                  <span class="inline-block px-2 py-0.5 rounded-full ${q.tint} text-[9.5px] font-bold">${q.name}</span>
+                  <p class="text-[18px] font-extrabold text-t1 tabular-nums leading-tight">${q.left}<span class="text-[11px] font-semibold text-t3">/${q.total}</span></p>
+                  <div class="h-1.5 w-full rounded-full bg-subtle overflow-hidden"><div class="h-full rounded-full ${q.bar}" style="width:${q.pct}%"></div></div>
+                  <p class="text-[9.5px] text-t3">Days left</p>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Leave History Header + "+ Leave" CTA -->
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <div>
+                <h2 class="text-[14.5px] font-bold text-t1 leading-tight">${t('leaveHistory')}</h2>
+                <p class="text-[10.5px] text-t2">${filtered.length} request${filtered.length === 1 ? '' : 's'} shown</p>
+              </div>
+              <button type="button" data-action="open-leave-modal" class="press-scale h-9 px-3.5 rounded-full bg-sec text-white text-[12px] font-bold shadow-sm flex items-center gap-1">
+                ${iconSvg('plus', 14)}<span>${t('addLeave').replace('+ ', '')}</span>
+              </button>
+            </div>
+
+            <!-- 4-Tab Filter Bar (All / Approved / Pending / Rejected) -->
+            <div class="glass-tile rounded-full p-1 grid grid-cols-4 gap-0.5">
+              ${tabs.map(tb => `<button type="button" data-action="set-leave-tab" data-tab="${tb.id}" class="press-scale py-1.5 rounded-full text-[11px] font-bold ${state.leaveTab === tb.id ? 'bg-sec text-white shadow-xs' : 'text-t2'}">${tb.label}</button>`).join('')}
+            </div>
+
+            <!-- Leave Cards -->
+            <div class="space-y-2">
+              ${filtered.length ? filtered.map(item => `
+                <div class="solid-tile rounded-[18px] p-3 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-8 h-8 rounded-xl bg-sec-tint flex items-center justify-center shrink-0">${iconSvg('umbrella', 15)}</span>
+                      <div class="min-w-0">
+                        <p class="text-[13px] font-bold text-t1 truncate">${item.type}</p>
+                        <p class="text-[10.5px] text-t2 truncate">${item.dates}</p>
+                      </div>
+                    </div>
+                    ${statusPill(item.status)}
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-1 border-t border-sep text-[11px]">
+                    <span class="text-t2 truncate">${item.reason}</span>
+                    <span class="font-bold text-t1 shrink-0 tabular-nums">${item.days}</span>
+                  </div>
+                </div>
+              `).join('') : `
+                <div class="glass-tile rounded-[18px] p-6 text-center space-y-1">
+                  <p class="text-[13px] font-bold text-t1">No ${state.leaveTab} requests</p>
+                  <p class="text-[11px] text-t2">Tap "+ Leave" to submit a new leave request.</p>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 10. HRATTENDANCE (DOMEX UnifiedMonthAttendanceView) ====================
+    function renderHrAttendance() {
+      const m = ATT_MONTHS[state.attMonthIdx] || ATT_MONTHS[0];
+      return `
+        <div class="screen-enter pb-5 space-y-3">
+          ${renderHrTopBar(t('attTitle'))}
+
+          <div class="px-4 space-y-3">
+            <!-- Month / Year Picker Pill -->
+            <div class="glass-tile rounded-full p-1.5 flex items-center justify-between gap-2">
+              <button type="button" data-action="att-month" data-dir="1" class="press-scale w-8 h-8 rounded-full solid-tile flex items-center justify-center text-t1 ${state.attMonthIdx >= ATT_MONTHS.length - 1 ? 'opacity-40' : ''}">${iconSvg('chevron_left', 16)}</button>
+              <button type="button" data-action="open-month-picker" class="press-scale px-3 py-1 rounded-full flex items-center gap-1.5 text-[13px] font-bold text-t1">
+                ${iconSvg('calendar', 14, 'text-sec')}
+                <span>${m.label}</span>
+                ${iconSvg('chevron_down', 13, 'text-t3')}
+              </button>
+              <button type="button" data-action="att-month" data-dir="-1" class="press-scale w-8 h-8 rounded-full solid-tile flex items-center justify-center text-t1 ${state.attMonthIdx <= 0 ? 'opacity-40' : ''}">${iconSvg('chevron_right', 16)}</button>
+            </div>
+
+            <!-- 4-Stat Monthly Counter Strip -->
+            <div class="grid grid-cols-4 gap-1.5">
+              <div class="solid-tile rounded-[14px] p-2 text-center">
+                <p class="text-[15px] font-extrabold text-sec tabular-nums">${m.present}</p>
+                <p class="text-[9.5px] font-semibold text-t2">Present</p>
+              </div>
+              <div class="solid-tile rounded-[14px] p-2 text-center">
+                <p class="text-[15px] font-extrabold text-amber-500 tabular-nums">${m.late}</p>
+                <p class="text-[9.5px] font-semibold text-t2">Late</p>
+              </div>
+              <div class="solid-tile rounded-[14px] p-2 text-center">
+                <p class="text-[15px] font-extrabold text-brand tabular-nums">${m.leave}</p>
+                <p class="text-[9.5px] font-semibold text-t2">Leave</p>
+              </div>
+              <div class="solid-tile rounded-[14px] p-2 text-center">
+                <p class="text-[15px] font-extrabold text-t1 tabular-nums">${m.hrs}</p>
+                <p class="text-[9.5px] font-semibold text-t2">Hours</p>
+              </div>
+            </div>
+
+            <!-- Daily Punch Log Cards -->
+            <div class="space-y-2">
+              ${m.logs.map(log => `
+                <div class="solid-tile rounded-[16px] p-2.5 flex items-center gap-2.5">
+                  <div class="w-11 h-11 rounded-[13px] bg-subtle flex flex-col items-center justify-center shrink-0">
+                    <span class="text-[14px] font-extrabold text-t1 leading-none tabular-nums">${log.day}</span>
+                    <span class="text-[9px] font-bold text-t3 mt-0.5">${log.dow}</span>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-1.5">
+                      <span class="px-2 py-0.5 rounded-full ${log.badge} text-[9.5px] font-bold">${log.status}</span>
+                      <span class="text-[10.5px] font-bold text-t1 tabular-nums">${log.total}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 mt-1 text-[11px] tabular-nums">
+                      <span class="text-t2">IN <strong class="text-t1">${log.checkIn}</strong></span>
+                      <span class="text-t2">OUT <strong class="text-t1">${log.checkOut}</strong></span>
+                    </div>
+                    <p class="text-[9.5px] text-t3 truncate mt-0.5">${log.loc}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 11. HRPROFILE (DOMEX mobile_profile.dart) ====================
+    function renderHrProfile() {
+      const infoRow = (ico, lbl, val) => `
+        <div class="flex items-center gap-2.5 py-2">
+          <span class="w-8 h-8 rounded-xl bg-subtle flex items-center justify-center text-sec shrink-0">${iconSvg(ico, 15)}</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-semibold text-t3">${lbl}</p>
+            <p class="text-[12.5px] font-semibold text-t1 truncate">${val}</p>
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="screen-enter pb-5 space-y-3">
+          ${renderHrTopBar(t('profileTitle'))}
+
+          <div class="px-4 space-y-3">
+            <!-- _buildTopProfileHeader() -->
+            <div class="glass-tile rounded-[22px] p-4 text-center space-y-2">
+              <div class="relative inline-block">
+                <div class="w-16 h-16 rounded-full hero-gradient text-white text-[20px] font-extrabold flex items-center justify-center mx-auto shadow-md">${initials(state.nameInput)}</div>
+                <button type="button" data-action="change-avatar" class="press-scale absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-sec text-white flex items-center justify-center shadow-sm border-2 border-white">${iconSvg('camera', 13)}</button>
+              </div>
+              <div>
+                <h2 class="text-[16px] font-extrabold text-t1 leading-tight">${state.nameInput}</h2>
+                <p class="text-[11.5px] text-t2">Senior Executive · Operations</p>
+              </div>
+              <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-sec-tint text-[10px] font-bold">EPF #4082</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-brand-tint text-[10px] font-bold">#${state.companyCode}</span>
+                <span class="px-2.5 py-0.5 rounded-full badge-ok text-[10px] font-bold">Active</span>
+              </div>
+            </div>
+
+            <!-- Card Group 1: Contact Information -->
+            <div class="solid-tile rounded-[20px] px-3.5 py-1.5 divide-y divide-[var(--separator)]">
+              ${infoRow('phone', 'Mobile Number', '+94 ' + state.phoneInput)}
+              ${infoRow('mail', 'Email Address', state.emailInput)}
+              ${infoRow('map_pin', 'Residential Address', 'No. 42, Galle Road, Dehiwala')}
+            </div>
+
+            <!-- Card Group 2: Identity & Employment -->
+            <div class="solid-tile rounded-[20px] px-3.5 py-1.5 divide-y divide-[var(--separator)]">
+              ${infoRow('badge_user', 'NIC Number', '199425601842')}
+              ${infoRow('cake', 'Date of Birth', '12 September 1994')}
+              ${infoRow('building', 'Company / Branch', state.companyName + ' · Colombo')}
+            </div>
+
+            <!-- Preferences & Sign Out -->
+            <div class="solid-tile rounded-[20px] p-3.5 space-y-2.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-t3">App Language</p>
+              ${renderLangPills()}
+              <button type="button" data-action="nav" data-screen="onboarding" class="press-scale w-full h-[42px] rounded-[12px] badge-err font-bold text-[12.5px] flex items-center justify-center gap-1.5 mt-1">
+                ${iconSvg('logout', 15)}<span>${t('signOut')}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== SHARED SUB-SCREEN TOP BAR (DOMEX DRAWER SCREENS) ====================
+    function renderSubTopBar(title, subtitle = '') {
+      return `
+        <div class="flex items-center justify-between gap-2 px-4 pt-1 pb-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-action="nav" data-screen="hr_home" class="press-scale w-9 h-9 rounded-xl glass-tile flex items-center justify-center text-t1" aria-label="Back to HRMain">${iconSvg('back', 17)}</button>
+            <button type="button" data-action="open-drawer" class="press-scale w-9 h-9 rounded-xl glass-tile flex items-center justify-center text-t1" aria-label="Menu">${iconSvg('menu', 17)}</button>
+          </div>
+          <div class="text-center min-w-0 flex-1">
+            <h1 class="text-[15.5px] font-bold text-t1 leading-tight truncate">${title}</h1>
+            <p class="text-[10px] text-t2 truncate">${subtitle || state.companyName}</p>
+          </div>
+          <button type="button" data-action="open-notifs" class="press-scale relative w-9 h-9 rounded-xl glass-tile flex items-center justify-center text-t1" aria-label="Notifications">
+            ${iconSvg('bell', 16)}
+            ${state.unreadNotifs > 0 ? `<span class="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-danger text-white text-[9px] font-bold flex items-center justify-center">${state.unreadNotifs}</span>` : ''}
+          </button>
+        </div>
+      `;
+    }
+
+    // ==================== 12. MY TEAM (DOMEX mobile_team.dart) ====================
+    function renderDomexTeam() {
+      const members = [
+        { id: 'all', name: 'All Team Members', sub: '3 Direct Reports · Operations' },
+        { id: 'Kasun Perera', name: 'Kasun Perera', sub: 'Operations Coordinator · #4088' },
+        { id: 'Dilini Fernando', name: 'Dilini Fernando', sub: 'Logistics Executive · #4091' },
+        { id: 'Tharindu Silva', name: 'Tharindu Silva', sub: 'Field Officer · #4105' },
+      ];
+      const curMem = members.find(m => m.id === state.teamMember) || members[0];
+      const leaves = state.teamMember === 'all' ? state.teamLeaves : state.teamLeaves.filter(l => l.member === state.teamMember);
+      const remotes = state.teamMember === 'all' ? state.teamRemotes : state.teamRemotes.filter(r => r.member === state.teamMember);
+      const leavesPending = state.teamLeaves.filter(l => l.status === 'pending').length;
+      const remotesPending = state.teamRemotes.filter(r => r.status === 'pending').length;
+
+      const todayTeamAtt = [
+        { member: 'Kasun Perera', epf: '#4088', inTime: '08:22 AM', outTime: '--:--', status: 'Present', cls: 'badge-ok', loc: 'Head Office · GPS' },
+        { member: 'Dilini Fernando', epf: '#4091', inTime: '08:41 AM', outTime: '--:--', status: 'Remote', cls: 'badge-info', loc: 'Colombo Hub · QR' },
+        { member: 'Tharindu Silva', epf: '#4105', inTime: '08:34 AM', outTime: '--:--', status: 'Remote', cls: 'badge-warn', loc: 'Kandy Site · 2.1 km' },
+      ].filter(a => state.teamMember === 'all' || a.member === state.teamMember);
+
+      return `
+        <div class="screen-enter pb-6 space-y-3">
+          ${renderSubTopBar('My Team', 'Team Leaves & Attendance')}
+
+          <div class="px-4 space-y-3">
+            <!-- Team Member Selector Pill (mobile_team.dart) -->
+            <button type="button" data-action="open-team-picker" class="press-scale w-full glass-tile rounded-[18px] p-3 flex items-center gap-2.5 text-left">
+              <div class="w-9 h-9 rounded-xl bg-sec-tint flex items-center justify-center font-extrabold text-[12px] shrink-0">${state.teamMember === 'all' ? iconSvg('users', 16) : initials(curMem.name)}</div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[13px] font-bold text-t1 truncate">${curMem.name}</p>
+                <p class="text-[10.5px] text-t2 truncate">${curMem.sub}</p>
+              </div>
+              ${iconSvg('chevron_down', 16, 'text-t3')}
+            </button>
+
+            <!-- Segmented Tabs with Live Pending Badges -->
+            <div class="glass-tile rounded-[15px] p-1 grid grid-cols-2 gap-1">
+              <button type="button" data-action="set-team-tab" data-tab="leaves" class="press-scale py-2 px-2 rounded-[11px] text-[11.5px] font-bold flex items-center justify-center gap-1.5 ${state.teamTab === 'leaves' ? 'bg-sec text-white shadow-xs' : 'text-t2'}">
+                <span class="truncate">Team Leaves</span>
+                ${leavesPending > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold ${state.teamTab === 'leaves' ? 'bg-white/20 text-white' : 'badge-warn'}">${leavesPending}</span>` : ''}
+              </button>
+              <button type="button" data-action="set-team-tab" data-tab="attendance" class="press-scale py-2 px-2 rounded-[11px] text-[11.5px] font-bold flex items-center justify-center gap-1.5 ${state.teamTab === 'attendance' ? 'bg-sec text-white shadow-xs' : 'text-t2'}">
+                <span class="truncate">Team Attendance</span>
+                ${remotesPending > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold ${state.teamTab === 'attendance' ? 'bg-white/20 text-white' : 'badge-warn'}">${remotesPending}</span>` : ''}
+              </button>
+            </div>
+
+            ${state.teamTab === 'leaves' ? `
+              <div class="space-y-2.5">
+                ${leaves.map(l => `
+                  <div class="solid-tile rounded-[18px] p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-brand-tint flex items-center justify-center font-bold text-[11px] shrink-0">${initials(l.member)}</div>
+                        <div class="min-w-0">
+                          <p class="text-[12.5px] font-bold text-t1 truncate">${l.member} <span class="font-mono text-[10px] text-t3">${l.epf}</span></p>
+                          <p class="text-[10.5px] text-t2 truncate">${l.type} · ${l.dates} (${l.days})</p>
+                        </div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${l.status === 'approved' ? 'badge-ok' : l.status === 'rejected' ? 'badge-err' : 'badge-warn'}">${l.status[0].toUpperCase() + l.status.slice(1)}</span>
+                    </div>
+                    <p class="text-[11px] text-t2 bg-subtle rounded-xl px-2.5 py-1.5">${l.reason}</p>
+                    ${l.status === 'pending' ? `
+                      <div class="grid grid-cols-2 gap-2 pt-0.5">
+                        <button type="button" data-action="team-leave-act" data-id="${l.id}" data-status="rejected" class="press-scale h-9 rounded-xl badge-err font-bold text-[11.5px]">Reject</button>
+                        <button type="button" data-action="team-leave-act" data-id="${l.id}" data-status="approved" class="press-scale h-9 rounded-xl bg-sec text-white font-bold text-[11.5px] shadow-xs">Approve</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="space-y-2.5">
+                <p class="text-[10.5px] font-bold uppercase tracking-wider text-t3 px-0.5">Pending Remote Punches</p>
+                ${remotes.map(r => `
+                  <div class="solid-tile rounded-[18px] p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-sec-tint flex items-center justify-center font-bold text-[11px] shrink-0">${initials(r.member)}</div>
+                        <div class="min-w-0">
+                          <p class="text-[12.5px] font-bold text-t1 truncate">${r.member}</p>
+                          <p class="text-[10.5px] text-t2 truncate">Remote ${r.punch} · ${r.time}</p>
+                        </div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${r.status === 'approved' ? 'badge-ok' : r.status === 'rejected' ? 'badge-err' : 'badge-warn'}">${r.status[0].toUpperCase() + r.status.slice(1)}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-tint text-[9.5px] font-bold">${iconSvg('map_pin', 10)}${r.branch} · ${r.dist}</span>
+                      <span class="text-[10.5px] text-t2 truncate">${r.note}</span>
+                    </div>
+                    ${r.status === 'pending' ? `
+                      <div class="grid grid-cols-2 gap-2 pt-0.5">
+                        <button type="button" data-action="team-remote-act" data-id="${r.id}" data-status="rejected" class="press-scale h-9 rounded-xl badge-err font-bold text-[11.5px]">Reject</button>
+                        <button type="button" data-action="team-remote-act" data-id="${r.id}" data-status="approved" class="press-scale h-9 rounded-xl bg-sec text-white font-bold text-[11.5px] shadow-xs">Approve</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+
+                <p class="text-[10.5px] font-bold uppercase tracking-wider text-t3 px-0.5 pt-1">Today's Team Attendance</p>
+                ${todayTeamAtt.map(a => `
+                  <div class="solid-tile rounded-[16px] p-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-8 h-8 rounded-xl bg-subtle flex items-center justify-center font-bold text-[11px] text-t1 shrink-0">${initials(a.member)}</div>
+                      <div class="min-w-0">
+                        <p class="text-[12.5px] font-bold text-t1 truncate">${a.member}</p>
+                        <p class="text-[10px] text-t2 truncate">IN ${a.inTime} · ${a.loc}</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full ${a.cls} text-[9.5px] font-bold shrink-0">${a.status}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 13. ORGANIZATION (DOMEX mobile_organization.dart) ====================
+    function renderDomexOrg() {
+      const depts = ['All', 'Operations', 'Finance', 'HR', 'Engineering'];
+      const q = (state.orgSearch || '').trim().toLowerCase();
+      const match = (p) => (state.orgDept === 'All' || p.dept === state.orgDept) && (!q || p.name.toLowerCase().includes(q) || p.role.toLowerCase().includes(q) || p.dept.toLowerCase().includes(q));
+      const manager = ORG_DIRECTORY.find(p => p.group === 'manager');
+      const teamPeers = ORG_DIRECTORY.filter(p => p.group === 'team' && match(p));
+      const otherOrg = ORG_DIRECTORY.filter(p => p.group === 'other' && match(p));
+      const hasFilter = state.orgDept !== 'All' || !!q;
+
+      return `
+        <div class="screen-enter pb-6 space-y-3">
+          ${renderSubTopBar('Organization', 'Directory & Org Chart')}
+
+          <div class="px-4 space-y-2.5">
+            <!-- Search Bar + Reset -->
+            <div class="flex items-center gap-2">
+              <div class="flex-1 flex items-center h-[40px] px-3 rounded-[13px] solid-tile gap-2">
+                ${iconSvg('search', 14, 'text-t3')}
+                <input id="org-search-input" type="text" value="${state.orgSearch}" placeholder="Search name, role, dept..." class="w-full bg-transparent text-[12.5px] text-t1 outline-none" />
+              </div>
+              ${hasFilter ? `<button type="button" data-action="org-reset" class="press-scale h-[40px] px-3 rounded-[13px] badge-err text-[11px] font-bold shrink-0">Reset</button>` : ''}
+            </div>
+
+            <!-- Department Filter Chips -->
+            <div class="flex items-center gap-1.5 overflow-x-auto phone-scroll pb-0.5">
+              ${depts.map(d => `<button type="button" data-action="set-org-dept" data-dept="${d}" class="press-scale px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 ${state.orgDept === d ? 'bg-sec text-white' : 'glass-tile text-t2'}">${d}</button>`).join('')}
+            </div>
+
+            <!-- Toggle: Your Team | Other Organization -->
+            <div class="glass-tile rounded-[13px] p-1 grid grid-cols-2 gap-1">
+              <button type="button" data-action="set-org-tab" data-tab="team" class="press-scale py-1.5 rounded-[10px] text-[11.5px] font-bold ${state.orgTab === 'team' ? 'bg-sec text-white shadow-xs' : 'text-t2'}">Your Team</button>
+              <button type="button" data-action="set-org-tab" data-tab="other" class="press-scale py-1.5 rounded-[10px] text-[11.5px] font-bold ${state.orgTab === 'other' ? 'bg-sec text-white shadow-xs' : 'text-t2'}">Other Organization</button>
+            </div>
+
+            ${state.orgTab === 'team' ? `
+              <!-- Reporting Line Org Chart View -->
+              <div class="space-y-2 pt-0.5">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-t3">Reporting Manager</p>
+                ${manager ? `
+                  <button type="button" data-action="open-org-person" data-id="${manager.id}" class="press-scale w-full solid-tile rounded-[18px] p-3 flex items-center gap-2.5 text-left">
+                    <div class="w-10 h-10 rounded-full bg-brand text-white font-bold text-[12px] flex items-center justify-center shrink-0">${initials(manager.name)}</div>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-[13px] font-bold text-t1 truncate">${manager.name}</p>
+                      <p class="text-[11px] text-t2 truncate">${manager.role} · ${manager.branch}</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-brand-tint text-[9.5px] font-bold shrink-0">Manager</span>
+                  </button>
+                ` : ''}
+
+                <div class="flex justify-center"><div class="w-0.5 h-3 bg-[var(--separator)]"></div></div>
+
+                <div class="hero-gradient rounded-[18px] p-3 text-white flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-full bg-white/20 font-extrabold text-[12px] flex items-center justify-center shrink-0">${initials(state.nameInput)}</div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[13px] font-bold truncate">${state.nameInput} (You)</p>
+                    <p class="text-[10.5px] text-white/80 truncate">Senior Executive · Operations · #4082</p>
+                  </div>
+                </div>
+
+                <div class="flex justify-center"><div class="w-0.5 h-3 bg-[var(--separator)]"></div></div>
+
+                <p class="text-[10px] font-bold uppercase tracking-wider text-t3">Team Members (${teamPeers.length})</p>
+                <div class="space-y-2">
+                  ${teamPeers.map(p => `
+                    <button type="button" data-action="open-org-person" data-id="${p.id}" class="press-scale w-full solid-tile rounded-[16px] p-2.5 flex items-center gap-2.5 text-left">
+                      <div class="w-9 h-9 rounded-xl bg-sec-tint font-bold text-[11.5px] flex items-center justify-center shrink-0">${initials(p.name)}</div>
+                      <div class="min-w-0 flex-1">
+                        <p class="text-[12.5px] font-bold text-t1 truncate">${p.name}</p>
+                        <p class="text-[10.5px] text-t2 truncate">${p.role} • ${p.branch}</p>
+                      </div>
+                      ${iconSvg('chevron_right', 14, 'text-t3')}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : `
+              <!-- Other Organization Directory -->
+              <div class="space-y-2 pt-0.5">
+                ${otherOrg.length ? otherOrg.map(p => `
+                  <button type="button" data-action="open-org-person" data-id="${p.id}" class="press-scale w-full solid-tile rounded-[16px] p-2.5 flex items-center gap-2.5 text-left">
+                    <div class="w-9 h-9 rounded-xl bg-brand-tint font-bold text-[11.5px] flex items-center justify-center shrink-0">${initials(p.name)}</div>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-[12.5px] font-bold text-t1 truncate">${p.name}</p>
+                      <p class="text-[10.5px] text-t2 truncate">${p.role} • ${p.dept}</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-subtle text-[9.5px] font-bold text-t2 shrink-0">${p.dept}</span>
+                  </button>
+                `).join('') : `<div class="glass-tile rounded-[18px] p-6 text-center text-[12px] text-t2">No matching colleagues found.</div>`}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 14. SALARY SLIPS (DOMEX mobile_salary_slip.dart) ====================
+    function renderDomexSlips() {
+      const list = SALARY_SLIPS_DATA[state.slipYear] || [];
+      const latest = list[0];
+      return `
+        <div class="screen-enter pb-6 space-y-3">
+          ${renderSubTopBar('Salary Slips', 'Salary Slip History')}
+
+          <div class="px-4 space-y-3">
+            <!-- Latest Payslip Summary Banner -->
+            ${latest ? `
+              <div class="hero-gradient rounded-[22px] p-4 text-white space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold">LATEST PAYSLIP · ${latest.title.toUpperCase()}</span>
+                  ${iconSvg('receipt', 17, 'opacity-85')}
+                </div>
+                <div>
+                  <p class="text-[11px] text-white/80">Net Take-Home Pay</p>
+                  <p class="text-[23px] font-extrabold tracking-tight tabular-nums leading-tight">${latest.net}</p>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 pt-1 text-[10px]">
+                  <div class="rounded-xl bg-white/15 p-2"><p class="text-white/75">Basic</p><p class="font-bold tabular-nums">${latest.basic}</p></div>
+                  <div class="rounded-xl bg-white/15 p-2"><p class="text-white/75">Allowances</p><p class="font-bold tabular-nums">+${latest.allow}</p></div>
+                  <div class="rounded-xl bg-white/15 p-2"><p class="text-white/75">Deductions</p><p class="font-bold tabular-nums">-${latest.ded}</p></div>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Year Filter Pills -->
+            <div class="glass-tile rounded-full p-1 grid grid-cols-2 gap-1">
+              ${['2026', '2025'].map(y => `<button type="button" data-action="set-slip-year" data-year="${y}" class="press-scale py-1.5 rounded-full text-[12px] font-bold ${state.slipYear === y ? 'bg-sec text-white shadow-xs' : 'text-t2'}">${y} Slips</button>`).join('')}
+            </div>
+
+            <!-- Salary Slip History Cards -->
+            <div class="space-y-2">
+              ${list.map(s => `
+                <button type="button" data-action="open-slip-detail" data-id="${s.id}" class="press-scale w-full solid-tile rounded-[18px] p-3 flex items-center justify-between gap-2.5 text-left">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-10 h-10 rounded-xl bg-sec-tint flex items-center justify-center shrink-0">${iconSvg('receipt', 18)}</span>
+                    <div class="min-w-0">
+                      <p class="text-[13px] font-bold text-t1 truncate">${s.title}</p>
+                      <p class="text-[10.5px] text-t2 truncate">${s.period}</p>
+                      <p class="text-[11.5px] font-extrabold text-sec tabular-nums mt-0.5">${s.net}</p>
+                    </div>
+                  </div>
+                  <span class="w-9 h-9 rounded-xl bg-subtle flex items-center justify-center text-sec shrink-0">${iconSvg('download', 16)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 15. ALLOWANCES & DEDUCTIONS (DOMEX mobile_allowances_deductions_screen.dart) ====================
+    function renderDomexAllowances() {
+      const items = state.allowTab === 'all' ? state.allowItems : state.allowItems.filter(x => x.kind === state.allowTab);
+      return `
+        <div class="screen-enter pb-6 space-y-3">
+          ${renderSubTopBar('Allowances & Deductions', 'Payroll Adjustments')}
+
+          <div class="px-4 space-y-3">
+            <!-- 3-Tab Filter (All | Allowances | Deductions) -->
+            <div class="glass-tile rounded-[14px] p-1 grid grid-cols-3 gap-1">
+              ${[{ id: 'all', l: 'All' }, { id: 'allowance', l: 'Allowances' }, { id: 'deduction', l: 'Deductions' }].map(tb => `
+                <button type="button" data-action="set-allow-tab" data-tab="${tb.id}" class="press-scale py-1.5 rounded-[10px] text-[11.5px] font-bold ${state.allowTab === tb.id ? 'bg-sec text-white shadow-xs' : 'text-t2'}">${tb.l}</button>
+              `).join('')}
+            </div>
+
+            <!-- _itemCard list (exact Domex fields) -->
+            <div class="space-y-2">
+              ${items.map(it => {
+                const isAllow = it.kind === 'allowance';
+                return `
+                  <div class="solid-tile rounded-[18px] overflow-hidden flex">
+                    <div class="w-1.5 shrink-0 ${isAllow ? 'bg-sec' : 'bg-danger'}"></div>
+                    <div class="flex-1 p-3 space-y-1.5 min-w-0">
+                      <div class="flex items-start justify-between gap-2">
+                        <p class="text-[13px] font-bold text-t1 leading-snug">${it.title}</p>
+                        <p class="text-[13px] font-extrabold tabular-nums shrink-0 ${isAllow ? 'text-sec' : 'text-rose-500'}">${isAllow ? '+' : '-'}LKR ${it.amount}</p>
+                      </div>
+                      <div class="flex items-center justify-between gap-2 pt-0.5">
+                        <span class="inline-flex items-center gap-1 text-[10.5px] text-t2">${iconSvg('calendar', 12, 'text-t3')}${it.date}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold ${it.processed ? 'badge-ok' : 'badge-warn'}">${it.processed ? 'Processed' : 'Pending'}</span>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 16. DEBTS & LOANS (DOMEX mobile_debts_and_loans_screen.dart) ====================
+    function renderDomexDebts() {
+      const items = state.debtTab === 'all' ? state.debtItems : state.debtItems.filter(x => x.kind === state.debtTab);
+      return `
+        <div class="screen-enter pb-6 space-y-3">
+          ${renderSubTopBar('Debts & Loans', 'Advances & Recoveries')}
+
+          <div class="px-4 space-y-3">
+            <!-- 3-Tab Filter (All | Debts | Loans) -->
+            <div class="glass-tile rounded-[14px] p-1 grid grid-cols-3 gap-1">
+              ${[{ id: 'all', l: 'All' }, { id: 'debt', l: 'Debts' }, { id: 'loan', l: 'Loans' }].map(tb => `
+                <button type="button" data-action="set-debt-tab" data-tab="${tb.id}" class="press-scale py-1.5 rounded-[10px] text-[11.5px] font-bold ${state.debtTab === tb.id ? 'bg-sec text-white shadow-xs' : 'text-t2'}">${tb.l}</button>
+              `).join('')}
+            </div>
+
+            <!-- _itemCard list (exact Domex fields) -->
+            <div class="space-y-2">
+              ${items.map(it => `
+                <div class="solid-tile rounded-[18px] overflow-hidden flex">
+                  <div class="w-1.5 shrink-0 ${it.kind === 'loan' ? 'bg-brand' : 'bg-amber-500'}"></div>
+                  <div class="flex-1 p-3 space-y-1.5 min-w-0">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <span class="inline-block px-1.5 py-0.5 rounded-md ${it.kind === 'loan' ? 'bg-brand-tint' : 'badge-warn'} text-[9px] font-bold uppercase mb-0.5">${it.kind}</span>
+                        <p class="text-[13px] font-bold text-t1 leading-snug">${it.title}</p>
+                      </div>
+                      <p class="text-[13px] font-extrabold text-t1 tabular-nums shrink-0">LKR ${it.amount}</p>
+                    </div>
+                    <p class="text-[10.5px] text-t2">${it.note}</p>
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                      <span class="inline-flex items-center gap-1 text-[10.5px] text-t2">${iconSvg('calendar', 12, 'text-t3')}${it.date}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold ${it.collected ? 'badge-ok' : 'badge-warn'}">${it.collected ? 'Collected' : 'Pending'}</span>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 17. TODOS & APPROVALS (DOMEX mobile_todos_screen.dart) ====================
+    function renderDomexTodos() {
+      const remotePending = state.todoItems.filter(x => x.cat === 'remote' && x.status === 'pending').length;
+      const othersPending = state.todoItems.filter(x => x.cat === 'others' && x.status === 'pending').length;
+      const filtered = state.todoItems.filter(x => x.cat === state.todoTab && x.status === state.todoStatus);
+
+      return `
+        <div class="screen-enter pb-6 space-y-3">
+          ${renderSubTopBar('Todos', 'Pending Approvals & Tasks')}
+
+          <div class="px-4 space-y-2.5">
+            <!-- 2 Segmented Tabs with Live Pending Badges -->
+            <div class="glass-tile rounded-[15px] p-1 grid grid-cols-2 gap-1">
+              <button type="button" data-action="set-todo-tab" data-tab="remote" class="press-scale py-2 px-2 rounded-[11px] text-[11px] font-bold flex items-center justify-center gap-1.5 ${state.todoTab === 'remote' ? 'bg-sec text-white shadow-xs' : 'text-t2'}">
+                <span class="truncate">Remote Att.</span>
+                ${remotePending > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold ${state.todoTab === 'remote' ? 'bg-white/20 text-white' : 'badge-warn'}">${remotePending}</span>` : ''}
+              </button>
+              <button type="button" data-action="set-todo-tab" data-tab="others" class="press-scale py-2 px-2 rounded-[11px] text-[11px] font-bold flex items-center justify-center gap-1.5 ${state.todoTab === 'others' ? 'bg-sec text-white shadow-xs' : 'text-t2'}">
+                <span class="truncate">Others</span>
+                ${othersPending > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold ${state.todoTab === 'others' ? 'bg-white/20 text-white' : 'badge-warn'}">${othersPending}</span>` : ''}
+              </button>
+            </div>
+
+            <!-- Status Filter Chip Bar (Pending | Approved | Rejected) -->
+            <div class="flex items-center gap-1.5">
+              ${['pending', 'approved', 'rejected'].map(st => `
+                <button type="button" data-action="set-todo-status" data-status="${st}" class="press-scale flex-1 py-1.5 rounded-full text-[11px] font-bold capitalize ${state.todoStatus === st ? 'bg-brand text-white shadow-xs' : 'glass-tile text-t2'}">${st}</button>
+              `).join('')}
+            </div>
+
+            <!-- Todo Rows -->
+            <div class="space-y-2.5 pt-0.5">
+              ${filtered.length ? filtered.map(it => `
+                <div class="solid-tile rounded-[18px] p-3 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <div class="w-8 h-8 rounded-xl bg-sec-tint font-bold text-[11px] flex items-center justify-center shrink-0">${initials(it.employee)}</div>
+                      <div class="min-w-0">
+                        <p class="text-[12.5px] font-bold text-t1 truncate">${it.employee} <span class="font-mono text-[10px] text-t3">${it.epf}</span></p>
+                        <p class="text-[11px] font-semibold text-sec truncate">${it.title}</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${it.status === 'approved' ? 'badge-ok' : it.status === 'rejected' ? 'badge-err' : 'badge-warn'}">${it.status[0].toUpperCase() + it.status.slice(1)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-subtle text-t2 font-semibold">${iconSvg('clock', 10)}${it.time}</span>
+                    ${it.dist ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-tint font-bold">${iconSvg('map_pin', 10)}${it.branch} · ${it.dist}</span>` : `<span class="px-2 py-0.5 rounded-full bg-subtle text-t2 font-semibold">${it.branch}</span>`}
+                  </div>
+                  <p class="text-[11px] text-t2 bg-subtle rounded-xl px-2.5 py-1.5">${it.note}</p>
+                  ${it.status === 'pending' ? `
+                    <div class="grid grid-cols-2 gap-2 pt-0.5">
+                      <button type="button" data-action="todo-act" data-id="${it.id}" data-status="rejected" class="press-scale h-9 rounded-xl badge-err font-bold text-[11.5px]">Reject</button>
+                      <button type="button" data-action="todo-act" data-id="${it.id}" data-status="approved" class="press-scale h-9 rounded-xl bg-sec text-white font-bold text-[11.5px] shadow-xs">Approve</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('') : `
+                <div class="glass-tile rounded-[18px] p-6 text-center space-y-1">
+                  <p class="text-[13px] font-bold text-t1">No ${state.todoStatus} items</p>
+                  <p class="text-[11px] text-t2">Switch status filter or tab to view other records.</p>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== FLOATING BUBBLE BOTTOM NAV (DOMEX main_screen.dart) ====================
+    function renderBottomBar() {
+      const bar = document.getElementById('bottom-tab-bar');
+      if (!HR_MAIN_TABS.includes(state.screen)) { bar.innerHTML = ''; return; }
+      const tabs = [
+        { id: 'hr_home', icon: 'scan', label: t('tabPunch') },
+        { id: 'hr_leave', icon: 'umbrella', label: t('tabLeave') },
+        { id: 'hr_attendance', icon: 'calendar', label: t('tabAtt') },
+        { id: 'hr_profile', icon: 'user', label: t('tabProfile') },
+      ];
+      bar.innerHTML = `
+        <div class="pointer-events-auto glass-tab-bar rounded-full p-1.5 flex items-center justify-between gap-1">
+          ${tabs.map(tb => {
+            const active = state.screen === tb.id;
+            return `<button type="button" data-action="nav" data-screen="${tb.id}" class="press-scale h-11 rounded-full flex items-center justify-center gap-1.5 transition-all ${active ? 'flex-[1.8] bg-sec text-white px-3.5 shadow-sm' : 'flex-1 text-t2'}">
+              ${iconSvg(tb.icon, 18)}
+              ${active ? `<span class="text-[12px] font-bold truncate">${tb.label}</span>` : ''}
+            </button>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // ==================== SLIDE-IN LIQUIDSIDEMENU DRAWER (DOMEX design_config.dart) ====================
+    function renderSideDrawer() {
+      const el = document.getElementById('side-drawer');
+      if (!state.drawerOpen || !HR_ALL_SCREENS.includes(state.screen)) {
+        el.classList.add('hidden');
+        el.innerHTML = '';
+        return;
+      }
+      const pendingTodos = state.todoItems.filter(x => x.status === 'pending').length;
+      const items = [
+        { screen: 'hr_home', icon: 'scan', label: 'HRMain (Punch & Home)', badge: 0 },
+        { screen: 'domex_team', icon: 'users', label: 'My Team', badge: state.teamLeaves.filter(l => l.status === 'pending').length },
+        { screen: 'domex_org', icon: 'building', label: 'Organization', badge: 0 },
+        { screen: 'domex_slips', icon: 'receipt', label: 'Salary Slips', badge: 0 },
+        { screen: 'domex_allowances', icon: 'wallet', label: 'Allowances & Deductions', badge: 0 },
+        { screen: 'domex_debts', icon: 'lock', label: 'Debts & Loans', badge: 0 },
+        { screen: 'domex_todos', icon: 'checklist', label: 'Todos & Approvals', badge: pendingTodos },
+      ];
+      el.innerHTML = `
+        <div class="drawer-enter w-[78%] max-w-[290px] h-full solid-tile rounded-r-[28px] p-4 flex flex-col justify-between shadow-2xl overflow-y-auto phone-scroll">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full bg-sec-tint text-[9.5px] font-bold">LIQUIDSIDEMENU</span>
+              <button type="button" data-action="close-drawer" class="press-scale w-8 h-8 rounded-full bg-subtle flex items-center justify-center text-t2">${iconSvg('close', 15)}</button>
+            </div>
+
+            <!-- Profile Header Card -->
+            <div class="hero-gradient rounded-[18px] p-3 text-white flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center font-extrabold text-[13px] shrink-0">${initials(state.nameInput)}</div>
+              <div class="min-w-0">
+                <p class="text-[13px] font-bold leading-tight truncate">${state.nameInput}</p>
+                <p class="text-[10px] text-white/80 truncate">Senior Executive · #4082</p>
+                <p class="text-[9.5px] font-mono text-white/75 truncate">${state.companyCode}</p>
+              </div>
+            </div>
+
+            <!-- Quick Language Switcher -->
+            ${renderLangPills()}
+
+            <!-- Existing Domex Drawer Routes (Direct Navigation) -->
+            <div class="space-y-1 pt-1">
+              ${items.map(it => {
+                const active = state.screen === it.screen;
+                return `
+                  <button type="button" data-action="nav" data-screen="${it.screen}" class="press-scale w-full px-2.5 py-2 rounded-xl flex items-center justify-between text-left ${active ? 'bg-sec-tint' : 'hover:bg-[var(--surface-subtle)]'}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-8 h-8 rounded-xl ${active ? 'bg-sec text-white' : 'bg-subtle text-sec'} flex items-center justify-center shrink-0">${iconSvg(it.icon, 15)}</span>
+                      <span class="text-[12px] font-semibold ${active ? 'text-sec font-bold' : 'text-t1'} truncate">${it.label}</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      ${it.badge > 0 ? `<span class="px-1.5 py-0.5 rounded-full badge-warn text-[9.5px] font-extrabold">${it.badge}</span>` : ''}
+                      ${iconSvg('chevron_right', 14, 'text-t3')}
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <button type="button" data-action="nav" data-screen="onboarding" class="press-scale w-full h-[42px] rounded-xl badge-err font-bold text-[12.5px] flex items-center justify-center gap-1.5 mt-3">
+            ${iconSvg('logout', 15)}<span>${t('signOut')}</span>
+          </button>
+        </div>
+        <div class="flex-1" data-action="close-drawer"></div>
+      `;
+      el.classList.remove('hidden');
+    }
+
+    function renderStudioNav() {
+      const groups = {}; SCREENS.forEach(s => { (groups[s.group] ||= []).push(s); });
+      const html = Object.entries(groups).map(([grp, list]) => `<div><p class="text-[10.5px] font-bold text-slate-400 mb-1">${grp}</p><div class="grid grid-cols-2 gap-1.5">${list.map(s => `<button type="button" data-action="nav" data-screen="${s.id}" class="press-scale text-left px-2.5 py-1.5 rounded-xl text-[11.5px] font-semibold flex items-center gap-1.5 ${state.screen === s.id ? 'bg-[#0E858C] text-white shadow-xs' : 'bg-slate-100/90 hover:bg-slate-200/70 text-slate-700'}"><span class="font-mono text-[9.5px] opacity-75">${s.step}</span><span class="truncate">${s.name}</span></button>`).join('')}</div></div>`).join('');
+      document.getElementById('desktop-screen-grid').innerHTML = html;
+      document.getElementById('mobile-screen-grid').innerHTML = html;
+    }
+
+    function applyThemeClasses() {
+      const shell = document.getElementById('device-shell');
+      const wrap = document.getElementById('phone-frame-wrap');
+      const island = document.getElementById('dynamic-island');
+      const sz = DEVICE_SIZES[state.size] || DEVICE_SIZES.md;
+      if (wrap) wrap.style.maxWidth = `${sz.w}px`;
+      if (shell) { shell.style.height = `${sz.h}px`; shell.style.borderRadius = `${sz.r}px`; }
+      if (island) island.style.opacity = sz.island ? '1' : '0';
+
+      shell.classList.remove('dark-theme', 'wireframe-theme'); document.body.classList.remove('studio-dark', 'studio-wireframe');
+      const heroStyleId = 'owner-synced-hero-style';
+      let heroStyleEl = document.getElementById(heroStyleId);
+      if (!heroStyleEl) { heroStyleEl = document.createElement('style'); heroStyleEl.id = heroStyleId; document.head.appendChild(heroStyleEl); }
+
+      if (state.mode === 'dark') {
+        shell.classList.add('dark-theme'); document.body.classList.add('studio-dark');
+        ['--brand-primary', '--brand-primary-tint', '--brand-secondary', '--brand-secondary-tint'].forEach(v => shell.style.removeProperty(v));
+        heroStyleEl.textContent = '';
+      } else if (state.mode === 'wireframe') {
+        shell.classList.add('wireframe-theme'); document.body.classList.add('studio-wireframe');
+        ['--brand-primary', '--brand-primary-tint', '--brand-secondary', '--brand-secondary-tint'].forEach(v => shell.style.removeProperty(v));
+        heroStyleEl.textContent = '';
+      } else if (state.screen === 'onboarding') {
+        // Keep shared Start Page neutral DigiTally Blue + Teal
+        ['--brand-primary', '--brand-primary-tint', '--brand-secondary', '--brand-secondary-tint'].forEach(v => shell.style.removeProperty(v));
+        heroStyleEl.textContent = '';
+      } else {
+        // Sync Owner's chosen brand color theme across all Staff screens!
+        const c = state.brandColor || '#0B57D0';
+        const cDark = darkenHex(c, 28);
+        shell.style.setProperty('--brand-primary', c);
+        shell.style.setProperty('--brand-primary-tint', hexToRgba(c, 0.12));
+        shell.style.setProperty('--brand-secondary', c);
+        shell.style.setProperty('--brand-secondary-tint', hexToRgba(c, 0.13));
+        heroStyleEl.textContent = `#device-shell:not(.dark-theme):not(.wireframe-theme) .hero-gradient { background: linear-gradient(135deg, ${c} 0%, ${cDark} 100%) !important; }`;
+      }
+      document.querySelectorAll('.mode-btn').forEach(btn => { btn.className = `mode-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold ${btn.dataset.mode === state.mode ? 'bg-[#0E858C] text-white shadow-xs' : 'text-slate-600'}`; });
+      document.querySelectorAll('.lang-btn').forEach(btn => { btn.className = `lang-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold ${btn.dataset.lang === state.lang ? 'bg-[#0E858C] text-white shadow-xs' : 'text-slate-600'}`; });
+      document.querySelectorAll('.size-btn').forEach(btn => { btn.className = `size-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold ${btn.dataset.size === state.size ? 'bg-[#0E858C] text-white shadow-xs' : 'text-slate-600'}`; });
+      const sr = document.getElementById('size-readout'); if (sr) sr.textContent = sz.label;
+      const ms = document.getElementById('mobile-size-btn'); if (ms) ms.textContent = sz.short;
+      const cur = SCREENS.find(s => s.id === state.screen);
+      document.getElementById('mobile-bar-screen').textContent = cur ? `${cur.step}. ${cur.name}` : '';
+      document.getElementById('mobile-lang-btn').textContent = state.lang === 'en' ? 'සිංහල' : state.lang === 'si' ? 'தமிழ்' : 'EN';
+      document.getElementById('mobile-mode-btn').textContent = state.mode === 'light' ? 'Light' : state.mode === 'dark' ? 'Dark' : 'Wire';
+      document.getElementById('ux-note-title').textContent = cur ? `Step ${cur.step}: ${cur.name}` : 'API & UX Note';
+      document.getElementById('ux-note-body').textContent = UX_NOTES[state.screen] || '';
+    }
+
+    function render(preserveScroll = false) {
+      applyThemeClasses();
+      const map = {
+        onboarding: renderOnboarding,
+        join_company: renderJoinCompany,
+        emp_register: renderEmpRegister,
+        otp: renderOtp,
+        pending_approval: renderPendingApproval,
+        login: renderLogin,
+        forgot_password: renderForgotPassword,
+        hr_home: renderHrHome,
+        hr_leave: renderHrLeave,
+        hr_attendance: renderHrAttendance,
+        hr_profile: renderHrProfile,
+        domex_team: renderDomexTeam,
+        domex_org: renderDomexOrg,
+        domex_slips: renderDomexSlips,
+        domex_allowances: renderDomexAllowances,
+        domex_debts: renderDomexDebts,
+        domex_todos: renderDomexTodos,
+      };
+      const vp = document.getElementById('screen-viewport');
+      const prevScroll = vp.scrollTop;
+      vp.innerHTML = (map[state.screen] || renderOnboarding)();
+      vp.scrollTop = preserveScroll ? prevScroll : 0;
+      renderBottomBar();
+      renderSideDrawer();
+      renderStudioNav();
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]'); if (!btn) return;
+      const a = btn.dataset.action;
+      if (a === 'nav') {
+        closeModal();
+        state.drawerOpen = false;
+        document.getElementById('screen-drawer').classList.add('hidden');
+        state.screen = btn.dataset.screen === 'hr_main' ? 'hr_home' : btn.dataset.screen;
+        render();
+      }
+      else if (a === 'open-owner-flow') { window.location.href = `owner_wireframe.html?screen=owner_signup_1&mode=${encodeURIComponent(state.mode)}&lang=${encodeURIComponent(state.lang)}&size=${encodeURIComponent(state.size)}`; }
+      else if (a === 'set-mode') { state.mode = btn.dataset.mode; render(true); }
+      else if (a === 'cycle-mode') { const o = ['light', 'dark', 'wireframe']; state.mode = o[(o.indexOf(state.mode) + 1) % o.length]; render(true); }
+      else if (a === 'set-lang') { state.lang = btn.dataset.lang; render(true); }
+      else if (a === 'cycle-language') { const o = ['en', 'si', 'ta']; state.lang = o[(o.indexOf(state.lang) + 1) % o.length]; render(true); }
+      else if (a === 'set-size') { state.size = btn.dataset.size; render(true); }
+      else if (a === 'cycle-size') { const o = ['sm', 'md', 'lg', 'tablet']; state.size = o[(o.indexOf(state.size) + 1) % o.length]; render(true); }
+      else if (a === 'set-join-mode') { state.joinMode = btn.dataset.mode; render(); }
+      else if (a === 'confirm-company-sheet') {
+        openModal('Confirm Your Workplace', `
+          <div class="space-y-3">
+            <div class="p-3 rounded-2xl bg-brand-tint flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-brand text-white text-xs font-bold flex items-center justify-center shrink-0">${initials(state.companyName)}</div>
+              <div class="min-w-0">
+                <p class="font-bold text-[13.5px] truncate">${state.companyName}</p>
+                <p class="text-[11px] opacity-80">${state.companySub} · #${state.companyCode}</p>
+              </div>
+            </div>
+            <button type="button" data-action="nav" data-screen="emp_register" class="press-scale w-full h-[46px] rounded-[13px] bg-sec text-white font-semibold text-[13.5px] shadow-md">Yes, Continue &rarr;</button>
+          </div>
+        `);
+      }
+      else if (a === 'toggle-work-details') { state.showWorkDetails = !state.showWorkDetails; render(true); }
+      else if (a === 'submit-emp-reg') { state.screen = 'otp'; showToast('6-digit SMS code sent to +94 ' + state.phoneInput); render(); }
+      else if (a === 'autofill-otp') { state.otpCode = '482910'; render(true); }
+      else if (a === 'verify-otp') { state.screen = 'pending_approval'; showToast('Join request sent to owner'); render(); }
+      else if (a === 'set-resolve-sim') { state.resolveScenario = btn.dataset.val; state.resolvedTenant = null; render(); }
+      else if (a === 'clear-resolved') { state.resolvedTenant = null; render(); }
+      else if (a === 'set-login-method') { state.loginMethod = btn.dataset.val; render(true); }
+      else if (a === 'resolve-tenant') {
+        if (state.resolveScenario === 'single') {
+          state.resolvedTenant = { name: state.companyName, sub: state.companySub };
+          showToast(`Found ${state.companyName}`);
+          render();
+        } else if (state.resolveScenario === 'multi') {
+          openModal('Choose Your Workplace', `
+            <div class="space-y-2">
+              <p class="text-[11.5px] text-t2 mb-2">Your number is linked to 2 workplaces:</p>
+              <button type="button" data-action="pick-tenant" data-name="${state.companyName}" data-sub="${state.companySub}" class="press-scale w-full p-3 rounded-2xl bg-subtle flex items-center gap-2.5 text-left">
+                <div class="w-9 h-9 rounded-xl bg-brand text-white text-xs font-bold flex items-center justify-center shrink-0">${initials(state.companyName)}</div>
+                <div class="flex-1 min-w-0"><p class="text-[13px] font-bold text-t1 truncate">${state.companyName}</p><p class="text-[10.5px] text-t2">${state.companySub}</p></div>
+                ${iconSvg('chevron_right', 15, 'text-t3')}
+              </button>
+              <button type="button" data-action="pick-tenant" data-name="Saman Timber Depot" data-sub="Hardware · Kadawatha" class="press-scale w-full p-3 rounded-2xl bg-subtle flex items-center gap-2.5 text-left">
+                <div class="w-9 h-9 rounded-xl bg-sec text-white text-xs font-bold flex items-center justify-center shrink-0">ST</div>
+                <div class="flex-1 min-w-0"><p class="text-[13px] font-bold text-t1 truncate">Saman Timber Depot</p><p class="text-[10.5px] text-t2">Hardware · Kadawatha</p></div>
+                ${iconSvg('chevron_right', 15, 'text-t3')}
+              </button>
+            </div>
+          `);
+        } else {
+          openModal('Account Not Found', `
+            <div class="space-y-3">
+              <p class="text-[12px] text-t2 leading-relaxed">We couldn’t find an account for <strong>${state.loginIdentifier}</strong>. Enter your shop join code or register your business.</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-action="nav" data-screen="join_company" class="press-scale h-[42px] rounded-xl bg-sec text-white text-[12px] font-bold">Enter Join Code</button>
+                <button type="button" data-action="open-owner-flow" class="press-scale h-[42px] rounded-xl bg-brand-tint text-[12px] font-bold">New Business</button>
+              </div>
+            </div>
+          `);
+        }
+      }
+      else if (a === 'pick-tenant') { state.resolvedTenant = { name: btn.dataset.name, sub: btn.dataset.sub }; closeModal(); render(); }
+      else if (a === 'send-reset') { showToast('6-digit reset code sent'); state.screen = 'login'; render(); }
+      // ---- Existing Domex HRMain Actions ----
+      else if (a === 'open-drawer') { state.drawerOpen = true; renderSideDrawer(); }
+      else if (a === 'close-drawer') { state.drawerOpen = false; renderSideDrawer(); }
+      else if (a === 'punch-in') {
+        state.checkInTime = '09:41 AM'; state.checkOutTime = null; state.checkInOffline = false;
+        showToast('Checked IN · GPS Verified (18m)');
+        render(true);
+      }
+      else if (a === 'punch-out') {
+        if (!state.checkInTime) { showToast('Please Check IN first'); return; }
+        state.checkOutTime = '05:32 PM';
+        showToast('Checked OUT · Shift logged (9h 04m)');
+        render(true);
+      }
+      else if (a === 'sync-offline') {
+        if (state.offlinePending > 0) {
+          state.offlinePending = 0; state.checkInOffline = false;
+          showToast('Offline attendance queue synced');
+        } else {
+          state.offlinePending = 1; state.checkInOffline = true;
+          showToast('Simulated 1 offline punch queued');
+        }
+        render(true);
+      }
+      else if (a === 'toggle-roster') { state.rosterExpanded = !state.rosterExpanded; render(true); }
+      else if (a === 'select-day') { state.selectedDay = Number(btn.dataset.day); render(true); }
+      else if (a === 'set-leave-tab') { state.leaveTab = btn.dataset.tab; render(true); }
+      else if (a === 'open-leave-modal') {
+        openModal('Request Leave', `
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">Leave Type</label>
+              <select id="new-leave-type" class="w-full h-[40px] px-3 rounded-xl bg-subtle text-[13px] font-semibold text-t1 outline-none">
+                <option value="Annual Leave">Annual Leave (8 left)</option>
+                <option value="Casual Leave">Casual Leave (4 left)</option>
+                <option value="Medical Leave">Medical Leave (5 left)</option>
+                <option value="Short Leave">Short Leave (1 left)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">Date</label>
+              <input id="new-leave-date" type="text" value="08 Jan 2027" class="w-full h-[40px] px-3 rounded-xl bg-subtle text-[13px] font-semibold text-t1 outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">Reason</label>
+              <input id="new-leave-reason" type="text" value="Personal appointment" class="w-full h-[40px] px-3 rounded-xl bg-subtle text-[13px] text-t1 outline-none" />
+            </div>
+            <button type="button" data-action="submit-leave-req" class="press-scale w-full h-[44px] rounded-[13px] bg-sec text-white font-bold text-[13px] shadow-sm">Submit Leave Request</button>
+          </div>
+        `);
+      }
+      else if (a === 'submit-leave-req') {
+        const typeEl = document.getElementById('new-leave-type');
+        const dateEl = document.getElementById('new-leave-date');
+        const reasonEl = document.getElementById('new-leave-reason');
+        state.leaveList.unshift({
+          id: Date.now(),
+          type: typeEl ? typeEl.value : 'Annual Leave',
+          dates: dateEl ? dateEl.value : '08 Jan 2027',
+          days: '1 Day',
+          reason: reasonEl && reasonEl.value.trim() ? reasonEl.value.trim() : 'Personal leave',
+          status: 'pending',
+        });
+        state.leaveTab = 'all';
+        closeModal();
+        showToast('Leave request submitted (Pending)');
+        render(true);
+      }
+      else if (a === 'att-month') {
+        const next = state.attMonthIdx + Number(btn.dataset.dir);
+        if (next >= 0 && next < ATT_MONTHS.length) { state.attMonthIdx = next; render(true); }
+      }
+      else if (a === 'open-month-picker') {
+        openModal('Select Month', `
+          <div class="space-y-1.5">
+            ${ATT_MONTHS.map((m, i) => `
+              <button type="button" data-action="pick-att-month" data-idx="${i}" class="press-scale w-full p-3 rounded-2xl ${state.attMonthIdx === i ? 'bg-sec text-white' : 'bg-subtle text-t1'} flex items-center justify-between text-[13px] font-bold">
+                <span>${m.label}</span>
+                <span class="text-[11px] opacity-80">${m.present} Present · ${m.hrs}</span>
+              </button>
+            `).join('')}
+          </div>
+        `);
+      }
+      else if (a === 'pick-att-month') { state.attMonthIdx = Number(btn.dataset.idx); closeModal(); render(true); }
+      // ---- Existing Domex Drawer Screen Actions ----
+      else if (a === 'open-team-picker') {
+        const list = [
+          { id: 'all', name: 'All Team Members', sub: '3 Direct Reports · Operations' },
+          { id: 'Kasun Perera', name: 'Kasun Perera', sub: 'Operations Coordinator · #4088' },
+          { id: 'Dilini Fernando', name: 'Dilini Fernando', sub: 'Logistics Executive · #4091' },
+          { id: 'Tharindu Silva', name: 'Tharindu Silva', sub: 'Field Officer · #4105' },
+        ];
+        openModal('Select Team Member', `
+          <div class="space-y-1.5">
+            ${list.map(m => `
+              <button type="button" data-action="pick-team-member" data-id="${m.id}" class="press-scale w-full p-2.5 rounded-2xl ${state.teamMember === m.id ? 'bg-sec text-white' : 'bg-subtle text-t1'} flex items-center gap-2.5 text-left">
+                <span class="w-8 h-8 rounded-xl ${state.teamMember === m.id ? 'bg-white/20 text-white' : 'solid-tile text-sec'} flex items-center justify-center font-bold text-[11px] shrink-0">${m.id === 'all' ? iconSvg('users', 14) : initials(m.name)}</span>
+                <div class="min-w-0 flex-1"><p class="text-[12.5px] font-bold truncate">${m.name}</p><p class="text-[10.5px] opacity-80 truncate">${m.sub}</p></div>
+              </button>
+            `).join('')}
+          </div>
+        `);
+      }
+      else if (a === 'pick-team-member') { state.teamMember = btn.dataset.id; closeModal(); render(); }
+      else if (a === 'set-team-tab') { state.teamTab = btn.dataset.tab; render(true); }
+      else if (a === 'team-leave-act') {
+        const item = state.teamLeaves.find(x => x.id === btn.dataset.id);
+        if (item) { item.status = btn.dataset.status; showToast(`${item.member}'s leave ${btn.dataset.status}`); render(true); }
+      }
+      else if (a === 'team-remote-act') {
+        const item = state.teamRemotes.find(x => x.id === btn.dataset.id);
+        if (item) { item.status = btn.dataset.status; showToast(`${item.member}'s remote punch ${btn.dataset.status}`); render(true); }
+      }
+      else if (a === 'set-org-tab') { state.orgTab = btn.dataset.tab; render(true); }
+      else if (a === 'set-org-dept') { state.orgDept = btn.dataset.dept; render(true); }
+      else if (a === 'org-reset') { state.orgDept = 'All'; state.orgSearch = ''; render(true); }
+      else if (a === 'open-org-person') {
+        const p = ORG_DIRECTORY.find(x => x.id === btn.dataset.id);
+        if (p) {
+          openModal('Colleague Details', `
+            <div class="space-y-3">
+              <div class="flex items-center gap-3 p-3 rounded-2xl bg-subtle">
+                <div class="w-12 h-12 rounded-full hero-gradient text-white font-extrabold text-[15px] flex items-center justify-center shrink-0">${initials(p.name)}</div>
+                <div class="min-w-0">
+                  <p class="text-[14px] font-bold text-t1 truncate">${p.name}</p>
+                  <p class="text-[11.5px] text-t2 truncate">${p.role}</p>
+                  <p class="text-[10.5px] font-mono text-sec">${p.dept} · ${p.epf}</p>
+                </div>
+              </div>
+              <div class="space-y-1.5 text-[12px]">
+                <div class="flex items-center gap-2 text-t1">${iconSvg('phone', 14, 'text-sec')}<span>${p.phone}</span></div>
+                <div class="flex items-center gap-2 text-t1">${iconSvg('mail', 14, 'text-sec')}<span class="truncate">${p.email}</span></div>
+                <div class="flex items-center gap-2 text-t1">${iconSvg('map_pin', 14, 'text-sec')}<span>${p.branch}</span></div>
+              </div>
+              <button type="button" data-action="close-modal" class="press-scale w-full h-[42px] rounded-xl bg-sec text-white text-[12.5px] font-bold">Done</button>
+            </div>
+          `);
+        }
+      }
+      else if (a === 'set-slip-year') { state.slipYear = btn.dataset.year; render(true); }
+      else if (a === 'open-slip-detail') {
+        const allSlips = [...SALARY_SLIPS_DATA['2026'], ...SALARY_SLIPS_DATA['2025']];
+        const s = allSlips.find(x => x.id === btn.dataset.id);
+        if (s) {
+          openModal(`Payslip · ${s.title}`, `
+            <div class="space-y-3">
+              <div class="p-3 rounded-2xl bg-sec-tint flex items-center justify-between">
+                <div><p class="text-[10.5px] font-semibold opacity-80">Net Salary</p><p class="text-[18px] font-extrabold tabular-nums">${s.net}</p></div>
+                <span class="px-2 py-0.5 rounded-full badge-ok text-[10px] font-bold">Paid</span>
+              </div>
+              <div class="space-y-1.5 text-[12px] tabular-nums">
+                <div class="flex justify-between"><span class="text-t2">Basic Salary</span><strong class="text-t1">LKR ${s.basic}</strong></div>
+                <div class="flex justify-between"><span class="text-t2">Total Allowances</span><strong class="text-sec">+LKR ${s.allow}</strong></div>
+                <div class="flex justify-between"><span class="text-t2">EPF Employee (8%)</span><strong class="text-rose-500">-LKR ${s.epf}</strong></div>
+                <div class="flex justify-between"><span class="text-t2">APIT Tax</span><strong class="text-rose-500">-LKR ${s.apit}</strong></div>
+              </div>
+              <button type="button" data-action="download-slip" data-title="${s.title}" class="press-scale w-full h-[44px] rounded-[13px] bg-sec text-white font-bold text-[13px] flex items-center justify-center gap-1.5 shadow-sm">
+                ${iconSvg('download', 15)}<span>Download PDF Payslip</span>
+              </button>
+            </div>
+          `);
+        }
+      }
+      else if (a === 'download-slip') { closeModal(); showToast(`Saved ${btn.dataset.title} Payslip PDF`); }
+      else if (a === 'set-allow-tab') { state.allowTab = btn.dataset.tab; render(true); }
+      else if (a === 'set-debt-tab') { state.debtTab = btn.dataset.tab; render(true); }
+      else if (a === 'set-todo-tab') { state.todoTab = btn.dataset.tab; render(true); }
+      else if (a === 'set-todo-status') { state.todoStatus = btn.dataset.status; render(true); }
+      else if (a === 'todo-act') {
+        const it = state.todoItems.find(x => x.id === btn.dataset.id);
+        if (it) { it.status = btn.dataset.status; showToast(`${it.employee}: ${it.title} ${btn.dataset.status}`); render(true); }
+      }
+      else if (a === 'open-notifs') {
+        state.unreadNotifs = 0;
+        openModal('Notifications', `
+          <div class="space-y-2">
+            <div class="p-3 rounded-2xl bg-subtle space-y-0.5">
+              <div class="flex items-center justify-between"><span class="text-[12px] font-bold text-t1">Casual Leave Approved</span><span class="text-[10px] text-t3">2h ago</span></div>
+              <p class="text-[11px] text-t2">Your Casual Leave for 26 Dec 2026 was approved by HR.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-subtle space-y-0.5">
+              <div class="flex items-center justify-between"><span class="text-[12px] font-bold text-t1">December Roster Published</span><span class="text-[10px] text-t3">Yesterday</span></div>
+              <p class="text-[11px] text-t2">Morning shift (08:30 AM – 05:30 PM) assigned for Week 52.</p>
+            </div>
+          </div>
+        `);
+        render(true);
+      }
+      else if (a === 'change-avatar') { showToast('Profile photo picker opened'); }
+      else if (a === 'open-screen-drawer') { document.getElementById('screen-drawer').classList.remove('hidden'); }
+      else if (a === 'close-screen-drawer') { document.getElementById('screen-drawer').classList.add('hidden'); }
+      else if (a === 'close-modal') { closeModal(); }
+      else if (a === 'reset-demo') { const m = state.mode, l = state.lang, sz = state.size; state = createInitialState(); state.mode = m; state.lang = l; state.size = sz; showToast('Employee demo reset'); render(); }
+    });
+
+    document.addEventListener('input', (e) => {
+      const id = e.target.id;
+      if (id === 'emp-name') state.nameInput = e.target.value;
+      else if (id === 'emp-email') state.emailInput = e.target.value;
+      else if (id === 'emp-phone') state.phoneInput = e.target.value;
+      else if (id === 'otp-input') state.otpCode = e.target.value;
+      else if (id === 'inp-invite-code') state.companyCode = e.target.value.toUpperCase();
+      else if (id === 'inp-login-id') state.loginIdentifier = e.target.value;
+      else if (id === 'org-search-input') {
+        const pos = e.target.selectionStart;
+        state.orgSearch = e.target.value;
+        render(true);
+        const el = document.getElementById('org-search-input');
+        if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+      }
+    });
+
+    (function initFromQuery() {
+      const p = new URLSearchParams(window.location.search);
+      if (['light', 'dark', 'wireframe'].includes(p.get('mode'))) state.mode = p.get('mode');
+      if (['en', 'si', 'ta'].includes(p.get('lang'))) state.lang = p.get('lang');
+      if (DEVICE_SIZES[p.get('size')]) state.size = p.get('size');
+      if (p.get('brand') && /^#[0-9A-Fa-f]{6}$/.test(p.get('brand'))) state.brandColor = p.get('brand');
+      const reqScreen = p.get('screen') === 'hr_main' ? 'hr_home' : p.get('screen');
+      if (reqScreen && SCREENS.some(s => s.id === reqScreen)) state.screen = reqScreen;
+    })();
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key !== SHARED_BRAND_KEY) return;
+      const saved = readOwnerBrand();
+      if (!saved) return;
+      if (saved.companyName) state.companyName = saved.companyName;
+      if (saved.companyCode) state.companyCode = saved.companyCode;
+      if (saved.companySub) state.companySub = saved.companySub;
+      if (saved.primaryColor) state.brandColor = saved.primaryColor;
+      state.companyLogo = saved.logoDataUrl || '';
+      render(true);
+    });
+
+    upgradeStaticIcons();
+    render();
+  </script>
+</body>
+</html>

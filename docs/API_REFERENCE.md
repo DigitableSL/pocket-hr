@@ -42,10 +42,23 @@ All requests routed through `lib/api/custom_http.dart` automatically attach:
 ### Auth & SSO
 | Method | Path | Query / Body | Notes & Source |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/sso/mobile-start` | JSON: `{ tenant, device_id?, model? }` | Starts PKCE SSO; returns `{ verifier, state, authUrl }`. (`lib/services/sso_service.dart`) |
-| `POST` | `/sso/mobile-callback` | JSON: `{ tenant, code, state, verifier }` | Completes PKCE SSO; returns `{ access_token, refresh_token }`. (`lib/services/sso_service.dart`) |
-| `POST` | `https://accounts.go.digitable.io/token` | JSON: `{ grant_type: "refresh_token", refresh_token, client_id }` | Single-flight silent token refresh (8s timeout). (`lib/services/token_refresh_service.dart`) |
+| `POST` | `/sso/mobile-start` | JSON: `{ tenant, device_id?, model? }` | Legacy PKCE SSO start (`lib/services/sso_service.dart`) |
+| `POST` | `/sso/mobile-callback` | JSON: `{ tenant, code, state, verifier }` | Legacy PKCE SSO callback (`lib/services/sso_service.dart`) |
+| `POST` | `https://accounts.go.digitable.io/token` | JSON: `{ grant_type: "refresh_token", refresh_token, client_id }` | Legacy SSO single-flight token refresh (`lib/services/token_refresh_service.dart`) |
 | `GET` | `/auth/me` | `?tenant=<tenant>` | Authenticated user profile, permissions, `mobileMenu`, `remoteValue`. (`lib/api/api_service.dart#L665`) |
+
+### Non-SSO Auth & Multi-Tenant Onboarding (`ApiAuthRepository`)
+| Method | Path | Query / Body | Notes & Source |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/tenants/resolve-invite` | JSON: `{ invite_code?, company_id? }` | Verifies Company QR Smart Link or Invite Code & returns branding + approval policy (`lib/services/auth/api_auth_repository.dart`) |
+| `POST` | `/auth/register` | JSON: `{ role: "employee"\|"owner", tenant_slug?, invite_code?, full_name, email, mobile, password, employee_code?, department?, designation? }` | Registers user & dispatches 6-digit OTP (`lib/services/auth/api_auth_repository.dart`) |
+| `POST` | `/auth/verify-otp` | JSON: `{ verification_id, otp, purpose? }` | Verifies 6-digit OTP; returns `{ access_token, refresh_token, user, membership }` or `{ reset_token }` (`lib/services/auth/api_auth_repository.dart`) |
+| `POST` | `/auth/resend-otp` | JSON: `{ verification_id }` | Re-dispatches OTP with cooldown (`lib/services/auth/api_auth_repository.dart`) |
+| `POST` | `/auth/login` | JSON: `{ identifier, password }` | Unified non-SSO login for Employees & Owners; returns tokens, user, and `memberships[]` (`lib/services/auth/api_auth_repository.dart`) |
+| `POST` | `/auth/refresh` | JSON: `{ refresh_token, tenant? }` | Standard non-SSO single-flight token refresh (`lib/services/token_refresh_service.dart`) |
+| `GET` | `/tenants/membership-status` | `?tenant=<tenant>`, Bearer token | Polls pending employee approval status (`pending` / `active` / `rejected`) (`lib/services/auth/api_auth_repository.dart`) |
+| `POST` | `/auth/forgot-password` | JSON: `{ identifier }` | Dispatches password recovery OTP (`lib/services/auth/api_auth_repository.dart`) |
+| `POST` | `/auth/reset-password` | JSON: `{ reset_token, new_password }` | Completes password recovery (`lib/services/auth/api_auth_repository.dart`) |
 
 ### Attendance
 | Method | Path | Query / Body | Notes & Source |

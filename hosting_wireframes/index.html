@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DigiTally Human (Common HR) — Interactive Wireframes</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@500;600;700&family=Noto+Sans+Tamil:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 15% 15%, #DBEAFE 0%, #F4F6FB 50%, #CCFBF1 100%);
+      color: #141923;
+      min-height: 100vh;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px -14px rgba(11, 87, 208, 0.18);
+    }
+  </style>
+</head>
+<body class="antialiased flex items-center justify-center p-5">
+  <main class="w-full max-w-[780px] space-y-6">
+    <header class="text-center space-y-2.5">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 shadow-xs text-[11.5px] font-bold text-[#0B57D0]">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Common HR · Interactive UI/UX Wireframes &amp; Prototypes</span>
+      </div>
+      <h1 class="text-[28px] sm:text-[34px] font-extrabold tracking-tight text-slate-900 leading-tight">
+        DigiTally Human (Pocket HR)
+      </h1>
+      <p class="text-[13.5px] sm:text-[14.5px] text-slate-600 max-w-[540px] mx-auto leading-relaxed">
+        Light-first + Dark-parity Sri Lankan Design System · Trilingual (සිංහල · தமிழ் · English) · Wireframe / Light / Dark · Live Device Screen Size Switcher.
+      </p>
+    </header>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <a href="./owner_wireframe.html" class="card rounded-[26px] p-6 flex flex-col justify-between gap-5 text-left">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0B57D0] to-[#0E858C] text-white flex items-center justify-center shadow-md">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-[#E8F1FF] text-[#08398C] text-[10.5px] font-bold">12 SCREENS + ADS</span>
+          </div>
+          <div>
+            <h2 class="text-[19px] font-bold text-slate-900">Owner App Wireframe</h2>
+            <p class="text-[12.5px] text-slate-600 mt-1 leading-relaxed">
+              Shared Start Page, Simple Self-Signup, App Logo Upload, Multi-Business Switcher, Editable Profile, Brand Theme Sync to Staff App, Sponsored Ad Overlay, and Google Play / App Store Subscription.
+            </p>
+          </div>
+        </div>
+        <div class="inline-flex items-center justify-center gap-2 w-full h-[46px] rounded-[14px] bg-[#0B57D0] text-white text-[13.5px] font-semibold shadow-sm">
+          <span>Open Owner Wireframe</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </div>
+      </a>
+
+      <a href="./employee_wireframe.html" class="card rounded-[26px] p-6 flex flex-col justify-between gap-5 text-left">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0E858C] to-[#0B57D0] text-white flex items-center justify-center shadow-md">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h10"/></svg>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-[#E0F6F6] text-[#085358] text-[10.5px] font-bold">17 SCREENS · STAFF APP</span>
+          </div>
+          <div>
+            <h2 class="text-[19px] font-bold text-slate-900">Employee Flow Wireframe</h2>
+            <p class="text-[12.5px] text-slate-600 mt-1 leading-relaxed">
+              Simple QR / Join Code onboarding &amp; SMS sign-in + 4 HRMain tabs (Punch, Leave, Attendance, Profile) + all 6 Side Menu screens (My Team, Organization, Salary Slips, Allowances, Debts, Todos).
+            </p>
+          </div>
+        </div>
+        <div class="inline-flex items-center justify-center gap-2 w-full h-[46px] rounded-[14px] bg-[#0E858C] text-white text-[13.5px] font-semibold shadow-sm">
+          <span>Open Employee Wireframe</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </div>
+      </a>
+    </section>
+
+    <footer class="text-center text-[11.5px] text-slate-500">
+      Package ID: <code class="font-mono font-semibold text-slate-700">asia.ceynet.human.common</code> · Hosted on Firebase Hosting
+    </footer>
+  </main>
+</body>
+</html>

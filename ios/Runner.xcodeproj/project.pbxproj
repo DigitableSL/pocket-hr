@@ -795,7 +795,7 @@
 					"-fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation";
-				PRODUCT_BUNDLE_IDENTIFIER = io.digitable.go.mydomex.human;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDK_STAT_CACHE_DIR = "$(PROJECT_TEMP_DIR)/SDKStatCaches.noindex";
@@ -831,8 +831,8 @@
 					"-fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation";
-				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.pocket;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.pocket;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.common;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDK_STAT_CACHE_DIR = "$(PROJECT_TEMP_DIR)/SDKStatCaches.noindex";
 				SDK_STAT_CACHE_ENABLE = NO;
@@ -865,8 +865,8 @@
 					"-fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation";
-				PRODUCT_BUNDLE_IDENTIFIER = io.digitable.go.mydomex.human;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = io.digitable.go.mydomex.human;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.common;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDK_STAT_CACHE_DIR = "$(PROJECT_TEMP_DIR)/SDKStatCaches.noindex";
 				SDK_STAT_CACHE_ENABLE = NO;
@@ -901,8 +901,8 @@
 					"-fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation";
-				PRODUCT_BUNDLE_IDENTIFIER = io.digitable.go.mydomex.human;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = io.digitable.go.mydomex.human;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.common;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDK_STAT_CACHE_DIR = "$(PROJECT_TEMP_DIR)/SDKStatCaches.noindex";
 				SDK_STAT_CACHE_ENABLE = NO;
@@ -935,8 +935,8 @@
 					"-fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation";
-				PRODUCT_BUNDLE_IDENTIFIER = io.digitable.go.mydomex.human;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = io.digitable.go.mydomex.human;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.common;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDK_STAT_CACHE_DIR = "$(PROJECT_TEMP_DIR)/SDKStatCaches.noindex";
 				SDK_STAT_CACHE_ENABLE = NO;
@@ -977,8 +977,8 @@
 					"-fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation";
-				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.pocket;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.pocket;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.common;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDK_STAT_CACHE_DIR = "$(PROJECT_TEMP_DIR)/SDKStatCaches.noindex";
@@ -1020,8 +1020,8 @@
 					"-fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation";
-				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.pocket;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.pocket;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.common;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDK_STAT_CACHE_DIR = "$(PROJECT_TEMP_DIR)/SDKStatCaches.noindex";
 				SDK_STAT_CACHE_ENABLE = NO;
@@ -1258,8 +1258,8 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
-				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.pocket;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.pocket;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.common;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -1292,8 +1292,8 @@
 					"-fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation";
-				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.pocket;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.pocket;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.common;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDK_STAT_CACHE_DIR = "$(PROJECT_TEMP_DIR)/SDKStatCaches.noindex";
 				SDK_STAT_CACHE_ENABLE = NO;
@@ -1332,8 +1332,8 @@
 					"-fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation";
-				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.pocket;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.pocket;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.common;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDK_STAT_CACHE_DIR = "$(PROJECT_TEMP_DIR)/SDKStatCaches.noindex";
 				SDK_STAT_CACHE_ENABLE = NO;
@@ -1644,7 +1644,7 @@
 					"-fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation";
-				PRODUCT_BUNDLE_IDENTIFIER = io.digitable.go.mydomex.human;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDK_STAT_CACHE_DIR = "$(PROJECT_TEMP_DIR)/SDKStatCaches.noindex";
 				SDK_STAT_CACHE_ENABLE = NO;
@@ -1686,7 +1686,7 @@
 					"-fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation";
-				PRODUCT_BUNDLE_IDENTIFIER = io.digitable.go.mydomex.human;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDK_STAT_CACHE_DIR = "$(PROJECT_TEMP_DIR)/SDKStatCaches.noindex";
 				SDK_STAT_CACHE_ENABLE = NO;
@@ -1743,8 +1743,8 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
-				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.pocket;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.pocket;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.common;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1834,8 +1834,8 @@
 					"-fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xcc -fbuild-session-file=$(PROJECT_TEMP_DIR)/Session.modulevalidation";
-				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.pocket;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.pocket;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.common;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDK_STAT_CACHE_DIR = "$(PROJECT_TEMP_DIR)/SDKStatCaches.noindex";
 				SDK_STAT_CACHE_ENABLE = NO;
@@ -2009,8 +2009,8 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.pocket;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.pocket;
+				PRODUCT_BUNDLE_IDENTIFIER = asia.ceynet.human.common;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = asia.ceynet.human.common;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

@@ -20,12 +20,20 @@ class SessionValidator {
       if (statusCode < 400) return;
 
       final urlStr = url?.toString().toLowerCase() ?? '';
-      final isTokenEndpoint =
-          urlStr.contains('/token') || urlStr.contains('accounts.');
+      final isTokenEndpoint = urlStr.contains('/token') ||
+          urlStr.contains('accounts.') ||
+          urlStr.contains('/auth/refresh');
       final isAuthFlowEndpoint = urlStr.contains('/sso/mobile-start') ||
-          urlStr.contains('/sso/mobile-callback');
+          urlStr.contains('/sso/mobile-callback') ||
+          urlStr.contains('/auth/login') ||
+          urlStr.contains('/auth/register') ||
+          urlStr.contains('/auth/verify-otp') ||
+          urlStr.contains('/auth/resend-otp') ||
+          urlStr.contains('/auth/forgot-password') ||
+          urlStr.contains('/auth/reset-password') ||
+          urlStr.contains('/tenants/resolve-invite');
 
-      // Do not interfere with initial SSO login flow
+      // Do not interfere with initial login / signup / OTP / invite flows
       if (isAuthFlowEndpoint) return;
 
       bool isSessionExpired = false;

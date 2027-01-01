@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DigiTally HR — Owner App Wireframe &amp; Prototype</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand-primary: #0B57D0;
+      --brand-primary-tint: rgba(11, 87, 208, 0.11);
+      --brand-secondary: #0E858C;
+      --brand-secondary-tint: rgba(14, 133, 140, 0.12);
+      --mesh-bg: linear-gradient(135deg, #DBEAFE 0%, #F4F6FB 52%, #CCFBF1 100%);
+      --orb-1: rgba(11, 87, 208, 0.18);
+      --orb-2: rgba(14, 133, 140, 0.18);
+      --orb-3: rgba(99, 102, 241, 0.12);
+      --glass-bg: rgba(255, 255, 255, 0.74);
+      --glass-strong: rgba(255, 255, 255, 0.90);
+      --surface-solid: #FFFFFF;
+      --surface-subtle: rgba(15, 23, 42, 0.045);
+      --text-primary: #141923;
+      --text-secondary: #5B6472;
+      --text-tertiary: #8A94A6;
+      --separator: rgba(15, 23, 42, 0.09);
+      --ok-bg: rgba(21, 128, 61, 0.12);
+      --ok-fg: #15803D;
+      --warn-bg: rgba(217, 119, 6, 0.14);
+      --warn-fg: #B45309;
+      --err-bg: rgba(220, 38, 38, 0.12);
+      --err-fg: #DC2626;
+      --info-bg: rgba(2, 132, 199, 0.12);
+      --info-fg: #0284C7;
+      --trial-bg: #FEF3C7;
+      --trial-fg: #78350F;
+    }
+
+    .dark-theme {
+      --brand-primary: #4D90FE;
+      --brand-primary-tint: rgba(77, 144, 254, 0.18);
+      --brand-secondary: #2DD4BF;
+      --brand-secondary-tint: rgba(45, 212, 191, 0.16);
+      --mesh-bg: linear-gradient(135deg, #0B1930 0%, #0E1117 52%, #071D20 100%);
+      --orb-1: rgba(77, 144, 254, 0.16);
+      --orb-2: rgba(45, 212, 191, 0.14);
+      --orb-3: rgba(99, 102, 241, 0.10);
+      --glass-bg: rgba(26, 33, 48, 0.76);
+      --glass-strong: rgba(20, 26, 38, 0.92);
+      --surface-solid: #171D29;
+      --surface-subtle: rgba(255, 255, 255, 0.07);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-tertiary: #64748B;
+      --separator: rgba(255, 255, 255, 0.10);
+      --ok-bg: rgba(74, 222, 128, 0.16);
+      --ok-fg: #4ADE80;
+      --warn-bg: rgba(251, 191, 36, 0.16);
+      --warn-fg: #FBBF24;
+      --err-bg: rgba(248, 113, 113, 0.16);
+      --err-fg: #F87171;
+      --info-bg: rgba(56, 189, 248, 0.16);
+      --info-fg: #38BDF8;
+      --trial-bg: rgba(251, 191, 36, 0.18);
+      --trial-fg: #FDE68A;
+    }
+
+    .wireframe-theme {
+      --brand-primary: #1E293B;
+      --brand-primary-tint: #E2E8F0;
+      --brand-secondary: #334155;
+      --brand-secondary-tint: #E2E8F0;
+      --mesh-bg: #F8FAFC;
+      --orb-1: transparent;
+      --orb-2: transparent;
+      --orb-3: transparent;
+      --glass-bg: #FFFFFF;
+      --glass-strong: #FFFFFF;
+      --surface-solid: #FFFFFF;
+      --surface-subtle: #F1F5F9;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-tertiary: #64748B;
+      --separator: #CBD5E1;
+      --ok-bg: #F1F5F9;
+      --ok-fg: #0F172A;
+      --warn-bg: #F1F5F9;
+      --warn-fg: #0F172A;
+      --err-bg: #F1F5F9;
+      --err-fg: #0F172A;
+      --info-bg: #F1F5F9;
+      --info-fg: #0F172A;
+      --trial-bg: #E2E8F0;
+      --trial-fg: #0F172A;
+    }
+    .wireframe-theme .glass-tile,
+    .wireframe-theme .solid-tile,
+    .wireframe-theme .glass-tab-bar {
+      border: 1.5px dashed #94A3B8 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 12% 14%, #E0ECFF 0%, #F2F4F8 50%, #DCF7F5 100%);
+      color: #141923;
+      overflow-x: hidden;
+    }
+    body.studio-dark {
+      background: radial-gradient(circle at 12% 14%, #0B1930 0%, #090C12 52%, #071A1E 100%);
+      color: #F8FAFC;
+    }
+    body.studio-wireframe { background: #E2E8F0; }
+
+    .app-mesh { background: var(--mesh-bg); color: var(--text-primary); }
+    .glass-tile {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: none;
+      box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+    }
+    .solid-tile {
+      background: var(--surface-solid);
+      border: none;
+      box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.06);
+    }
+    .glass-tab-bar {
+      background: var(--glass-strong);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: none;
+      box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.16);
+    }
+
+    .text-t1 { color: var(--text-primary); }
+    .text-t2 { color: var(--text-secondary); }
+    .text-t3 { color: var(--text-tertiary); }
+    .bg-subtle { background: var(--surface-subtle); }
+    .border-sep { border-color: var(--separator); }
+    .bg-brand { background: var(--brand-primary); }
+    .text-brand { color: var(--brand-primary); }
+    .bg-brand-tint { background: var(--brand-primary-tint); color: var(--brand-primary); }
+    .bg-sec { background: var(--brand-secondary); }
+    .text-sec { color: var(--brand-secondary); }
+    .bg-sec-tint { background: var(--brand-secondary-tint); color: var(--brand-secondary); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge-err { background: var(--err-bg); color: var(--err-fg); }
+    .badge-info { background: var(--info-bg); color: var(--info-fg); }
+    .badge-trial { background: var(--trial-bg); color: var(--trial-fg); }
+    .bg-danger { background: var(--err-fg); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    .phone-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+    .phone-scroll::-webkit-scrollbar { display: none; }
+
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .screen-enter { animation: fadeSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes orbFloat { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(10px, -10px) scale(1.06); } }
+    .orb-float { animation: orbFloat 11s ease-in-out infinite; }
+    .press-scale { transition: transform 0.13s ease, box-shadow 0.13s ease, background-color 0.13s ease; }
+    .press-scale:active { transform: scale(0.96); }
+
+    .iphone-frame {
+      box-shadow: 0 30px 70px -15px rgba(15, 23, 42, 0.26), 0 0 0 1px rgba(255, 255, 255, 0.45) inset, 0 0 0 10px #1C1C1E, 0 0 0 12px #3A3A3C;
+    }
+    body.studio-dark .iphone-frame {
+      box-shadow: 0 30px 80px -10px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.15) inset, 0 0 0 10px #141416, 0 0 0 12px #2C2C2E;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="min-h-screen w-full flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-10 px-3 sm:px-6 py-4 lg:py-8 max-w-[1260px] mx-auto">
+
+    <!-- Hidden File Input for Real App Logo Upload -->
+    <input id="logo-file-input" type="file" accept="image/*" class="hidden" />
+
+    <!-- Mobile Top Bar -->
+    <div class="w-full max-w-[412px] lg:hidden flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white/85 backdrop-blur-md shadow-sm">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#0B57D0] text-white shrink-0"><span class="ico text-[15px]">building</span></span>
+        <div class="truncate">
+          <p class="text-xs font-bold leading-tight text-slate-900">Owner Wireframe</p>
+          <p class="text-[11px] text-slate-500 leading-tight truncate" id="mobile-bar-screen">01. Welcome</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" data-action="open-staff-preview" class="press-scale px-2 py-1.5 rounded-xl bg-[#E0F6F6] text-[#085358] text-[10.5px] font-bold">Staff &rarr;</button>
+        <button type="button" data-action="open-screen-drawer" class="press-scale px-2.5 py-1.5 rounded-xl bg-slate-900 text-white text-[11px] font-semibold flex items-center gap-1"><span class="ico text-[13px]">apps</span><span>12</span></button>
+        <button type="button" data-action="cycle-size" class="press-scale px-2 h-8 rounded-xl bg-slate-100 text-slate-800 text-[10.5px] font-bold" id="mobile-size-btn">390px</button>
+        <button type="button" data-action="cycle-language" class="press-scale px-2 h-8 rounded-xl bg-[#E8F1FF] text-[#08398C] text-[11px] font-bold" id="mobile-lang-btn">සිංහල</button>
+        <button type="button" data-action="cycle-mode" class="press-scale px-2 h-8 rounded-xl bg-slate-100 text-slate-800 text-[10.5px] font-bold" id="mobile-mode-btn">Light</button>
+      </div>
+    </div>
+
+    <!-- Phone Frame -->
+    <div id="phone-frame-wrap" class="relative w-full shrink-0 transition-all duration-300" style="max-width: 390px;">
+      <div id="device-shell" class="iphone-frame relative w-full rounded-[42px] overflow-hidden app-mesh flex flex-col transition-all duration-300" style="height: 820px; max-height: 88vh;">
+        <!-- Ambient Mesh Orbs -->
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden z-0">
+          <div class="orb-float absolute -top-16 -left-16 w-[220px] h-[220px] rounded-full blur-3xl" style="background: var(--orb-1);"></div>
+          <div class="orb-float absolute top-[36%] -right-20 w-[240px] h-[240px] rounded-full blur-3xl" style="background: var(--orb-2); animation-delay:-4s;"></div>
+          <div class="orb-float absolute bottom-10 -left-12 w-[200px] h-[200px] rounded-full blur-3xl" style="background: var(--orb-3); animation-delay:-7s;"></div>
+        </div>
+        <!-- Status Bar -->
+        <div class="relative z-30 shrink-0 px-6 pt-3 pb-1.5 flex items-center justify-between text-[12px] font-semibold text-t1 select-none">
+          <span class="tabular-nums">9:41</span>
+          <div id="dynamic-island" class="w-[92px] h-[23px] rounded-full bg-black/90 flex items-center justify-end pr-2.5 transition-all"><span class="w-2 h-2 rounded-full bg-emerald-500/80"></span></div>
+          <div class="flex items-center gap-1"><span class="ico text-[14px]">signal</span><span class="ico text-[14px]">wifi</span><span class="ico text-[15px]">battery</span></div>
+        </div>
+        <!-- Viewport -->
+        <div id="screen-viewport" class="relative z-10 flex-1 overflow-y-auto phone-scroll"></div>
+        <!-- Floating Dock -->
+        <div id="bottom-tab-bar" class="relative z-30 shrink-0 px-3.5 pb-3.5 pt-1 pointer-events-none"></div>
+        <!-- Toast -->
+        <div id="app-toast" class="pointer-events-none absolute top-14 left-4 right-4 z-50 flex justify-center transition-all duration-200 opacity-0 -translate-y-2"></div>
+        <!-- Bottom Sheet Modal -->
+        <div id="app-modal" class="hidden absolute inset-0 z-50 bg-slate-950/45 backdrop-blur-xs flex items-end justify-center p-3"></div>
+        <!-- Centered In-Place Ad Overlay Dialog -->
+        <div id="ad-overlay" class="hidden absolute inset-0 z-[60] bg-slate-950/65 backdrop-blur-[2px] flex items-center justify-center p-4"></div>
+      </div>
+    </div>
+
+    <!-- Desktop Studio Controls -->
+    <aside class="hidden lg:flex flex-col gap-4 w-full max-w-[430px] pt-1">
+      <div class="rounded-3xl p-4 bg-white/90 backdrop-blur-xl shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0B57D0] to-[#0E858C] text-white flex items-center justify-center shadow-md"><span class="ico text-[20px]">building</span></div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h1 class="text-[15px] font-bold tracking-tight text-slate-900">Owner App Prototype</h1>
+                <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-[#E8F1FF] text-[#08398C]">Multi-Co.</span>
+              </div>
+              <p class="text-[11.5px] text-slate-500">Logo &amp; Theme Sync · Ads + Store Plan</p>
+            </div>
+          </div>
+          <button type="button" data-action="open-staff-preview" class="press-scale px-2.5 py-1.5 rounded-xl bg-[#E0F6F6] text-[#085358] text-[11px] font-bold whitespace-nowrap">Staff App &rarr;</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">View Mode</p>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100">
+              <button type="button" data-action="set-mode" data-mode="wireframe" class="mode-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">Wire</button>
+              <button type="button" data-action="set-mode" data-mode="light" class="mode-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">Light</button>
+              <button type="button" data-action="set-mode" data-mode="dark" class="mode-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">Dark</button>
+            </div>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Language</p>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100">
+              <button type="button" data-action="set-lang" data-lang="en" class="lang-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">EN</button>
+              <button type="button" data-action="set-lang" data-lang="si" class="lang-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">සිං</button>
+              <button type="button" data-action="set-lang" data-lang="ta" class="lang-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">தமி</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Screen Size</p>
+            <span id="size-readout" class="font-mono text-[10px] font-semibold text-slate-500">390 × 820dp · Phone</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100">
+            <button type="button" data-action="set-size" data-size="sm" class="size-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">Small</button>
+            <button type="button" data-action="set-size" data-size="md" class="size-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">Phone</button>
+            <button type="button" data-action="set-size" data-size="lg" class="size-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">Large</button>
+            <button type="button" data-action="set-size" data-size="tablet" class="size-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold">Tablet</button>
+          </div>
+        </div>
+        <!-- Reviewer Test Helpers -->
+        <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Sign-In Test Case</p>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100">
+              <button type="button" data-action="set-resolve-sim" data-val="single" class="sim-btn press-scale py-1 rounded-lg text-[10px] font-bold">1 Shop</button>
+              <button type="button" data-action="set-resolve-sim" data-val="multi" class="sim-btn press-scale py-1 rounded-lg text-[10px] font-bold">2 Shops</button>
+              <button type="button" data-action="set-resolve-sim" data-val="none" class="sim-btn press-scale py-1 rounded-lg text-[10px] font-bold">None</button>
+            </div>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Store Sheet Preview</p>
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100">
+              <button type="button" data-action="set-store-platform" data-val="play" class="store-btn press-scale py-1 rounded-lg text-[10px] font-bold">Play Store</button>
+              <button type="button" data-action="set-store-platform" data-val="apple" class="store-btn press-scale py-1 rounded-lg text-[10px] font-bold">App Store</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-3xl p-4 bg-white/90 backdrop-blur-xl shadow-sm">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Owner Full Path (12 Screens)</h2>
+          <button type="button" data-action="reset-demo" class="text-[11.5px] font-semibold text-[#0B57D0] hover:underline flex items-center gap-1"><span class="ico text-[12px]">refresh</span>Reset</button>
+        </div>
+        <div id="desktop-screen-grid" class="space-y-3"></div>
+      </div>
+
+      <div class="rounded-3xl p-4 bg-gradient-to-br from-[#EFF6FF] to-[#ECFEFF] text-xs text-slate-700 space-y-1">
+        <p class="font-bold text-[#08398C] flex items-center gap-1.5"><span class="ico text-[15px]">info</span><span id="ux-note-title">Design &amp; Flow Note</span></p>
+        <p class="leading-relaxed text-[11.5px]" id="ux-note-body"></p>
+      </div>
+    </aside>
+
+    <!-- Mobile Screen Drawer -->
+    <div id="screen-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-end justify-center p-3 lg:hidden">
+      <div class="w-full max-w-[412px] rounded-3xl bg-white p-4 shadow-2xl max-h-[82vh] overflow-y-auto space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-900">Owner Screens (12)</h2>
+          <button type="button" data-action="close-screen-drawer" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700"><span class="ico text-[16px]">close</span></button>
+        </div>
+        <div id="mobile-screen-grid" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SHARED_BRAND_KEY = 'digitally_hr_shared_brand';
+
+    const SVG_PATHS = {
+      apps: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+      groups: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      signal: '<path d="M4 20v-4m5 4v-8m5 8V8m5 12V4"/>',
+      wifi: '<path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>',
+      battery: '<rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2"/><rect x="5" y="10" width="10" height="4" rx="0.5" fill="currentColor" stroke="none"/>',
+      refresh: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+      close: '<path d="M18 6 6 18M6 6l12 12"/>',
+      info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/>',
+      back: '<path d="m15 18-6-6 6-6"/>',
+      arrow_right: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+      chevron_right: '<path d="m9 18 6-6-6-6"/>',
+      chevron_down: '<path d="m6 9 6 6 6-6"/>',
+      building: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+      check_circle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+      check: '<path d="M20 6 9 17l-5-5"/>',
+      clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+      cancel: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6m0-6 6 6"/>',
+      calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+      qr: '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zm4 0h2v2h-2zm-4 4h2v2h-2zm4 0h2v2h-2zm-2-2h2v2h-2z"/>',
+      home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+      bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+      search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+      map_pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+      share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+      printer: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+      phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+      globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>',
+      logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+      crown: '<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>',
+      award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+      megaphone: '<path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+      credit_card: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>',
+      user_plus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>',
+      mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+      lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+      user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+      scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/>',
+      sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+      copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+      shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>',
+      store: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+      file_text: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+      upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+      edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+      trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+    };
+
+    function iconSvg(name, size = 18, cls = '') {
+      const p = SVG_PATHS[name] || SVG_PATHS.info;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block shrink-0 ${cls}" aria-hidden="true">${p}</svg>`;
+    }
+    function upgradeStaticIcons() {
+      document.querySelectorAll('span.ico').forEach(el => {
+        const name = el.textContent.trim();
+        const m = el.className.match(/text-\[(\d+)px\]/);
+        const sz = m ? Number(m[1]) : 18;
+        const clean = el.className.replace(/\bico\b/g, '').replace(/text-\[\d+px\]/g, '').trim();
+        const wrap = document.createElement('span');
+        wrap.innerHTML = iconSvg(name, sz, clean);
+        el.replaceWith(wrap.firstElementChild);
+      });
+    }
+    function hexToRgba(hex, alpha = 0.12) {
+      const h = (hex || '#0B57D0').replace('#', '');
+      if (h.length !== 6) return `rgba(11, 87, 208, ${alpha})`;
+      const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+    function renderQrSvg(code, size = 148) {
+      let hash = 2166136261;
+      for (let i = 0; i < code.length; i++) { hash ^= code.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+      const n = 21, cell = size / n; let rects = '';
+      const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        let on = false;
+        if (isFinder(r, c)) { const lr = r < 7 ? r : r - (n - 7), lc = c < 7 ? c : c - (n - 7); on = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4); }
+        else on = ((Math.imul(hash ^ (r * 31 + c * 17), 2654435761) >>> 0) % 100) < 46;
+        if (on) rects += `<rect x="${(c * cell).toFixed(1)}" y="${(r * cell).toFixed(1)}" width="${(cell + 0.2).toFixed(1)}" height="${(cell + 0.2).toFixed(1)}" fill="#0F172A"/>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" class="block rounded-lg">${rects}</svg>`;
+    }
+
+    const SCREENS = [
+      { id: 'onboarding', group: '1. Business Self-Signup & Sign In', step: '01', name: 'Welcome (Role Select)' },
+      { id: 'owner_signup_1', group: '1. Business Self-Signup & Sign In', step: '02', name: 'Your Business (1/2)' },
+      { id: 'owner_signup_2', group: '1. Business Self-Signup & Sign In', step: '03', name: 'Shop Details & Logo (2/2)' },
+      { id: 'workspace_ready', group: '1. Business Self-Signup & Sign In', step: '04', name: 'Business Ready & QR' },
+      { id: 'login', group: '1. Business Self-Signup & Sign In', step: '05', name: 'Sign In' },
+      { id: 'forgot_password', group: '1. Business Self-Signup & Sign In', step: '06', name: 'Reset Password' },
+      { id: 'owner_home', group: '2. Owner Dashboard & Multi-Co.', step: '07', name: 'Owner Home (+ Ads)' },
+      { id: 'employees', group: '2. Owner Dashboard & Multi-Co.', step: '08', name: 'My Staff' },
+      { id: 'join_requests', group: '2. Owner Dashboard & Multi-Co.', step: '09', name: 'Leave & Join Requests' },
+      { id: 'company_qr', group: '2. Owner Dashboard & Multi-Co.', step: '10', name: 'Shop QR, Logo & Color' },
+      { id: 'owner_profile', group: '3. Profile, Ads & Store Plan', step: '11', name: 'My Profile & Businesses' },
+      { id: 'subscription', group: '3. Profile, Ads & Store Plan', step: '12', name: 'App Store / Play Plan' },
+    ];
+
+    const UX_NOTES = {
+      onboarding: 'Unified Shared Start Page — pixel-identical for BOTH Owners & Staff. Common trilingual copy; role-specific steps appear on Page 2 after selecting Role.',
+      owner_signup_1: 'Owner Page 2: 14-day free trial highlight + 3-step guide + simple 1-minute signup (Mobile first, personal Gmail fine, optional password).',
+      owner_signup_2: 'Shop Details + App Logo Upload + Brand Color Theme Picker (chosen color & logo sync automatically to the Staff App!).',
+      workspace_ready: 'Top-left Back Arrow before going Home, uploaded logo preview, scannable Shop QR, Download QR poster button, and WhatsApp share.',
+      login: 'Simple mobile/email sign in (SMS Code default, Password optional). Supports owners with multiple businesses seamlessly.',
+      forgot_password: '6-digit recovery code sent to registered mobile number or email.',
+      owner_home: 'Multi-Company Switcher pill in header, Owner Profile button, live Bento stats, Sponsored Ad Banner + In-Place 5s Ad Overlay, and 1-tap Recent Leave & Join Requests.',
+      employees: 'Staff directory scoped to the currently active business. Switch business on Home or Profile to view that branch/company’s staff.',
+      join_requests: 'Unified Requests Hub: switch between Staff Leave Requests (Annual/Medical/Casual/Short Leave with dates & reasons) and Staff Join Requests with 1-tap Approve / Reject.',
+      company_qr: 'Printable Shop QR poster with uploaded App Logo, Download QR, WhatsApp share, and live Brand Color Picker synced directly to Staff App.',
+      owner_profile: 'Editable Owner Profile & Active Business Settings (edit name, phone, email, shop details, website, upload/remove App Logo, pick Brand Color synced to Staff App, and manage/switch/add Multiple Businesses).',
+      subscription: 'Google Play & Apple App Store In-App Subscription: removes ads, unlocks full features, 14-day free trial, Monthly/Yearly toggle, Restore Purchase, and native Store checkout sheet preview.',
+    };
+
+    const COPY = {
+      en: {
+        tagline: 'Attendance & Staff App · Sri Lanka',
+        startBadge: 'EASY SETUP',
+        heroTitle: 'Simple attendance & work in one app',
+        heroSub: 'For business owners and staff across Sri Lanka — in Sinhala, Tamil & English.',
+        feat1Title: 'Quick QR Check-In',
+        feat1Sub: 'Scan at your workplace entrance in seconds',
+        feat2Title: 'Daily Attendance & Leave',
+        feat2Sub: 'Track work hours & leave right on your phone',
+        feat3Title: 'Simple Mobile Sign In',
+        feat3Sub: 'Sign in with your phone number — no tech setup',
+        regOwnerBtn: 'Register My Business',
+        joinEmpBtn: 'I’m a Staff Member (Join)',
+        alreadyAccount: 'Already registered?',
+        signIn: 'Sign In',
+        step1Title: 'Tell us about your business',
+        step1Sub: 'No paperwork, no fingerprint machines. Try free for 14 days.',
+        ownerS1: 'Shop info',
+        ownerS2: 'Get Shop QR',
+        ownerS3: 'Live attendance',
+        compNameLbl: 'Business / Shop Name *',
+        ownerNameLbl: 'Your Name *',
+        ownerPhoneLbl: 'Mobile Number *',
+        ownerEmailLbl: 'Email Address *',
+        ownerPassLbl: 'Create Password (Optional)',
+        passHint: 'Leave blank if you prefer signing in with an SMS code.',
+        nextStepBtn: 'Next: Shop Details',
+        step2Title: 'About your shop',
+        step2Sub: 'Next: Get your shop QR code & see Present, Late & Leave live.',
+        industryLbl: 'Type of Business',
+        sizeLbl: 'How many staff do you have?',
+        addressLbl: 'Town / Shop Address (Optional)',
+        websiteLbl: 'Website / Page Link (Optional)',
+        logoLbl: 'Business / App Logo (Optional)',
+        uploadLogoBtn: 'Upload Logo',
+        changeLogoBtn: 'Change',
+        brandColorLbl: 'App Color Theme (Also updates Staff App)',
+        trialReassure: '14 days free · No card needed now',
+        createWorkspaceBtn: 'Create My Business',
+        readyTitle: 'Your Business is Ready!',
+        readySub: 'Download your Shop QR or share the code with your staff.',
+        downloadQrBtn: 'Download QR',
+        shareWhatsappNow: 'WhatsApp',
+        openDashBtn: 'Go to Home Screen',
+        loginTitle: 'Welcome Back',
+        loginSub: 'Enter your mobile number or email to sign in.',
+        idLbl: 'Mobile Number or Email',
+        continueBtn: 'Continue',
+        signInBtn: 'Sign In',
+        forgotLink: 'Forgot?',
+        forgotTitle: 'Reset Password',
+        forgotSub: 'Enter your mobile number or email. We’ll send a 6-digit code.',
+        sendResetBtn: 'Send 6-Digit Code',
+        greetingOwner: 'Good morning',
+        todayAtWork: 'At Work Today',
+        present: 'Present',
+        late: 'Late',
+        leave: 'Leave',
+        pending: 'Requests',
+        absent: 'Absent',
+        joinReqTitle: 'Join Requests',
+        companyQrTitle: 'Shop QR Code',
+        recentReqs: 'Recent Requests',
+        viewAll: 'View All',
+        accept: 'Accept',
+        reject: 'Reject',
+        all: 'All',
+        searchStaff: 'Search staff...',
+        pendingTab: 'Pending',
+        approvedTab: 'Approved',
+        qrTitle: 'Shop QR, Logo & Color',
+        qrSub: 'Stick at your entrance · Logo & color sync to Staff App',
+        adBadge: 'Ad · Sponsored',
+        removeAdsPro: 'Remove Ads',
+        adBannerTitle: 'Smart Payroll & EPF Helper',
+        adBannerSub: 'Calculate salaries & OT in 1 click.',
+        playAdBtn: 'Play Ad',
+        adPlaying: 'Ad playing',
+        adReady: 'Ready to skip',
+        skipIn: 'Skip in',
+        skipAd: 'Skip Ad',
+        adStageTitle: 'DigiTally Business Tools',
+        adStageSub: 'Simple HR & Attendance for Sri Lankan Businesses',
+        adHeroTitle: 'Go 100% Ad-Free',
+        adHeroSub: 'Subscribe via Google Play or App Store.',
+        goPro: 'View Plan →',
+        profileTitle: 'My Profile & Businesses',
+        profileSub: 'Edit your details, logo, color & manage companies',
+        saveChangesBtn: 'Save Changes',
+        myBusinessesTitle: 'My Businesses',
+        addBusinessBtn: '+ Add New Business',
+        planTitle: 'DigiTally HR Plan',
+        planSub: 'Remove ads & unlock full features via App Store or Google Play',
+        monthly: 'Monthly',
+        yearly: 'Yearly',
+        starterPlan: 'Business Plan',
+        subscribeBtn: 'Subscribe via Store',
+        manageSubBtn: 'Manage Store Subscription',
+        restoreBtn: 'Restore Previous Purchase',
+        navHome: 'Home',
+        navStaff: 'Staff',
+        navRequests: 'Requests',
+        navProfile: 'Profile',
+        quickActions: 'Quick Actions',
+      },
+      si: {
+        tagline: 'සේවක පැමිණීමේ යෙදුම · ශ්‍රී ලංකාව',
+        startBadge: 'පහසු සැකසුම',
+        heroTitle: 'එක් යෙදුමකින් පහසු පැමිණීම සහ රාජකාරි',
+        heroSub: 'ශ්‍රී ලංකාවේ ව්‍යාපාර හිමිකරුවන්ට සහ සේවකයින්ට — ඔබේ භාෂාවෙන්.',
+        feat1Title: 'ක්ෂණික QR පැමිණීම',
+        feat1Sub: 'ආයතන දොරටුවේදී තත්පර ගණනකින් ස්කෑන් කරන්න',
+        feat2Title: 'දිනපතා පැමිණීම සහ නිවාඩු',
+        feat2Sub: 'වැඩ වේලාවන් සහ නිවාඩු දුරකථනයෙන් බලන්න',
+        feat3Title: 'දුරකථන අංකයෙන් පහසු ඇතුල්වීම',
+        feat3Sub: 'සංකීර්ණ සැකසුම් නැත — SMS කේතයෙන් පිවිසෙන්න',
+        regOwnerBtn: 'මගේ ව්‍යාපාරය ලියාපදිංචි කරන්න',
+        joinEmpBtn: 'මම සේවකයෙක් (සම්බන්ධ වන්න)',
+        alreadyAccount: 'දැනටමත් ලියාපදිංචිද?',
+        signIn: 'ඇතුල් වන්න',
+        step1Title: 'ඔබේ ව්‍යාපාරය ගැන කියන්න',
+        step1Sub: 'පොත්පත් හෝ ඇඟිලි සලකුණු යන්ත්‍ර නැත. දින 14ක් නොමිලේ භාවිතා කරන්න.',
+        ownerS1: 'කඩේ විස්තර',
+        ownerS2: 'QR කේතය',
+        ownerS3: 'සජීවී පැමිණීම',
+        compNameLbl: 'ව්‍යාපාරයේ / කඩේ නම *',
+        ownerNameLbl: 'ඔබේ නම *',
+        ownerPhoneLbl: 'ජංගම දුරකථන අංකය *',
+        ownerEmailLbl: 'ඊමේල් ලිපිනය *',
+        ownerPassLbl: 'මුරපදයක් සාදන්න (අත්‍යවශ්‍ය නොවේ)',
+        passHint: 'SMS කේතයෙන් ඇතුල් වීමට කැමති නම් හිස්ව තබන්න.',
+        nextStepBtn: 'ඊළඟට: කඩේ විස්තර',
+        step2Title: 'ව්‍යාපාරයේ විස්තර',
+        step2Sub: 'ඊළඟට: QR කේතය ලබාගෙන පැමිණි, ප්‍රමාද සහ නිවාඩු සජීවීව බලන්න.',
+        industryLbl: 'ව්‍යාපාර වර්ගය',
+        sizeLbl: 'සේවකයින් කී දෙනෙක් ඉන්නවාද?',
+        addressLbl: 'නගරය / ලිපිනය (අත්‍යවශ්‍ය නොවේ)',
+        websiteLbl: 'වෙබ් අඩවිය / පිටුව (අත්‍යවශ්‍ය නොවේ)',
+        logoLbl: 'ව්‍යාපාර ලාංඡනය / App Logo (අත්‍යවශ්‍ය නොවේ)',
+        uploadLogoBtn: 'Logo එක් කරන්න',
+        changeLogoBtn: 'වෙනස් කරන්න',
+        brandColorLbl: 'යෙදුම් වර්ණය (සේවක යෙදුමේද වෙනස් වේ)',
+        trialReassure: 'දින 14ක් නොමිලේ · දැන් කාඩ්පතක් අවශ්‍ය නැත',
+        createWorkspaceBtn: 'මගේ ව්‍යාපාරය සාදන්න',
+        readyTitle: 'ඔබේ ව්‍යාපාරය සූදානම්!',
+        readySub: 'QR කේතය බාගන්න හෝ සේවකයින්ට WhatsApp කරන්න.',
+        downloadQrBtn: 'QR බාගන්න',
+        shareWhatsappNow: 'WhatsApp',
+        openDashBtn: 'මුල් පිටුවට යන්න',
+        loginTitle: 'ආයුබෝවන්',
+        loginSub: 'ඇතුල් වීමට ඔබේ දුරකථන අංකය හෝ ඊමේල් දෙන්න.',
+        idLbl: 'දුරකථන අංකය හෝ ඊමේල්',
+        continueBtn: 'ඉදිරියට යන්න',
+        signInBtn: 'ඇතුල් වන්න',
+        forgotLink: 'අමතකද?',
+        forgotTitle: 'මුරපදය නැවත සකසන්න',
+        forgotSub: 'අංක 6 කේතය ලබාගැනීමට දුරකථන අංකය හෝ ඊමේල් දෙන්න.',
+        sendResetBtn: 'කේතය එවන්න',
+        greetingOwner: 'සුබ උදෑසනක්',
+        todayAtWork: 'අද සේවයේ',
+        present: 'පැමිණි',
+        late: 'ප්‍රමාද',
+        leave: 'නිවාඩු',
+        pending: 'ඉල්ලීම්',
+        absent: 'නොපැමිණි',
+        joinReqTitle: 'සම්බන්ධ වීමේ ඉල්ලීම්',
+        companyQrTitle: 'ව්‍යාපාර QR',
+        recentReqs: 'මෑත ඉල්ලීම්',
+        viewAll: 'සියල්ල',
+        accept: 'අනුමත',
+        reject: 'ප්‍රතික්ෂේප',
+        all: 'සියල්ල',
+        searchStaff: 'සේවකයෙකු සොයන්න...',
+        pendingTab: 'පොරොත්තු',
+        approvedTab: 'අනුමත කළ',
+        qrTitle: 'ව්‍යාපාර QR, Logo සහ වර්ණය',
+        qrSub: 'දොරටුවේ අලවන්න · Logo සහ වර්ණය සේවක යෙදුමටත් යාවත්කාලීන වේ',
+        adBadge: 'දැන්වීම · අනුග්‍රහය',
+        removeAdsPro: 'දැන්වීම් ඉවත්',
+        adBannerTitle: 'Smart Payroll සහ EPF සහායකය',
+        adBannerSub: 'වැටුප් සහ අතිකාල එක් ක්ලික් එකකින්.',
+        playAdBtn: 'බලන්න',
+        adPlaying: 'දැන්වීම ධාවනය වේ',
+        adReady: 'වසා දැමිය හැක',
+        skipIn: 'මඟහරින්න',
+        skipAd: 'වසන්න',
+        adStageTitle: 'DigiTally ව්‍යාපාර මෙවලම්',
+        adStageSub: 'ශ්‍රී ලංකා ව්‍යාපාර සඳහා සරල HR පද්ධතිය',
+        adHeroTitle: '100% දැන්වීම් රහිත අත්දැකීම',
+        adHeroSub: 'Google Play හෝ App Store හරහා සක්‍රීය කරන්න.',
+        goPro: 'පැකේජය →',
+        profileTitle: 'මගේ විස්තර සහ ව්‍යාපාර',
+        profileSub: 'ඔබේ විස්තර, Logo, වර්ණය සහ ව්‍යාපාර කළමනාකරණය කරන්න',
+        saveChangesBtn: 'වෙනස්කම් සුරකින්න',
+        myBusinessesTitle: 'මගේ ව්‍යාපාර',
+        addBusinessBtn: '+ නව ව්‍යාපාරයක් එක් කරන්න',
+        planTitle: 'DigiTally HR පැකේජය',
+        planSub: 'App Store සහ Google Play හරහා දැන්වීම් ඉවත් කර සියලු පහසුකම් ගන්න',
+        monthly: 'මාසිකව',
+        yearly: 'වාර්ෂිකව',
+        starterPlan: 'ව්‍යාපාර පැකේජය',
+        subscribeBtn: 'Store හරහා සක්‍රීය කරන්න',
+        manageSubBtn: 'Store ගිණුමෙන් කළමනාකරණය කරන්න',
+        restoreBtn: 'පෙර මිලදී ගැනීම නැවත ලබාගන්න',
+        navHome: 'මුල් පිටුව',
+        navStaff: 'සේවකයින්',
+        navRequests: 'ඉල්ලීම්',
+        navProfile: 'මගේ ගිණුම',
+        quickActions: 'ක්ෂණික ක්‍රියා',
+      },
+      ta: {
+        tagline: 'ஊழியர் வருகை செயலி · இலங்கை',
+        startBadge: 'எளிய அமைப்பு',
+        heroTitle: 'ஒரே செயலியில் எளிய வருகை & பணி',
+        heroSub: 'இலங்கை வணிக உரிமையாளர்கள் மற்றும் ஊழியர்களுக்காக — உங்கள் மொழியில்.',
+        feat1Title: 'விரைவு QR வருகை',
+        feat1Sub: 'நுழைவாயிலில் நொடிகளில் ஸ்கேன் செய்யுங்கள்',
+        feat2Title: 'தினசரி வருகை & விடுப்பு',
+        feat2Sub: 'பணி நேரம் & விடுப்பை மொபைலில் பார்க்கலாம்',
+        feat3Title: 'மொபைல் எண் மூலம் எளிய உள்நுழைவு',
+        feat3Sub: 'சிக்கலான அமைப்புகள் இல்லை — SMS குறியீட்டில் உள்ளே வாருங்கள்',
+        regOwnerBtn: 'எனது வணிகத்தை பதிவு செய்க',
+        joinEmpBtn: 'நான் ஊழியர் (சேரவும்)',
+        alreadyAccount: 'ஏற்கனவே பதிவு செய்தீர்களா?',
+        signIn: 'உள்நுழையவும்',
+        step1Title: 'உங்கள் வணிகம் பற்றி கூறுங்கள்',
+        step1Sub: 'காகிதமும் கைரேகை இயந்திரமும் இல்லை. 14 நாட்கள் இலவசம்.',
+        ownerS1: 'கடை விவரம்',
+        ownerS2: 'கடை QR',
+        ownerS3: 'நேரலை வருகை',
+        compNameLbl: 'வணிகம் / கடையின் பெயர் *',
+        ownerNameLbl: 'உங்கள் பெயர் *',
+        ownerPhoneLbl: 'மொபைல் எண் *',
+        ownerEmailLbl: 'மின்னஞ்சல் *',
+        ownerPassLbl: 'கடவுச்சொல் (விருப்பம்)',
+        passHint: 'SMS குறியீட்டில் உள்நுழைய விரும்பினால் காலியாக விடவும்.',
+        nextStepBtn: 'அடுத்து: கடை விவரங்கள்',
+        step2Title: 'உங்கள் கடை விவரங்கள்',
+        step2Sub: 'அடுத்து: கடை QR பெற்று வருகை, தாமதம் & விடுப்பை உடனே பாருங்கள்.',
+        industryLbl: 'வணிக வகை',
+        sizeLbl: 'எத்தனை ஊழியர்கள் உள்ளனர்?',
+        addressLbl: 'நகரம் / முகவரி (விருப்பம்)',
+        websiteLbl: 'இணையதளம் / பக்கம் (விருப்பம்)',
+        logoLbl: 'வணிக லோகோ / App Logo (விருப்பம்)',
+        uploadLogoBtn: 'லோகோ பதிவேற்று',
+        changeLogoBtn: 'மாற்று',
+        brandColorLbl: 'செயலி நிறம் (ஊழியர் செயலியிலும் மாறும்)',
+        trialReassure: '14 நாட்கள் இலவசம் · இப்போது கார்டு தேவையில்லை',
+        createWorkspaceBtn: 'எனது வணிகத்தை உருவாக்குக',
+        readyTitle: 'உங்கள் வணிகம் தயார்!',
+        readySub: 'கடை QR-ஐ பதிவிறக்கவும் அல்லது WhatsApp-இல் பகிரவும்.',
+        downloadQrBtn: 'QR பதிவிறக்கு',
+        shareWhatsappNow: 'WhatsApp',
+        openDashBtn: 'முகப்புப் பக்கத்திற்குச் செல்க',
+        loginTitle: 'வணக்கம்',
+        loginSub: 'உள்நுழைய உங்கள் மொபைல் எண் அல்லது மின்னஞ்சலை உள்ளிடவும்.',
+        idLbl: 'மொபைல் எண் அல்லது மின்னஞ்சல்',
+        continueBtn: 'தொடரவும்',
+        signInBtn: 'உள்நுழையவும்',
+        forgotLink: 'மறந்ததா?',
+        forgotTitle: 'கடவுச்சொல் மீட்டமை',
+        forgotSub: '6 இலக்க குறியீடு பெற மொபைல் எண் அல்லது மின்னஞ்சல் உள்ளிடவும்.',
+        sendResetBtn: 'குறியீடு அனுப்பு',
+        greetingOwner: 'காலை வணக்கம்',
+        todayAtWork: 'இன்று பணியில்',
+        present: 'வருகை',
+        late: 'தாமதம்',
+        leave: 'விடுப்பு',
+        pending: 'கோரிக்கை',
+        absent: 'வரவில்லை',
+        joinReqTitle: 'சேர்ப்பு கோரிக்கைகள்',
+        companyQrTitle: 'கடை QR',
+        recentReqs: 'சமீபத்திய கோரிக்கைகள்',
+        viewAll: 'அனைத்தும்',
+        accept: 'அனுமதி',
+        reject: 'நிராகரி',
+        all: 'அனைத்தும்',
+        searchStaff: 'ஊழியர் தேடுக...',
+        pendingTab: 'காத்திருப்பு',
+        approvedTab: 'அனுமதித்தவை',
+        qrTitle: 'கடை QR, லோகோ & நிறம்',
+        qrSub: 'நுழைவாயிலில் ஒட்டவும் · ஊழியர் செயலியிலும் மாறும்',
+        adBadge: 'விளம்பரம் · ஆதரவு',
+        removeAdsPro: 'விளம்பரம் நீக்க',
+        adBannerTitle: 'Smart Payroll & EPF உதவியாளர்',
+        adBannerSub: '1 கிளிக்கில் சம்பளம் & OT கணக்கீடு.',
+        playAdBtn: 'பார்க்க',
+        adPlaying: 'விளம்பரம் ஓடுகிறது',
+        adReady: 'மூடலாம்',
+        skipIn: 'தவிர்க்க',
+        skipAd: 'மூடு',
+        adStageTitle: 'DigiTally வணிக கருவிகள்',
+        adStageSub: 'இலங்கை வணிகங்களுக்கான எளிய HR செயலி',
+        adHeroTitle: '100% விளம்பரமில்லா அனுபவம்',
+        adHeroSub: 'Google Play அல்லது App Store மூலம் சந்தா செய்க.',
+        goPro: 'திட்டம் →',
+        profileTitle: 'எனது விவரம் & வணிகங்கள்',
+        profileSub: 'விவரம், லோகோ, நிறம் & பல நிறுவனங்களை நிர்வகிக்க',
+        saveChangesBtn: 'மாற்றங்களைச் சேமி',
+        myBusinessesTitle: 'எனது வணிகங்கள்',
+        addBusinessBtn: '+ புதிய வணிகம் சேர்க்க',
+        planTitle: 'DigiTally HR திட்டம்',
+        planSub: 'App Store & Google Play மூலம் விளம்பரங்களை நீக்கி முழு வசதி பெறுக',
+        monthly: 'மாதாந்திரம்',
+        yearly: 'ஆண்டு',
+        starterPlan: 'வணிகத் திட்டம்',
+        subscribeBtn: 'Store மூலம் சந்தா செய்க',
+        manageSubBtn: 'Store-இல் சந்தாவை நிர்வகிக்க',
+        restoreBtn: 'முந்தைய வாங்குதலை மீட்டமை',
+        navHome: 'முகப்பு',
+        navStaff: 'ஊழியர்',
+        navRequests: 'கோரிக்கை',
+        navProfile: 'சுயவிவரம்',
+        quickActions: 'விரைவு செயல்கள்',
+      }
+    };
+
+    const BRAND_SWATCHES = ['#0B57D0', '#1D4ED8', '#0E858C', '#15803D', '#7C3AED', '#C2410C'];
+    const INDUSTRIES = ['Shop / Retail', 'Hardware', 'Bakery / Cafe', 'Salon / Pharmacy', 'Garage / Auto', 'Office / Other'];
+    const EMP_RANGES = ['1-10', '11-50', '51-200', '200+'];
+
+    function makeInviteCode(name, suffix = '4064') {
+      const clean = (name || 'SAMAN').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 5).padEnd(5, 'X');
+      return `${clean}-${suffix}`;
+    }
+    function extractTown(address) {
+      if (!address) return 'Sri Lanka';
+      const parts = address.split(',').map(s => s.trim()).filter(Boolean);
+      return parts[parts.length - 1] || 'Sri Lanka';
+    }
+
+    const DEVICE_SIZES = {
+      sm: { w: 360, h: 740, r: 36, label: '360 × 740dp · Small Android', short: '360px', island: true },
+      md: { w: 390, h: 820, r: 42, label: '390 × 820dp · Standard Phone', short: '390px', island: true },
+      lg: { w: 430, h: 874, r: 46, label: '430 × 874dp · Large Phone', short: '430px', island: true },
+      tablet: { w: 600, h: 840, r: 28, label: '600 × 840dp · Tablet (<=600dp)', short: '600px', island: false },
+    };
+
+    function createInitialState() {
+      return {
+        mode: 'light', lang: 'en', size: 'md', screen: 'onboarding',
+        isSubscribed: false, billingCycle: 'monthly', storePlatform: 'play',
+        adOpen: false, adSecondsLeft: 5,
+        // Owner personal profile (editable)
+        ownerName: 'Saman Kumara',
+        ownerPhone: '77 452 8190',
+        ownerEmail: 'saman.hardware@gmail.com',
+        ownerPassword: '',
+        // Multi-Company support (owner can have multiple businesses)
+        activeBizId: 'biz1',
+        addingNewBusiness: false,
+        businesses: [
+          {
+            id: 'biz1',
+            companyName: 'Saman Hardware & Builders',
+            codeSuffix: '4064',
+            industry: 'Hardware',
+            employeeCountRange: '1-10',
+            address: 'No. 42, Main Street, Gampaha',
+            website: '',
+            primaryColor: '#0B57D0',
+            logoDataUrl: '',
+            leaveRequests: [
+              { id: 'l1', name: 'Nimal Jayasinghe', role: 'Cashier', type: 'Annual Leave', dates: '05–06 Jan', days: '2 Days', reason: 'Family trip to Kandy', time: '15m', status: 'pending' },
+              { id: 'l2', name: 'Kavindi Perera', role: 'Counter Sales', type: 'Medical Leave', dates: '02 Jan', days: '1 Day', reason: 'Dental clinic visit', time: '1h', status: 'pending' },
+              { id: 'l3', name: 'Roshan Bandara', role: 'Delivery Driver', type: 'Short Leave', dates: '28 Dec', days: '2 Hrs', reason: 'School pick-up', time: '2d', status: 'approved' },
+            ],
+            joinRequests: [
+              { id: 'r1', name: 'Chamara Silva', role: 'Delivery Helper', phone: '+94 71 884 2210', time: '10m', status: 'pending' },
+              { id: 'r2', name: 'Tharushi Fernando', role: 'Cashier', phone: '+94 76 551 9043', time: '35m', status: 'pending' },
+              { id: 'r3', name: 'Suresh Kumar', role: 'Store Helper', phone: '+94 77 312 4498', time: '1h', status: 'pending' },
+            ],
+            staff: [
+              { id: 's1', name: 'Nimal Jayasinghe', role: 'Cashier', phone: '+94 77 201 3341', inTime: '08:22 AM', status: 'present' },
+              { id: 's2', name: 'Fathima Rizwan', role: 'Billing & Accounts', phone: '+94 76 910 2280', inTime: '08:28 AM', status: 'present' },
+              { id: 's3', name: 'Roshan Bandara', role: 'Delivery Driver', phone: '+94 71 445 8120', inTime: '08:54 AM', status: 'late' },
+              { id: 's4', name: 'Kavindi Perera', role: 'Counter Sales', phone: '+94 77 654 1192', inTime: '—', status: 'leave' },
+              { id: 's5', name: 'Pradeep Kumara', role: 'Store Helper', phone: '+94 70 331 9920', inTime: '—', status: 'absent' },
+            ],
+          },
+          {
+            id: 'biz2',
+            companyName: 'Saman Timber Depot',
+            codeSuffix: '9012',
+            industry: 'Shop / Retail',
+            employeeCountRange: '1-10',
+            address: 'No. 18, Kandy Road, Kadawatha',
+            website: 'www.samantimber.lk',
+            primaryColor: '#15803D',
+            logoDataUrl: '',
+            leaveRequests: [
+              { id: 'l4', name: 'Dilshan Perera', role: 'Lorry Driver', type: 'Casual Leave', dates: '04 Jan', days: '1 Day', reason: 'Personal bank errand', time: '40m', status: 'pending' },
+            ],
+            joinRequests: [
+              { id: 'r4', name: 'Ruwan Kumara', role: 'Yard Supervisor', phone: '+94 77 801 4422', time: '25m', status: 'pending' },
+            ],
+            staff: [
+              { id: 's6', name: 'Ajith Bandara', role: 'Store Manager', phone: '+94 71 223 9981', inTime: '08:15 AM', status: 'present' },
+              { id: 's7', name: 'Dilshan Perera', role: 'Lorry Driver', phone: '+94 76 410 8822', inTime: '08:30 AM', status: 'present' },
+              { id: 's8', name: 'Mahesh Silva', role: 'Timber Cutter', phone: '+94 77 552 1034', inTime: '08:50 AM', status: 'late' },
+            ],
+          },
+        ],
+        // Sign-in state
+        loginIdentifier: '077 452 8190',
+        resolveScenario: 'single',
+        resolvedBusiness: null,
+        loginMethod: 'sms',
+        // Filters
+        reqCategory: 'leave', // 'leave' | 'join'
+        joinTab: 'pending', staffFilter: 'all', staffSearch: '',
+      };
+    }
+
+    let state = createInitialState(), toastTimer = null, adInterval = null;
+    function t(k) { return (COPY[state.lang] && COPY[state.lang][k]) || COPY.en[k] || k; }
+    function initials(name) { return (name || 'U').split(' ').filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'B'; }
+    function firstName(name) { return (name || 'Owner').trim().split(/\s+/)[0]; }
+    function activeBiz() { return state.businesses.find(b => b.id === state.activeBizId) || state.businesses[0]; }
+    function bizCode(b) { return makeInviteCode(b.companyName, b.codeSuffix || '4064'); }
+
+    function syncSharedBrand() {
+      const b = activeBiz();
+      const payload = {
+        companyName: b.companyName,
+        companyCode: bizCode(b),
+        companySub: `${b.industry} · ${extractTown(b.address)}`,
+        primaryColor: b.primaryColor || '#0B57D0',
+        logoDataUrl: b.logoDataUrl || '',
+      };
+      try { localStorage.setItem(SHARED_BRAND_KEY, JSON.stringify(payload)); } catch (_) {}
+    }
+
+    function renderBizLogo(b, boxCls = 'w-10 h-10 rounded-2xl', txtCls = 'text-sm') {
+      if (b.logoDataUrl) {
+        return `<div class="${boxCls} overflow-hidden bg-white shadow-sm shrink-0 flex items-center justify-center"><img src="${b.logoDataUrl}" alt="${b.companyName}" class="w-full h-full object-cover" /></div>`;
+      }
+      return `<div class="${boxCls} text-white font-extrabold ${txtCls} flex items-center justify-center shrink-0 shadow-sm" style="background:${b.primaryColor || 'var(--brand-primary)'};">${initials(b.companyName)}</div>`;
+    }
+
+    function stopAdTimer() { if (adInterval) { clearInterval(adInterval); adInterval = null; } }
+    function closeAdOverlay() { stopAdTimer(); state.adOpen = false; renderAdOverlay(); }
+    function startAdPlay() {
+      stopAdTimer();
+      const ws = ['owner_home', 'employees', 'join_requests', 'company_qr', 'owner_profile', 'subscription'];
+      if (!ws.includes(state.screen)) { state.screen = 'owner_home'; render(); }
+      state.adOpen = true; state.adSecondsLeft = 5; renderAdOverlay();
+      adInterval = setInterval(() => {
+        if (!state.adOpen) { stopAdTimer(); return; }
+        if (state.adSecondsLeft > 1) { state.adSecondsLeft--; renderAdOverlay(); }
+        else { state.adSecondsLeft = 0; stopAdTimer(); renderAdOverlay(); }
+      }, 1000);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('app-toast');
+      el.innerHTML = `<div class="px-3.5 py-2 rounded-2xl bg-slate-900/95 text-white text-[11.5px] font-semibold shadow-lg flex items-center gap-2">${iconSvg('check_circle', 14, 'text-emerald-400')}<span>${msg}</span></div>`;
+      el.classList.remove('opacity-0', '-translate-y-2'); el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.classList.add('opacity-0', '-translate-y-2'); el.classList.remove('opacity-100', 'translate-y-0'); }, 2200);
+    }
+    function openModal(title, bodyHtml) {
+      const modal = document.getElementById('app-modal');
+      modal.innerHTML = `<div class="w-full rounded-[28px] solid-tile p-4 shadow-2xl screen-enter max-h-[82vh] overflow-y-auto phone-scroll"><div class="w-9 h-1 rounded-full bg-slate-300 mx-auto mb-3"></div><div class="flex items-center justify-between gap-2 mb-3"><h3 class="text-[15px] font-bold text-t1">${title}</h3><button type="button" data-action="close-modal" class="w-7 h-7 rounded-full bg-subtle flex items-center justify-center text-t2">${iconSvg('close', 14)}</button></div>${bodyHtml}</div>`;
+      modal.classList.remove('hidden'); modal.onclick = (ev) => { if (ev.target === modal) closeModal(); };
+    }
+    function closeModal() { document.getElementById('app-modal').classList.add('hidden'); }
+    function statusBadge(status) {
+      const map = { present: { cls: 'badge-ok', lbl: t('present') }, late: { cls: 'badge-warn', lbl: t('late') }, pending: { cls: 'badge-warn', lbl: t('pending') }, absent: { cls: 'badge-err', lbl: t('absent') }, leave: { cls: 'badge-info', lbl: t('leave') } };
+      const s = map[status] || map.present;
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${s.cls}"><span class="w-1.5 h-1.5 rounded-full bg-current"></span>${s.lbl}</span>`;
+    }
+    function renderLangPills() {
+      const langs = [{ c: 'si', l: 'සිංහල' }, { c: 'ta', l: 'தமிழ்' }, { c: 'en', l: 'English' }];
+      return `<div class="glass-tile rounded-full p-0.5 grid grid-cols-3 gap-0.5">${langs.map(x => `<button type="button" data-action="set-lang" data-lang="${x.c}" class="press-scale py-1.5 rounded-full text-[11.5px] font-bold ${state.lang === x.c ? 'bg-brand text-white shadow-xs' : 'text-t2'}">${x.l}</button>`).join('')}</div>`;
+    }
+
+    // ==================== 01. SHARED START PAGE (IDENTICAL DESIGN FOR OWNER & STAFF) ====================
+    function renderOnboarding() {
+      return `
+        <div class="screen-enter min-h-full px-5 pt-1.5 pb-6 flex flex-col justify-between gap-4">
+          <div class="space-y-3.5">
+            ${renderLangPills()}
+            <div class="flex items-center justify-between pt-0.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-[12px] bg-brand text-white flex items-center justify-center shadow-md">${iconSvg('building', 19)}</div>
+                <div>
+                  <p class="text-[16px] font-extrabold tracking-tight text-t1 leading-tight">DigiTally HR</p>
+                  <p class="text-[11px] text-t2">${t('tagline')}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full badge-trial text-[10px] font-bold tracking-wide">${t('startBadge')}</span>
+            </div>
+
+            <div class="relative overflow-hidden rounded-[22px] p-4 glass-tile">
+              <div class="pointer-events-none absolute -top-8 -right-8 w-28 h-28 rounded-full opacity-20 blur-2xl bg-brand"></div>
+              <h1 class="text-[22px] leading-[1.2] font-bold tracking-tight text-t1 mb-1.5">${t('heroTitle')}</h1>
+              <p class="text-[12.5px] leading-relaxed text-t2">${t('heroSub')}</p>
+            </div>
+
+            <div class="space-y-2">
+              <div class="glass-tile rounded-[16px] p-3 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-brand-tint flex items-center justify-center shrink-0">${iconSvg('qr', 17)}</div>
+                <div class="min-w-0"><p class="text-[13px] font-semibold text-t1 leading-tight">${t('feat1Title')}</p><p class="text-[11px] text-t2 truncate">${t('feat1Sub')}</p></div>
+              </div>
+              <div class="glass-tile rounded-[16px] p-3 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-sec-tint flex items-center justify-center shrink-0">${iconSvg('groups', 17)}</div>
+                <div class="min-w-0"><p class="text-[13px] font-semibold text-t1 leading-tight">${t('feat2Title')}</p><p class="text-[11px] text-t2 truncate">${t('feat2Sub')}</p></div>
+              </div>
+              <div class="glass-tile rounded-[16px] p-3 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl badge-ok flex items-center justify-center shrink-0">${iconSvg('phone', 17)}</div>
+                <div class="min-w-0"><p class="text-[13px] font-semibold text-t1 leading-tight">${t('feat3Title')}</p><p class="text-[11px] text-t2 truncate">${t('feat3Sub')}</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button type="button" data-action="nav" data-screen="owner_signup_1" class="press-scale w-full h-[48px] px-4 rounded-[14px] bg-brand text-white font-semibold text-[14px] shadow-md flex items-center justify-center gap-2">
+              ${iconSvg('building', 17)}<span class="truncate">${t('regOwnerBtn')}</span>
+            </button>
+            <button type="button" data-action="open-employee-flow" class="press-scale w-full h-[46px] px-4 rounded-[14px] solid-tile text-sec font-semibold text-[13.5px] flex items-center justify-center gap-2">
+              ${iconSvg('scan', 17)}<span class="truncate">${t('joinEmpBtn')}</span>
+            </button>
+            <p class="text-center text-[12px] text-t2 pt-0.5">${t('alreadyAccount')} <button type="button" data-action="nav" data-screen="login" class="font-bold text-brand ml-1">${t('signIn')}</button></p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 02. BUSINESS SIGNUP STEP 1/2 ====================
+    function renderOwnerSignup1() {
+      const b = activeBiz();
+      const pwLen = (state.ownerPassword || '').length;
+      const pwOk = pwLen >= 6;
+      return `
+        <div class="screen-enter px-5 pt-1.5 pb-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <button type="button" data-action="nav" data-screen="${state.addingNewBusiness ? 'owner_profile' : 'onboarding'}" class="press-scale w-9 h-9 rounded-full glass-tile flex items-center justify-center text-t1">${iconSvg('back', 17)}</button>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full badge-trial text-[9.5px] font-bold">14 DAYS FREE</span>
+              <div class="flex items-center gap-1"><span class="w-5 h-1.5 rounded-full bg-brand"></span><span class="w-3.5 h-1.5 rounded-full bg-subtle"></span><span class="text-[11px] font-bold text-t2 ml-0.5">1/2</span></div>
+            </div>
+          </div>
+
+          <div>
+            <h1 class="text-[20px] font-bold tracking-tight text-t1 leading-tight">${t('step1Title')}</h1>
+            <p class="text-[12px] text-t2 mt-0.5">${t('step1Sub')}</p>
+          </div>
+
+          <!-- Owner Step-by-Step Mini Guide -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <div class="solid-tile rounded-[12px] px-2 py-2 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-brand text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">1</span>
+              <span class="text-[10.5px] font-bold text-t1 truncate">${t('ownerS1')}</span>
+            </div>
+            <div class="glass-tile rounded-[12px] px-2 py-2 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-brand-tint text-[10px] font-extrabold flex items-center justify-center shrink-0">2</span>
+              <span class="text-[10.5px] font-semibold text-t2 truncate">${t('ownerS2')}</span>
+            </div>
+            <div class="glass-tile rounded-[12px] px-2 py-2 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-sec-tint text-[10px] font-extrabold flex items-center justify-center shrink-0">3</span>
+              <span class="text-[10.5px] font-semibold text-t2 truncate">${t('ownerS3')}</span>
+            </div>
+          </div>
+
+          <div class="glass-tile rounded-[20px] p-3.5 space-y-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">${t('compNameLbl')}</label>
+              <div class="flex items-center h-[44px] px-3 rounded-[12px] solid-tile gap-2">
+                ${iconSvg('building', 15, 'text-t3')}
+                <input id="inp-company" type="text" value="${b.companyName}" placeholder="e.g. Saman Hardware" class="w-full bg-transparent text-[13.5px] font-medium text-t1 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">${t('ownerNameLbl')}</label>
+              <div class="flex items-center h-[44px] px-3 rounded-[12px] solid-tile gap-2">
+                ${iconSvg('user', 15, 'text-t3')}
+                <input id="inp-owner-name" type="text" value="${state.ownerName}" placeholder="e.g. Saman Kumara" class="w-full bg-transparent text-[13.5px] font-medium text-t1 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">${t('ownerPhoneLbl')}</label>
+              <div class="flex items-center h-[44px] rounded-[12px] solid-tile overflow-hidden">
+                <span class="px-2.5 font-mono font-bold text-[12.5px] text-t1 border-r border-sep">+94</span>
+                <input id="inp-owner-phone" type="tel" value="${state.ownerPhone}" placeholder="77 123 4567" class="w-full bg-transparent px-3 text-[13.5px] font-medium text-t1 tabular-nums outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">${t('ownerEmailLbl')}</label>
+              <div class="flex items-center h-[44px] px-3 rounded-[12px] solid-tile gap-2">
+                ${iconSvg('mail', 15, 'text-t3')}
+                <input id="inp-owner-email" type="email" value="${state.ownerEmail}" placeholder="yourname@gmail.com" class="w-full bg-transparent text-[13.5px] font-medium text-t1 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-semibold text-t2">${t('ownerPassLbl')}</label>
+                ${pwLen > 0 ? `<span class="text-[10px] font-bold ${pwOk ? 'text-emerald-600' : 'text-amber-600'}">${pwOk ? 'Looks good ✓' : 'Min 6 letters'}</span>` : ''}
+              </div>
+              <div class="flex items-center h-[44px] px-3 rounded-[12px] solid-tile gap-2">
+                ${iconSvg('lock', 15, 'text-t3')}
+                <input id="inp-owner-pass" type="password" value="${state.ownerPassword}" placeholder="Optional · 6+ characters" class="w-full bg-transparent text-[13.5px] text-t1 outline-none" />
+              </div>
+              <p class="text-[10.5px] text-t3 mt-1 leading-snug">${t('passHint')}</p>
+            </div>
+          </div>
+
+          <button type="button" data-action="nav" data-screen="owner_signup_2" class="press-scale w-full h-[48px] rounded-[14px] bg-brand text-white font-semibold text-[14px] shadow-md flex items-center justify-center gap-1.5">
+            <span>${t('nextStepBtn')}</span>${iconSvg('arrow_right', 16)}
+          </button>
+        </div>
+      `;
+    }
+
+    // ==================== 03. BUSINESS SIGNUP STEP 2/2 (WITH LOGO UPLOAD & THEME SYNC) ====================
+    function renderOwnerSignup2() {
+      const b = activeBiz();
+      return `
+        <div class="screen-enter px-5 pt-1.5 pb-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <button type="button" data-action="nav" data-screen="owner_signup_1" class="press-scale w-9 h-9 rounded-full glass-tile flex items-center justify-center text-t1">${iconSvg('back', 17)}</button>
+            <div class="flex items-center gap-1.5"><span class="w-6 h-1.5 rounded-full bg-brand"></span><span class="w-6 h-1.5 rounded-full bg-brand"></span><span class="text-[11px] font-bold text-t2 ml-1">2/2</span></div>
+          </div>
+
+          <div>
+            <h1 class="text-[20px] font-bold tracking-tight text-t1 leading-tight">${t('step2Title')}</h1>
+            <p class="text-[12px] text-t2 mt-0.5">${t('step2Sub')}</p>
+          </div>
+
+          <div class="glass-tile rounded-[20px] p-3.5 space-y-3">
+            <!-- App / Business Logo Upload (Flat row, no nested box) -->
+            <div class="pb-2.5 border-b border-sep">
+              <label class="block text-[11px] font-semibold text-t2 mb-1.5">${t('logoLbl')}</label>
+              <div class="flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${renderBizLogo(b, 'w-11 h-11 rounded-2xl', 'text-sm')}
+                  <div class="min-w-0">
+                    <p class="text-[12px] font-bold text-t1 truncate">${b.logoDataUrl ? 'Logo Uploaded ✓' : 'Shop / Company Logo'}</p>
+                    <p class="text-[10px] text-t2 truncate">Shown on your app, QR &amp; Staff App</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-action="trigger-logo-upload" class="press-scale px-3 py-1.5 rounded-xl bg-brand-tint text-[11px] font-bold flex items-center gap-1">${iconSvg('upload', 12)}<span>${b.logoDataUrl ? t('changeLogoBtn') : t('uploadLogoBtn')}</span></button>
+                  ${b.logoDataUrl ? `<button type="button" data-action="remove-logo" aria-label="Remove Logo" class="press-scale w-8 h-8 rounded-xl badge-err flex items-center justify-center">${iconSvg('trash', 13)}</button>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <!-- Type of Business -->
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1.5">${t('industryLbl')}</label>
+              <div class="flex flex-wrap gap-1.5">
+                ${INDUSTRIES.map(ind => `<button type="button" data-action="set-industry" data-val="${ind}" class="press-scale px-2.5 py-1 rounded-full text-[11px] font-semibold ${b.industry === ind ? 'bg-brand text-white shadow-xs' : 'solid-tile text-t2'}">${ind}</button>`).join('')}
+              </div>
+            </div>
+
+            <!-- Staff Count -->
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1.5">${t('sizeLbl')}</label>
+              <div class="grid grid-cols-4 gap-1.5">
+                ${EMP_RANGES.map(r => `<button type="button" data-action="set-emp-range" data-val="${r}" class="press-scale py-1.5 rounded-xl text-[11.5px] font-bold tabular-nums ${b.employeeCountRange === r ? 'bg-brand text-white shadow-xs' : 'solid-tile text-t2'}">${r}</button>`).join('')}
+              </div>
+            </div>
+
+            <!-- Town / Shop Address -->
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">${t('addressLbl')}</label>
+              <div class="flex items-center h-[40px] px-3 rounded-[12px] solid-tile gap-2">
+                ${iconSvg('map_pin', 14, 'text-t3')}
+                <input id="inp-address" type="text" value="${b.address}" placeholder="e.g. Main Street, Gampaha" class="w-full bg-transparent text-[13px] text-t1 outline-none" />
+              </div>
+            </div>
+
+            <!-- Optional Website / Page Link -->
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">${t('websiteLbl')}</label>
+              <div class="flex items-center h-[40px] px-3 rounded-[12px] solid-tile gap-2">
+                ${iconSvg('globe', 14, 'text-t3')}
+                <input id="inp-website" type="url" value="${b.website}" placeholder="e.g. www.samanhardware.lk" class="w-full bg-transparent text-[13px] text-t1 outline-none" />
+              </div>
+            </div>
+
+            <!-- App Color Theme (Syncs to Staff App) -->
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1.5">${t('brandColorLbl')}</label>
+              <div class="flex items-center gap-2.5">
+                ${BRAND_SWATCHES.map(hex => `<button type="button" data-action="set-brand-color" data-color="${hex}" aria-label="Color option" class="press-scale w-8 h-8 rounded-full flex items-center justify-center text-white ${b.primaryColor === hex ? 'ring-2 ring-offset-2 ring-slate-900/40 scale-110' : ''}" style="background:${hex};">${b.primaryColor === hex ? iconSvg('check', 14) : ''}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <button type="button" data-action="submit-signup" class="press-scale w-full h-[48px] rounded-[14px] bg-brand text-white font-semibold text-[14px] shadow-md flex items-center justify-center gap-1.5">
+              ${iconSvg('sparkles', 16)}<span>${t('createWorkspaceBtn')}</span>
+            </button>
+            <p class="text-center text-[11px] text-t2">${t('trialReassure')}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 04. BUSINESS READY (QR DOWNLOAD + TOP-LEFT BACK ARROW) ====================
+    function renderWorkspaceReady() {
+      const b = activeBiz();
+      const code = bizCode(b);
+      const town = extractTown(b.address);
+      const cleanWeb = (b.website || '').trim();
+      return `
+        <div class="screen-enter px-5 pt-1.5 pb-6 space-y-3">
+          <!-- Top-Left Back Arrow (before going to Home Screen) -->
+          <div class="flex items-center justify-start">
+            <button type="button" data-action="nav" data-screen="owner_signup_2" aria-label="Back to Shop Details" class="press-scale w-9 h-9 rounded-full glass-tile flex items-center justify-center text-t1 shadow-xs">${iconSvg('back', 17)}</button>
+          </div>
+
+          <div class="text-center space-y-1">
+            <div class="w-11 h-11 rounded-2xl badge-ok flex items-center justify-center mx-auto shadow-xs">${iconSvg('check_circle', 24)}</div>
+            <h1 class="text-[20px] font-bold text-t1">${t('readyTitle')}</h1>
+            <p class="text-[12px] text-t2 max-w-[270px] mx-auto leading-snug">${t('readySub')}</p>
+          </div>
+
+          <!-- Single Flat Glass Card (Zero Nested Boxes — Clean Hairline Dividers) -->
+          <div class="glass-tile rounded-[22px] p-4 space-y-3.5">
+            <!-- Row 1: Business Header -->
+            <div class="flex items-center gap-3">
+              ${renderBizLogo(b, 'w-10 h-10 rounded-2xl', 'text-sm')}
+              <div class="min-w-0 flex-1">
+                <p class="text-[14px] font-bold text-t1 truncate">${b.companyName}</p>
+                <p class="text-[11px] text-t2 truncate">${b.industry} · ${town}${cleanWeb ? ` · ${cleanWeb.replace(/^https?:\/\//i, '')}` : ''}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full badge-trial text-[9.5px] font-bold shrink-0">14 Days Free</span>
+            </div>
+
+            <!-- Row 2: Scannable Shop QR + Join Code (Flat, No Nested Card) -->
+            <div class="pt-3.5 border-t border-sep flex items-center gap-3.5">
+              <div class="p-1.5 rounded-xl bg-white shrink-0">${renderQrSvg(code, 76)}</div>
+              <div class="min-w-0 flex-1 space-y-1.5">
+                <div>
+                  <p class="text-[9.5px] font-semibold uppercase tracking-wider text-t3">Staff Join Code</p>
+                  <p class="font-mono text-[18px] font-extrabold tracking-wider text-t1 leading-tight">#${code}</p>
+                </div>
+                <button type="button" data-action="copy-code" class="press-scale px-3 py-1.5 rounded-xl bg-brand-tint text-[11px] font-bold inline-flex items-center gap-1">${iconSvg('copy', 12)}<span>Copy Code</span></button>
+              </div>
+            </div>
+
+            <!-- Row 3: Owner & Trial Details (Flat 2-Column Strip, No Inner Boxes) -->
+            <div class="pt-3.5 border-t border-sep grid grid-cols-2 gap-3">
+              <div class="min-w-0 pr-2 border-r border-sep">
+                <p class="text-[10px] text-t3">Business Owner</p>
+                <p class="text-[13px] font-bold text-t1 truncate mt-0.5">${state.ownerName}</p>
+                <p class="text-[10.5px] text-t2 tabular-nums">+94 ${state.ownerPhone}</p>
+              </div>
+              <div class="min-w-0 pl-1">
+                <p class="text-[10px] text-t3">Free Trial</p>
+                <p class="text-[13px] font-bold text-t1 mt-0.5">Up to 50 Staff</p>
+                <p class="text-[10.5px] text-t2">14 days free</p>
+              </div>
+            </div>
+
+            <!-- Row 4: Download QR & Share on WhatsApp -->
+            <div class="pt-3 border-t border-sep grid grid-cols-2 gap-2">
+              <button type="button" data-action="download-qr" class="press-scale h-[44px] rounded-[13px] bg-brand-tint font-bold text-[12px] flex items-center justify-center gap-1.5">
+                ${iconSvg('download', 15)}<span>${t('downloadQrBtn')}</span>
+              </button>
+              <button type="button" data-action="share-qr" class="press-scale h-[44px] rounded-[13px] badge-ok font-bold text-[12px] flex items-center justify-center gap-1.5">
+                ${iconSvg('share', 15)}<span>${t('shareWhatsappNow')}</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" data-action="nav" data-screen="owner_home" class="press-scale w-full h-[48px] rounded-[14px] bg-brand text-white font-semibold text-[14px] shadow-md flex items-center justify-center gap-2">
+            <span>${t('openDashBtn')}</span>${iconSvg('arrow_right', 16)}
+          </button>
+        </div>
+      `;
+    }
+
+    // ==================== 05. SIMPLE SIGN IN ====================
+    function renderLogin() {
+      return `
+        <div class="screen-enter px-5 pt-1.5 pb-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" data-action="nav" data-screen="onboarding" class="press-scale w-9 h-9 rounded-full glass-tile flex items-center justify-center text-t1">${iconSvg('back', 17)}</button>
+            <div class="w-9"></div>
+          </div>
+
+          <div>
+            <h1 class="text-[22px] font-bold tracking-tight text-t1">${t('loginTitle')}</h1>
+            <p class="text-[12.5px] text-t2 mt-0.5 leading-relaxed">${t('loginSub')}</p>
+          </div>
+
+          <div class="glass-tile rounded-[20px] p-4 space-y-3.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">${t('idLbl')}</label>
+              <div class="flex items-center h-[46px] px-3 rounded-[12px] solid-tile gap-2">
+                ${iconSvg('phone', 15, 'text-t3')}
+                <input id="inp-login-id" type="text" value="${state.loginIdentifier}" placeholder="077 452 8190 or email" class="w-full bg-transparent text-[13.5px] font-medium text-t1 outline-none" />
+              </div>
+            </div>
+
+            ${!state.resolvedBusiness ? `
+              <button type="button" data-action="resolve-tenant" class="press-scale w-full h-[48px] rounded-[13px] bg-brand text-white font-semibold text-[14px] shadow-md flex items-center justify-center gap-1.5">
+                <span>${t('continueBtn')}</span>${iconSvg('arrow_right', 16)}
+              </button>
+            ` : `
+              <div class="solid-tile rounded-[14px] p-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-brand text-white text-xs font-bold flex items-center justify-center shrink-0">${initials(state.resolvedBusiness.name)}</div>
+                  <div class="min-w-0">
+                    <p class="text-[13px] font-bold text-t1 truncate">${state.resolvedBusiness.name}</p>
+                    <p class="text-[11px] text-t2 truncate">${state.resolvedBusiness.sub}</p>
+                  </div>
+                </div>
+                <button type="button" data-action="clear-resolved" class="text-[11.5px] font-bold text-brand shrink-0">Change</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-subtle">
+                <button type="button" data-action="set-login-method" data-val="sms" class="py-1.5 rounded-lg text-[11.5px] font-bold ${state.loginMethod === 'sms' ? 'solid-tile text-t1' : 'text-t2'}">SMS Code</button>
+                <button type="button" data-action="set-login-method" data-val="password" class="py-1.5 rounded-lg text-[11.5px] font-bold ${state.loginMethod === 'password' ? 'solid-tile text-t1' : 'text-t2'}">Password</button>
+              </div>
+
+              ${state.loginMethod === 'sms' ? `
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="text-[11px] font-semibold text-t2">6-Digit SMS Code</label>
+                    <button type="button" data-action="resend-sms" class="text-[11px] font-bold text-brand">Resend</button>
+                  </div>
+                  <input type="text" maxlength="6" value="482910" class="w-full h-[46px] px-3 rounded-[12px] solid-tile font-mono text-center text-[17px] font-bold tracking-[0.3em] text-t1 outline-none" />
+                </div>
+              ` : `
+                <div>
+                  <div class="flex items-center justify-between mb-1"><label class="text-[11px] font-semibold text-t2">Password</label><button type="button" data-action="nav" data-screen="forgot_password" class="text-[11px] font-bold text-brand">${t('forgotLink')}</button></div>
+                  <div class="flex items-center h-[46px] px-3 rounded-[12px] solid-tile gap-2">${iconSvg('lock', 14, 'text-t3')}<input type="password" value="Saman@2027" class="w-full bg-transparent text-[13.5px] text-t1 outline-none" /></div>
+                </div>
+              `}
+
+              <button type="button" data-action="nav" data-screen="owner_home" class="press-scale w-full h-[48px] rounded-[13px] bg-brand text-white font-semibold text-[14px] shadow-md">${t('signInBtn')}</button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 06. FORGOT PASSWORD ====================
+    function renderForgotPassword() {
+      return `
+        <div class="screen-enter px-5 pt-1.5 pb-6 space-y-4">
+          <button type="button" data-action="nav" data-screen="login" class="press-scale w-9 h-9 rounded-full glass-tile flex items-center justify-center text-t1">${iconSvg('back', 17)}</button>
+          <div>
+            <h1 class="text-[21px] font-bold text-t1">${t('forgotTitle')}</h1>
+            <p class="text-[12.5px] text-t2 mt-0.5">${t('forgotSub')}</p>
+          </div>
+          <div class="glass-tile rounded-[20px] p-4 space-y-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-t2 mb-1">${t('idLbl')}</label>
+              <input type="text" value="077 ${state.ownerPhone.replace(/^77\s*/, '')}" class="w-full h-[44px] px-3 rounded-[12px] solid-tile text-[13.5px] text-t1 outline-none" />
+            </div>
+            <button type="button" data-action="send-reset" class="press-scale w-full h-[46px] rounded-[13px] bg-brand text-white font-semibold text-[14px] shadow-md">${t('sendResetBtn')}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 07. OWNER HOME (ORIGINAL COLOR THEME + CLEAN LAYOUT) ====================
+    function renderSponsoredBanner() {
+      if (state.isSubscribed) return '';
+      return `
+        <div class="solid-tile rounded-[18px] p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-md badge-warn text-[9.5px] font-bold">${t('adBadge')}</span>
+            <button type="button" data-action="nav" data-screen="subscription" class="text-[10.5px] font-bold text-brand flex items-center gap-1">${iconSvg('crown', 11)}<span>${t('removeAdsPro')}</span></button>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-brand-tint flex items-center justify-center shrink-0">${iconSvg('megaphone', 17)}</div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[12px] font-bold text-t1 truncate">${t('adBannerTitle')}</p>
+              <p class="text-[10.5px] text-t2 truncate">${t('adBannerSub')}</p>
+            </div>
+            <button type="button" data-action="trigger-ad" class="press-scale shrink-0 px-3 py-1.5 rounded-full bg-brand-tint text-[11px] font-bold flex items-center gap-1">${iconSvg('play', 10)}<span>${t('playAdBtn')}</span></button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOwnerHome() {
+      const b = activeBiz();
+      const pendingLeaves = (b.leaveRequests || []).filter(r => r.status === 'pending');
+      const pendingJoins = b.joinRequests.filter(r => r.status === 'pending');
+      const totalPending = pendingLeaves.length + pendingJoins.length;
+      const presentCount = b.staff.filter(s => s.status === 'present').length;
+      const lateCount = b.staff.filter(s => s.status === 'late').length;
+      const total = b.staff.length;
+      const code = bizCode(b);
+
+      return `
+        <div class="screen-enter px-4 pt-1 pb-3 space-y-3">
+          <!-- Clean Header: Business Switcher + Single Notification Bell -->
+          <header class="flex items-center justify-between gap-2 px-0.5">
+            <button type="button" data-action="open-company-switcher" class="press-scale flex items-center gap-2.5 min-w-0 text-left">
+              ${renderBizLogo(b, 'w-10 h-10 rounded-2xl', 'text-xs')}
+              <div class="min-w-0">
+                <div class="flex items-center gap-1">
+                  <p class="text-[11px] font-bold text-brand truncate max-w-[200px]">${b.companyName}</p>
+                  ${iconSvg('chevron_down', 13, 'text-brand shrink-0')}
+                </div>
+                <h1 class="text-[19px] leading-[1.15] font-bold tracking-tight text-t1 truncate">${t('greetingOwner')}, ${firstName(state.ownerName)}</h1>
+              </div>
+            </button>
+            <button type="button" data-action="nav" data-screen="join_requests" aria-label="Notifications" class="press-scale relative w-10 h-10 rounded-full glass-tile flex items-center justify-center text-t1 shrink-0">
+              ${iconSvg('bell', 18)}
+              ${totalPending > 0 ? `<span class="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-danger text-white text-[9.5px] font-bold flex items-center justify-center tabular-nums">${totalPending}</span>` : ''}
+            </button>
+          </header>
+
+          <!-- 4-Column Bento Grid -->
+          <section class="grid grid-cols-4 gap-2.5">
+            <!-- 2x2 Hero Attendance Tile -->
+            <button type="button" data-action="nav" data-screen="employees" class="press-scale text-left relative overflow-hidden col-span-2 row-span-2 p-3.5 rounded-[22px] glass-tile flex flex-col justify-between min-h-[144px]">
+              <div class="pointer-events-none absolute -bottom-8 -right-8 w-24 h-24 rounded-full opacity-15 blur-xl bg-brand"></div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full ${state.isSubscribed ? 'badge-ok' : 'badge-trial'} text-[9.5px] font-bold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-current"></span>${state.isSubscribed ? 'PRO ACTIVE' : '14 DAYS FREE'}
+                </span>
+                ${iconSvg('chevron_right', 14, 'text-t3')}
+              </div>
+              <div class="mt-2">
+                <p class="text-[11px] font-medium text-t2">${t('todayAtWork')}</p>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span class="text-[28px] font-extrabold tracking-tight text-t1 tabular-nums leading-none">${presentCount + lateCount}</span>
+                  <span class="text-[12.5px] font-semibold text-t2 tabular-nums">/ ${total}</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-subtle overflow-hidden mt-2.5">
+                  <div class="h-full rounded-full bg-brand" style="width:${Math.round(((presentCount + lateCount) / Math.max(total, 1)) * 100)}%"></div>
+                </div>
+              </div>
+            </button>
+
+            <!-- 4 Clean Stat Boxes (Icons Removed!) -->
+            <button type="button" data-action="filter-staff-go" data-filter="present" class="press-scale col-span-1 p-3 rounded-[18px] solid-tile flex flex-col items-start justify-between min-h-[67px] text-left">
+              <span class="text-[10.5px] font-semibold text-t2 truncate w-full">${t('present')}</span>
+              <span class="text-[22px] font-extrabold text-t1 tabular-nums leading-none">${presentCount}</span>
+            </button>
+            <button type="button" data-action="filter-staff-go" data-filter="late" class="press-scale col-span-1 p-3 rounded-[18px] solid-tile flex flex-col items-start justify-between min-h-[67px] text-left">
+              <span class="text-[10.5px] font-semibold text-t2 truncate w-full">${t('late')}</span>
+              <span class="text-[22px] font-extrabold text-t1 tabular-nums leading-none">${lateCount}</span>
+            </button>
+            <button type="button" data-action="open-leave-requests" class="press-scale col-span-1 p-3 rounded-[18px] solid-tile flex flex-col items-start justify-between min-h-[67px] text-left">
+              <span class="text-[10.5px] font-semibold text-t2 truncate w-full">${t('leave')}</span>
+              <span class="text-[22px] font-extrabold text-t1 tabular-nums leading-none">${pendingLeaves.length}</span>
+            </button>
+            <button type="button" data-action="open-join-requests" class="press-scale col-span-1 p-3 rounded-[18px] solid-tile flex flex-col items-start justify-between min-h-[67px] text-left">
+              <span class="text-[10.5px] font-semibold text-t2 truncate w-full">${t('pending')}</span>
+              <span class="text-[22px] font-extrabold text-t1 tabular-nums leading-none">${pendingJoins.length}</span>
+            </button>
+
+            <!-- 2 Middle Tiles (Original Glass + Solid Brand/Teal Theme) -->
+            <button type="button" data-action="nav" data-screen="company_qr" class="press-scale text-left col-span-2 p-3 rounded-[18px] glass-tile flex flex-col justify-between min-h-[80px]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10.5px] font-bold text-sec">${t('companyQrTitle')}</span>
+                ${iconSvg('qr', 17, 'text-t1')}
+              </div>
+              <div>
+                <p class="font-mono text-[13px] font-bold text-t1 truncate">#${code}</p>
+                <p class="text-[10px] text-t2 truncate">Download, logo &amp; color</p>
+              </div>
+            </button>
+            <button type="button" data-action="nav" data-screen="subscription" class="press-scale text-left col-span-2 p-3 rounded-[18px] solid-tile flex flex-col justify-between min-h-[80px]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10.5px] font-bold text-brand">${state.isSubscribed ? 'Business Plan' : 'Store Plan'}</span>
+                ${iconSvg('store', 16, 'text-brand')}
+              </div>
+              <div>
+                <p class="text-[13px] font-bold text-t1 truncate">${state.isSubscribed ? 'Active · Ad-Free' : '14 Days Left'}</p>
+                <p class="text-[10px] text-t2 truncate">${state.isSubscribed ? 'App Store / Play' : 'Remove ads →'}</p>
+              </div>
+            </button>
+          </section>
+
+          <!-- Sponsored Ad Banner -->
+          ${renderSponsoredBanner()}
+
+          <!-- Recent Requests (Consistent Layout + Unified Theme Buttons) -->
+          <section class="space-y-2">
+            <div class="flex items-center justify-between px-0.5">
+              <h2 class="text-[14px] font-bold text-t1">${t('recentReqs')} (${totalPending})</h2>
+              <button type="button" data-action="nav" data-screen="join_requests" class="text-[11.5px] font-semibold text-brand flex items-center gap-0.5">${t('viewAll')} ${iconSvg('arrow_right', 13)}</button>
+            </div>
+            ${totalPending === 0 ? `
+              <div class="solid-tile rounded-[16px] p-4 text-center text-[12px] text-t2">All leave &amp; join requests handled</div>
+            ` : `
+              ${pendingLeaves.slice(0, 1).map(lv => `
+                <div class="solid-tile rounded-[16px] p-3 space-y-2.5">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full badge-info flex items-center justify-center font-bold text-[11.5px] shrink-0">${initials(lv.name)}</div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5">
+                        <p class="text-[12.5px] font-bold text-t1 truncate">${lv.name}</p>
+                        <span class="px-1.5 py-0.5 rounded-md badge-info text-[9.5px] font-bold shrink-0">${lv.type}</span>
+                      </div>
+                      <p class="text-[10.5px] text-t2 truncate">${lv.dates} (${lv.days}) · ${lv.reason}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-end gap-2">
+                    <button type="button" data-action="reject-leave" data-id="${lv.id}" class="press-scale px-3.5 py-1.5 rounded-full bg-subtle text-t2 text-[11px] font-semibold">${t('reject')}</button>
+                    <button type="button" data-action="approve-leave" data-id="${lv.id}" class="press-scale px-4 py-1.5 rounded-full bg-brand text-white text-[11px] font-semibold shadow-xs">${t('accept')}</button>
+                  </div>
+                </div>
+              `).join('')}
+              ${pendingJoins.slice(0, 1).map(req => `
+                <div class="solid-tile rounded-[16px] p-3 space-y-2.5">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-brand-tint flex items-center justify-center font-bold text-[11.5px] shrink-0">${initials(req.name)}</div>
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5">
+                        <p class="text-[12.5px] font-bold text-t1 truncate">${req.name}</p>
+                        <span class="px-1.5 py-0.5 rounded-md bg-brand-tint text-[9.5px] font-bold shrink-0">Join</span>
+                      </div>
+                      <p class="text-[10.5px] text-t2 truncate">${req.role} · ${req.phone}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-end gap-2">
+                    <button type="button" data-action="reject-req" data-id="${req.id}" class="press-scale px-3.5 py-1.5 rounded-full bg-subtle text-t2 text-[11px] font-semibold">${t('reject')}</button>
+                    <button type="button" data-action="approve-req" data-id="${req.id}" class="press-scale px-4 py-1.5 rounded-full bg-brand text-white text-[11px] font-semibold shadow-xs">${t('accept')}</button>
+                  </div>
+                </div>
+              `).join('')}
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    // ==================== 08. STAFF DIRECTORY ====================
+    function renderEmployees() {
+      const b = activeBiz();
+      const filters = [{ id: 'all', lbl: t('all') }, { id: 'present', lbl: t('present') }, { id: 'late', lbl: t('late') }, { id: 'leave', lbl: t('leave') }, { id: 'absent', lbl: t('absent') }];
+      const filtered = b.staff.filter(s => (state.staffFilter === 'all' || s.status === state.staffFilter) && (!state.staffSearch || s.name.toLowerCase().includes(state.staffSearch.toLowerCase())));
+      return `
+        <div class="screen-enter px-4 pt-1 pb-3 space-y-3">
+          <div class="flex items-center justify-between px-0.5">
+            <div class="min-w-0">
+              <h1 class="text-[20px] font-bold text-t1">${t('navStaff')} (${b.staff.length})</h1>
+              <p class="text-[11px] text-t2 truncate">${b.companyName}</p>
+            </div>
+            <button type="button" data-action="nav" data-screen="company_qr" class="press-scale px-3 h-8 rounded-full bg-brand-tint text-[11px] font-bold flex items-center gap-1 shrink-0">${iconSvg('user_plus', 13)}<span>Invite Staff</span></button>
+          </div>
+          <div class="glass-tile rounded-full h-[42px] px-3.5 flex items-center gap-2">${iconSvg('search', 16, 'text-t3')}<input id="staff-search" type="search" value="${state.staffSearch}" placeholder="${t('searchStaff')}" class="w-full bg-transparent text-[13px] text-t1 outline-none" /></div>
+          <div class="flex gap-1.5 overflow-x-auto pb-0.5 phone-scroll">${filters.map(f => `<button type="button" data-action="set-staff-filter" data-filter="${f.id}" class="press-scale shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold ${state.staffFilter === f.id ? 'bg-brand text-white shadow-xs' : 'glass-tile text-t2'}">${f.lbl}</button>`).join('')}</div>
+          <div class="space-y-2">${filtered.map(emp => `
+            <button type="button" data-action="open-staff-detail" data-id="${emp.id}" class="press-scale w-full solid-tile rounded-[16px] p-3 flex items-center gap-2.5 text-left">
+              <div class="w-9 h-9 rounded-full bg-brand-tint flex items-center justify-center font-bold text-[11.5px] shrink-0">${initials(emp.name)}</div>
+              <div class="flex-1 min-w-0"><p class="text-[13px] font-bold text-t1 truncate">${emp.name}</p><p class="text-[11px] text-t2 truncate">${emp.role} · <span class="tabular-nums">${emp.inTime}</span></p></div>
+              ${statusBadge(emp.status)}
+            </button>
+          `).join('')}</div>
+        </div>
+      `;
+    }
+
+    // ==================== 09. STAFF LEAVE & JOIN REQUESTS ====================
+    function renderJoinRequests() {
+      const b = activeBiz();
+      const leaves = b.leaveRequests || [];
+      const joins = b.joinRequests || [];
+      const pLeaveCount = leaves.filter(r => r.status === 'pending').length;
+      const pJoinCount = joins.filter(r => r.status === 'pending').length;
+      const isLeave = state.reqCategory === 'leave';
+      const activeItems = isLeave ? leaves : joins;
+      const list = activeItems.filter(r => state.joinTab === 'pending' ? r.status === 'pending' : r.status !== 'pending');
+      const pCount = activeItems.filter(r => r.status === 'pending').length;
+      const hCount = activeItems.filter(r => r.status !== 'pending').length;
+      const code = bizCode(b);
+
+      return `
+        <div class="screen-enter px-4 pt-1 pb-3 space-y-3">
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <div class="min-w-0">
+              <h1 class="text-[20px] font-bold tracking-tight text-t1 leading-tight">${t('navRequests')}</h1>
+              <p class="text-[11px] text-t2 truncate">${b.companyName}</p>
+            </div>
+            <button type="button" data-action="nav" data-screen="company_qr" aria-label="Shop QR" class="press-scale w-9 h-9 rounded-full glass-tile flex items-center justify-center text-brand shrink-0">
+              ${iconSvg('qr', 17)}
+            </button>
+          </div>
+
+          <!-- Category Switcher: Leave Requests vs Join Requests -->
+          <div class="glass-tile rounded-[15px] p-1 grid grid-cols-2 gap-1">
+            <button type="button" data-action="set-req-cat" data-cat="leave" class="press-scale py-2 rounded-[11px] text-[12px] font-bold transition-all flex items-center justify-center gap-1.5 ${isLeave ? 'bg-brand text-white shadow-xs' : 'text-t2'}">
+              <span>${t('leave')}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${isLeave ? 'bg-white/20 text-white' : 'bg-subtle text-t2'}">${pLeaveCount}</span>
+            </button>
+            <button type="button" data-action="set-req-cat" data-cat="join" class="press-scale py-2 rounded-[11px] text-[12px] font-bold transition-all flex items-center justify-center gap-1.5 ${!isLeave ? 'bg-brand text-white shadow-xs' : 'text-t2'}">
+              <span>Join Staff</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${!isLeave ? 'bg-white/20 text-white' : 'bg-subtle text-t2'}">${pJoinCount}</span>
+            </button>
+          </div>
+
+          <!-- Pending / Handled Sub-Filter -->
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-action="set-join-tab" data-tab="pending" class="press-scale px-3.5 py-1.5 rounded-full text-[11.5px] font-bold ${state.joinTab === 'pending' ? 'bg-brand-tint' : 'glass-tile text-t2'}">${t('pendingTab')} (${pCount})</button>
+            <button type="button" data-action="set-join-tab" data-tab="approved" class="press-scale px-3.5 py-1.5 rounded-full text-[11.5px] font-bold ${state.joinTab === 'approved' ? 'bg-brand-tint' : 'glass-tile text-t2'}">${t('approvedTab')} (${hCount})</button>
+          </div>
+
+          <div class="space-y-2.5">
+            ${list.length === 0 ? `
+              <div class="glass-tile rounded-[20px] p-6 text-center space-y-2">
+                <div class="w-11 h-11 rounded-2xl badge-ok flex items-center justify-center mx-auto">${iconSvg('check_circle', 22)}</div>
+                <p class="text-[13.5px] font-bold text-t1">All caught up</p>
+                <p class="text-[11px] text-t2">${isLeave ? 'No pending staff leave requests right now.' : `Share your Shop QR (#${code}) to invite new staff.`}</p>
+              </div>
+            ` : isLeave ? list.map(lv => `
+              <div class="solid-tile rounded-[18px] p-3.5 space-y-2.5">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-2xl badge-info flex items-center justify-center font-bold text-[12px] shrink-0">${initials(lv.name)}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="text-[13.5px] font-bold text-t1 truncate">${lv.name}</p>
+                      <span class="text-[10px] font-medium text-t3 shrink-0">${lv.time} ago</span>
+                    </div>
+                    <p class="text-[11px] text-t2 truncate mt-0.5">${lv.role}</p>
+                  </div>
+                </div>
+                <div class="rounded-[12px] bg-subtle p-2.5 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-full badge-info text-[10px] font-bold">${lv.type}</span>
+                    <span class="text-[11px] font-bold text-t1 tabular-nums">${lv.dates} · ${lv.days}</span>
+                  </div>
+                  <p class="text-[11.5px] text-t2 leading-snug">“${lv.reason}”</p>
+                </div>
+                <div class="pt-0.5 flex items-center justify-end gap-2">
+                  ${lv.status === 'pending' ? `
+                    <button type="button" data-action="reject-leave" data-id="${lv.id}" class="press-scale px-3.5 py-2 rounded-full bg-subtle text-t2 text-[11.5px] font-semibold">${t('reject')}</button>
+                    <button type="button" data-action="approve-leave" data-id="${lv.id}" class="press-scale px-4 py-2 rounded-full bg-brand text-white text-[11.5px] font-semibold shadow-xs">${t('accept')}</button>
+                  ` : lv.status === 'approved'
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full badge-ok text-[10.5px] font-bold">${iconSvg('check', 11)}Approved</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full badge-err text-[10.5px] font-bold">${iconSvg('close', 11)}Rejected</span>`}
+                </div>
+              </div>
+            `).join('') : list.map(req => `
+              <div class="solid-tile rounded-[18px] p-3.5 space-y-2.5">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-2xl bg-brand-tint flex items-center justify-center font-bold text-[12px] shrink-0">${initials(req.name)}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="text-[13.5px] font-bold text-t1 truncate">${req.name}</p>
+                      <span class="text-[10px] font-medium text-t3 shrink-0">${req.time} ago</span>
+                    </div>
+                    <p class="text-[11px] text-t2 truncate mt-0.5">${req.role} · <span class="font-mono tabular-nums">${req.phone}</span></p>
+                  </div>
+                </div>
+                <div class="pt-2 border-t border-sep flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 text-[10.5px] font-medium text-t2">
+                    ${iconSvg('qr', 12, 'text-t3')}
+                    <span class="font-mono">#${code}</span>
+                  </span>
+                  ${req.status === 'pending' ? `
+                    <div class="flex items-center gap-2">
+                      <button type="button" data-action="reject-req" data-id="${req.id}" class="press-scale px-3.5 py-1.5 rounded-full bg-subtle text-t2 text-[11px] font-semibold">${t('reject')}</button>
+                      <button type="button" data-action="approve-req" data-id="${req.id}" class="press-scale px-4 py-1.5 rounded-full bg-brand text-white text-[11px] font-semibold shadow-xs">${t('accept')}</button>
+                    </div>
+                  ` : statusBadge('present')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 10. SHOP QR, LOGO & COLOR THEME ====================
+    function renderCompanyQr() {
+      const b = activeBiz();
+      const code = bizCode(b);
+      return `
+        <div class="screen-enter px-4 pt-1 pb-3 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <button type="button" data-action="nav" data-screen="owner_home" class="press-scale w-9 h-9 rounded-full glass-tile flex items-center justify-center text-t1">${iconSvg('back', 17)}</button>
+            <div class="min-w-0"><h1 class="text-[18px] font-bold text-t1 leading-tight truncate">${t('qrTitle')}</h1><p class="text-[10.5px] text-t2 truncate">${t('qrSub')}</p></div>
+          </div>
+
+          <div class="rounded-[22px] bg-white p-4 text-center shadow-sm space-y-2.5">
+            <div class="flex flex-col items-center gap-1.5">
+              ${renderBizLogo(b, 'w-11 h-11 rounded-2xl', 'text-sm')}
+              <div><p class="text-[14px] font-extrabold text-slate-900">${b.companyName}</p><p class="text-[11px] text-slate-500">${b.address}</p></div>
+            </div>
+            <div class="inline-block p-2.5 rounded-2xl bg-white border border-slate-100">${renderQrSvg(code, 140)}</div>
+            <div><p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Staff Join Code</p><p class="font-mono text-[19px] font-extrabold tracking-widest text-slate-900">#${code}</p></div>
+          </div>
+
+          <!-- Upload Logo & Color Switcher (Live sync to Staff App) -->
+          <div class="glass-tile rounded-[18px] p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div><p class="text-[11.5px] font-bold text-t1">Shop App Logo</p><p class="text-[10px] text-t2">Shown on Owner &amp; Staff App</p></div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="trigger-logo-upload" class="press-scale px-3 py-1.5 rounded-xl bg-brand-tint text-[11px] font-bold flex items-center gap-1">${iconSvg('upload', 12)}<span>${b.logoDataUrl ? t('changeLogoBtn') : t('uploadLogoBtn')}</span></button>
+                ${b.logoDataUrl ? `<button type="button" data-action="remove-logo" aria-label="Remove Logo" class="press-scale w-7 h-7 rounded-xl badge-err flex items-center justify-center">${iconSvg('trash', 12)}</button>` : ''}
+              </div>
+            </div>
+            <div class="pt-2 border-t border-sep flex items-center justify-between gap-2">
+              <div><p class="text-[11.5px] font-bold text-t1">App Color Theme</p><p class="text-[10px] text-t2">Syncs to your Staff App</p></div>
+              <div class="flex items-center gap-1.5">
+                ${BRAND_SWATCHES.map(hex => `<button type="button" data-action="set-brand-color" data-color="${hex}" aria-label="Color option" class="press-scale w-6 h-6 rounded-full flex items-center justify-center text-white ${b.primaryColor === hex ? 'ring-2 ring-offset-1 ring-slate-900/40' : ''}" style="background:${hex};">${b.primaryColor === hex ? iconSvg('check', 11) : ''}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-action="download-qr" class="press-scale h-[42px] rounded-[13px] bg-brand text-white font-semibold text-[11.5px] flex items-center justify-center gap-1 shadow-sm">${iconSvg('download', 14)}<span>Download</span></button>
+            <button type="button" data-action="share-qr" class="press-scale h-[42px] rounded-[13px] badge-ok font-semibold text-[11.5px] flex items-center justify-center gap-1">${iconSvg('share', 14)}<span>WhatsApp</span></button>
+            <button type="button" data-action="enlarge-qr" class="press-scale h-[42px] rounded-[13px] solid-tile text-brand font-semibold text-[11.5px] flex items-center justify-center gap-1">${iconSvg('printer', 14)}<span>Print</span></button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 11. EDITABLE OWNER PROFILE & MULTI-BUSINESS MANAGER ====================
+    function renderOwnerProfile() {
+      const b = activeBiz();
+      return `
+        <div class="screen-enter px-4 pt-1 pb-3 space-y-3">
+          <div class="flex items-center justify-between px-0.5">
+            <div>
+              <h1 class="text-[20px] font-bold text-t1 leading-tight">${t('profileTitle')}</h1>
+              <p class="text-[11px] text-t2">${t('profileSub')}</p>
+            </div>
+            <button type="button" data-action="open-staff-preview" class="press-scale px-2.5 py-1.5 rounded-full bg-sec-tint text-[10.5px] font-bold whitespace-nowrap">Preview Staff &rarr;</button>
+          </div>
+
+          <!-- Editable Owner Personal Details -->
+          <div class="glass-tile rounded-[20px] p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <p class="text-[11.5px] font-bold text-t1 flex items-center gap-1.5">${iconSvg('user', 14, 'text-brand')}<span>Owner Details</span></p>
+              <span class="px-2 py-0.5 rounded-full bg-brand-tint text-[9.5px] font-bold">Editable</span>
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-semibold text-t2 mb-1">${t('ownerNameLbl')}</label>
+              <input id="prof-owner-name" type="text" value="${state.ownerName}" class="w-full h-[40px] px-3 rounded-[11px] solid-tile text-[13px] font-medium text-t1 outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10.5px] font-semibold text-t2 mb-1">Mobile (+94)</label>
+                <input id="prof-owner-phone" type="tel" value="${state.ownerPhone}" class="w-full h-[40px] px-3 rounded-[11px] solid-tile text-[12.5px] font-medium text-t1 tabular-nums outline-none" />
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-semibold text-t2 mb-1">Email</label>
+                <input id="prof-owner-email" type="email" value="${state.ownerEmail}" class="w-full h-[40px] px-3 rounded-[11px] solid-tile text-[12.5px] font-medium text-t1 outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Editable Active Business Details, Logo & Theme -->
+          <div class="glass-tile rounded-[20px] p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <p class="text-[11.5px] font-bold text-t1 flex items-center gap-1.5">${iconSvg('building', 14, 'text-brand')}<span>Active Business Settings</span></p>
+              <span class="font-mono text-[10px] font-bold text-t2">#${bizCode(b)}</span>
+            </div>
+
+            <!-- Upload / Change Logo (Flat row, no nested box) -->
+            <div class="py-1.5 border-b border-sep flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${renderBizLogo(b, 'w-11 h-11 rounded-2xl', 'text-sm')}
+                <div class="min-w-0">
+                  <p class="text-[12px] font-bold text-t1 truncate">Business App Logo</p>
+                  <p class="text-[10px] text-t2 truncate">${b.logoDataUrl ? 'Custom logo active' : 'Tap to upload image'}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-action="trigger-logo-upload" class="press-scale px-2.5 py-1.5 rounded-xl bg-brand-tint text-[10.5px] font-bold flex items-center gap-1">${iconSvg('upload', 12)}<span>${b.logoDataUrl ? t('changeLogoBtn') : t('uploadLogoBtn')}</span></button>
+                ${b.logoDataUrl ? `<button type="button" data-action="remove-logo" aria-label="Remove Logo" class="press-scale w-7 h-7 rounded-xl badge-err flex items-center justify-center">${iconSvg('trash', 12)}</button>` : ''}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10.5px] font-semibold text-t2 mb-1">Business Name</label>
+              <input id="prof-biz-name" type="text" value="${b.companyName}" class="w-full h-[40px] px-3 rounded-[11px] solid-tile text-[13px] font-medium text-t1 outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-semibold text-t2 mb-1">Shop Address</label>
+              <input id="prof-biz-address" type="text" value="${b.address}" class="w-full h-[40px] px-3 rounded-[11px] solid-tile text-[12.5px] text-t1 outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-semibold text-t2 mb-1">${t('websiteLbl')}</label>
+              <input id="prof-biz-website" type="url" value="${b.website}" placeholder="e.g. www.samanhardware.lk" class="w-full h-[40px] px-3 rounded-[11px] solid-tile text-[12.5px] text-t1 outline-none" />
+            </div>
+
+            <!-- Theme Color Picker (Syncs to Staff App) -->
+            <div class="pt-1">
+              <label class="block text-[10.5px] font-semibold text-t2 mb-1.5">${t('brandColorLbl')}</label>
+              <div class="flex items-center gap-2">
+                ${BRAND_SWATCHES.map(hex => `<button type="button" data-action="set-brand-color" data-color="${hex}" aria-label="Color option" class="press-scale w-7 h-7 rounded-full flex items-center justify-center text-white ${b.primaryColor === hex ? 'ring-2 ring-offset-2 ring-slate-900/40 scale-110' : ''}" style="background:${hex};">${b.primaryColor === hex ? iconSvg('check', 13) : ''}</button>`).join('')}
+              </div>
+            </div>
+
+            <button type="button" data-action="save-profile" class="press-scale w-full h-[44px] rounded-[13px] bg-brand text-white font-semibold text-[13px] shadow-sm flex items-center justify-center gap-1.5">
+              ${iconSvg('check', 15)}<span>${t('saveChangesBtn')}</span>
+            </button>
+          </div>
+
+          <!-- My Businesses (Flat divider rows, no nested boxes) -->
+          <div class="glass-tile rounded-[20px] p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <p class="text-[12px] font-bold text-t1">${t('myBusinessesTitle')} (${state.businesses.length})</p>
+              <button type="button" data-action="start-add-business" class="press-scale px-2.5 py-1 rounded-full bg-brand-tint text-[10.5px] font-bold">${t('addBusinessBtn')}</button>
+            </div>
+            <div class="divide-y border-sep">
+              ${state.businesses.map(biz => {
+                const isAct = biz.id === state.activeBizId;
+                return `
+                  <button type="button" data-action="switch-business" data-id="${biz.id}" class="press-scale w-full py-2.5 flex items-center gap-2.5 text-left">
+                    ${renderBizLogo(biz, 'w-9 h-9 rounded-xl', 'text-xs')}
+                    <div class="flex-1 min-w-0">
+                      <p class="text-[12.5px] font-bold text-t1 truncate">${biz.companyName}</p>
+                      <p class="text-[10px] text-t2 truncate">${biz.industry} · ${extractTown(biz.address)} · ${biz.staff.length} staff</p>
+                    </div>
+                    ${isAct ? `<span class="px-2 py-0.5 rounded-full badge-ok text-[9.5px] font-bold shrink-0">Active</span>` : `<span class="text-[10.5px] font-bold text-brand shrink-0">Switch</span>`}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <button type="button" data-action="nav" data-screen="onboarding" class="press-scale w-full h-[42px] rounded-[13px] badge-err font-bold text-[12px] flex items-center justify-center gap-1.5">
+            ${iconSvg('logout', 14)}<span>Sign Out</span>
+          </button>
+        </div>
+      `;
+    }
+
+    // ==================== IN-PLACE CENTERED AD OVERLAY (NEVER ANOTHER PAGE) ====================
+    function renderAdOverlay() {
+      const box = document.getElementById('ad-overlay');
+      if (!box) return;
+      if (!state.adOpen) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      const sec = state.adSecondsLeft;
+      const pct = Math.round(((5 - sec) / 5) * 100);
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="w-full rounded-[26px] solid-tile p-3.5 shadow-2xl space-y-3 screen-enter">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10.5px] font-extrabold shrink-0">AD</span>
+              <span class="text-[11.5px] font-semibold text-t2 tabular-nums truncate">${sec > 0 ? `${t('adPlaying')} · 0:0${sec}` : t('adReady')}</span>
+            </div>
+            ${sec > 0
+              ? `<span class="px-2.5 py-1 rounded-full bg-subtle text-[11px] font-bold text-t2 tabular-nums shrink-0">${t('skipIn')} ${sec}</span>`
+              : `<button type="button" data-action="close-ad" class="press-scale px-3 py-1 rounded-full bg-brand text-white text-[11px] font-bold flex items-center gap-1 shrink-0">${iconSvg('close', 12)}<span>${t('skipAd')}</span></button>`}
+          </div>
+
+          <div class="relative rounded-[18px] overflow-hidden">
+            <div class="h-[192px] flex flex-col items-center justify-center text-center p-4" style="background: linear-gradient(145deg, var(--brand-primary), var(--brand-secondary));">
+              <div class="w-14 h-14 rounded-full bg-white/15 border-2 border-white/80 flex items-center justify-center text-white mb-2.5 shadow-lg">${iconSvg('play', 24)}</div>
+              <p class="text-white font-extrabold text-[16px] leading-snug">${t('adStageTitle')}</p>
+              <p class="text-white/85 text-[11px] mt-1 max-w-[220px]">${t('adStageSub')}</p>
+            </div>
+            <div class="h-1.5 w-full bg-black/20"><div class="h-full bg-amber-400 transition-all duration-700" style="width:${pct}%"></div></div>
+          </div>
+
+          <div class="rounded-[16px] bg-subtle p-3 flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-brand-tint flex items-center justify-center shrink-0">${iconSvg('award', 16)}</div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[12px] font-bold text-t1 leading-tight">${t('adHeroTitle')}</p>
+              <p class="text-[10.5px] text-t2 leading-snug mt-0.5">${t('adHeroSub')}</p>
+            </div>
+            <button type="button" data-action="ad-go-pro" class="press-scale shrink-0 px-2.5 py-1.5 rounded-xl bg-brand-tint text-[11px] font-extrabold whitespace-nowrap">${t('goPro')}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 12. APP STORE & PLAY STORE SUBSCRIPTION ====================
+    function renderSubscription() {
+      const b = activeBiz();
+      const isMonthly = state.billingCycle === 'monthly';
+      const displayPrice = isMonthly ? 'Rs. 2,900' : 'Rs. 2,320';
+      const seatLimit = 50;
+      const seatPct = Math.min(100, Math.round((b.staff.length / seatLimit) * 100));
+      const perks = [
+        { ico: 'shield', t: '100% Ad-Free', s: 'Zero banners or popups' },
+        { ico: 'groups', t: 'Up to 50 Staff', s: 'Multi-business ready' },
+        { ico: 'qr', t: 'QR & GPS Punch', s: 'No fingerprint machine' },
+        { ico: 'clock', t: 'Works Offline', s: 'Syncs when back online' },
+        { ico: 'file_text', t: 'Monthly Reports', s: 'Daily & late sheets' },
+        { ico: 'globe', t: 'සිං · தமி · EN', s: 'Logo & theme sync' },
+      ];
+      return `
+        <div class="screen-enter px-4 pt-1 pb-3 space-y-3">
+          <div class="relative overflow-hidden rounded-[22px] p-4 text-white shadow-md" style="background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));">
+            <div class="pointer-events-none absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/15 blur-2xl"></div>
+            <div class="relative z-10 flex items-center justify-between gap-2 mb-2">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[10px] font-bold tracking-wide">
+                ${iconSvg('store', 11)}
+                <span>${state.isSubscribed ? 'SUBSCRIPTION ACTIVE' : '14-DAY FREE TRIAL'}</span>
+              </span>
+              <span class="text-[11px] font-semibold text-white/90 tabular-nums">${state.isSubscribed ? 'Ad-Free ✓' : '14 days left'}</span>
+            </div>
+            <h1 class="relative z-10 text-[19px] font-extrabold leading-tight">${t('planTitle')}</h1>
+            <p class="relative z-10 text-[11.5px] text-white/85 mt-0.5">${t('planSub')}</p>
+            <div class="relative z-10 mt-3 pt-2.5 border-t border-white/20">
+              <div class="flex items-center justify-between text-[10.5px] font-semibold text-white/90 mb-1">
+                <span>${b.companyName}</span>
+                <span class="tabular-nums">${b.staff.length} / ${seatLimit} staff</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-black/20 overflow-hidden">
+                <div class="h-full rounded-full bg-white" style="width:${Math.max(12, seatPct)}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-tile rounded-full p-1 grid grid-cols-2 gap-1">
+            <button type="button" data-action="set-billing" data-cycle="monthly" class="press-scale py-1.5 rounded-full text-[11.5px] font-bold ${isMonthly ? 'bg-brand text-white shadow-xs' : 'text-t2'}">${t('monthly')}</button>
+            <button type="button" data-action="set-billing" data-cycle="yearly" class="press-scale py-1.5 rounded-full text-[11.5px] font-bold flex items-center justify-center gap-1.5 ${!isMonthly ? 'bg-brand text-white shadow-xs' : 'text-t2'}">
+              <span>${t('yearly')}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold ${!isMonthly ? 'bg-white/20 text-white' : 'badge-ok'}">-20%</span>
+            </button>
+          </div>
+
+          <div class="solid-tile rounded-[22px] p-4 space-y-3">
+            <div class="flex items-end justify-between gap-2">
+              <div>
+                <p class="text-[10.5px] font-bold uppercase tracking-wider text-brand">${t('starterPlan')}</p>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span class="text-[26px] font-extrabold text-t1 tabular-nums leading-none">${displayPrice}</span>
+                  <span class="text-[11.5px] font-medium text-t2">/mo</span>
+                </div>
+                <p class="text-[10.5px] text-t2 mt-0.5">${isMonthly ? 'After 14-day free trial · Auto-renews monthly' : 'Billed Rs. 27,840/yr · Save Rs. 6,960'}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full ${state.isSubscribed ? 'badge-ok' : 'badge-trial'} text-[10px] font-bold shrink-0">${state.isSubscribed ? 'Subscribed' : 'Ad-Free'}</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              ${perks.map(p => `
+                <div class="rounded-[14px] bg-subtle p-2.5 flex items-start gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-brand-tint flex items-center justify-center shrink-0 mt-0.5">${iconSvg(p.ico, 13)}</span>
+                  <div class="min-w-0">
+                    <p class="text-[11.5px] font-bold text-t1 leading-tight truncate">${p.t}</p>
+                    <p class="text-[9.5px] text-t2 leading-snug truncate">${p.s}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <button type="button" data-action="open-checkout-sheet" class="press-scale w-full h-[46px] rounded-[13px] bg-brand text-white font-semibold text-[13.5px] shadow-md flex items-center justify-center gap-1.5">
+              ${iconSvg('store', 15)}<span>${state.isSubscribed ? t('manageSubBtn') : t('subscribeBtn')}</span>
+            </button>
+            <div class="flex flex-col items-center gap-1 pt-0.5">
+              <button type="button" data-action="restore-purchase" class="text-[11px] font-bold text-brand">${t('restoreBtn')}</button>
+              <p class="text-center text-[10px] text-t3">Billed via Google Play or Apple App Store · Cancel anytime</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== FLOATING PILL + CENTER (+) DOCK ====================
+    function renderBottomBar() {
+      const bar = document.getElementById('bottom-tab-bar');
+      const dockScreens = ['owner_home', 'employees', 'join_requests', 'owner_profile', 'subscription', 'company_qr'];
+      if (!dockScreens.includes(state.screen)) { bar.innerHTML = ''; return; }
+      const b = activeBiz();
+      const pending = (b.leaveRequests || []).filter(r => r.status === 'pending').length + b.joinRequests.filter(r => r.status === 'pending').length;
+      const tabBtn = (id, icon, label, badge = 0) => {
+        const active = state.screen === id;
+        return `<button type="button" data-action="nav" data-screen="${id}" class="press-scale relative py-1.5 px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all ${active ? 'bg-brand-tint' : 'text-t2'}"><span class="relative">${iconSvg(icon, 18)}${badge > 0 ? `<span class="absolute -top-1.5 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-danger text-white text-[8.5px] font-bold flex items-center justify-center tabular-nums">${badge}</span>` : ''}</span><span class="text-[9.5px] font-bold truncate max-w-full">${label}</span></button>`;
+      };
+      bar.innerHTML = `<nav class="pointer-events-auto glass-tab-bar rounded-full px-2 py-1.5 grid grid-cols-5 items-center gap-1">${tabBtn('owner_home', 'home', t('navHome'))}${tabBtn('employees', 'groups', t('navStaff'))}<div class="flex justify-center"><button type="button" data-action="open-quick-actions" aria-label="Quick Actions" class="press-scale w-11 h-11 rounded-full text-white flex items-center justify-center shadow-md" style="background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));">${iconSvg('plus', 22)}</button></div>${tabBtn('join_requests', 'user_plus', t('navRequests'), pending)}${tabBtn('owner_profile', 'user', t('navProfile'))}</nav>`;
+    }
+
+    function renderStudioNav() {
+      const groups = {}; SCREENS.forEach(s => { (groups[s.group] ||= []).push(s); });
+      const html = Object.entries(groups).map(([grp, list]) => {
+        const isAdGrp = grp.includes('Ads');
+        const itemsHtml = list.map(s => `<button type="button" data-action="nav" data-screen="${s.id}" class="press-scale text-left px-2.5 py-1.5 rounded-xl text-[11.5px] font-semibold flex items-center gap-1.5 ${state.screen === s.id ? 'bg-[#0B57D0] text-white shadow-xs' : 'bg-slate-100/90 hover:bg-slate-200/70 text-slate-700'}"><span class="font-mono text-[9.5px] opacity-75">${s.step}</span><span class="truncate">${s.name}</span></button>`).join('');
+        const adBtn = isAdGrp ? `<button type="button" data-action="trigger-ad" class="press-scale text-left px-2.5 py-1.5 rounded-xl text-[11.5px] font-semibold flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200/80 text-amber-900">${iconSvg('play', 11)}<span class="truncate">Ad Popup Overlay</span></button>` : '';
+        return `<div><p class="text-[10.5px] font-bold text-slate-400 mb-1">${grp}</p><div class="grid grid-cols-2 gap-1.5">${itemsHtml}${adBtn}</div></div>`;
+      }).join('');
+      document.getElementById('desktop-screen-grid').innerHTML = html;
+      document.getElementById('mobile-screen-grid').innerHTML = html;
+    }
+
+    function applyThemeClasses() {
+      const b = activeBiz();
+      const shell = document.getElementById('device-shell');
+      const wrap = document.getElementById('phone-frame-wrap');
+      const island = document.getElementById('dynamic-island');
+      const sz = DEVICE_SIZES[state.size] || DEVICE_SIZES.md;
+      if (wrap) wrap.style.maxWidth = `${sz.w}px`;
+      if (shell) { shell.style.height = `${sz.h}px`; shell.style.borderRadius = `${sz.r}px`; }
+      if (island) island.style.opacity = sz.island ? '1' : '0';
+
+      shell.classList.remove('dark-theme', 'wireframe-theme'); document.body.classList.remove('studio-dark', 'studio-wireframe');
+      if (state.mode === 'dark') {
+        shell.classList.add('dark-theme'); document.body.classList.add('studio-dark');
+        shell.style.removeProperty('--brand-primary'); shell.style.removeProperty('--brand-primary-tint');
+      } else if (state.mode === 'wireframe') {
+        shell.classList.add('wireframe-theme'); document.body.classList.add('studio-wireframe');
+        shell.style.removeProperty('--brand-primary'); shell.style.removeProperty('--brand-primary-tint');
+      } else {
+        // Keep shared Start Page neutral DigiTally Blue; apply owner's custom brand color everywhere else
+        const color = state.screen === 'onboarding' ? '#0B57D0' : (b.primaryColor || '#0B57D0');
+        shell.style.setProperty('--brand-primary', color);
+        shell.style.setProperty('--brand-primary-tint', hexToRgba(color, 0.12));
+      }
+
+      document.querySelectorAll('.mode-btn').forEach(btn => { btn.className = `mode-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold ${btn.dataset.mode === state.mode ? 'bg-[#0B57D0] text-white shadow-xs' : 'text-slate-600'}`; });
+      document.querySelectorAll('.lang-btn').forEach(btn => { btn.className = `lang-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold ${btn.dataset.lang === state.lang ? 'bg-[#0B57D0] text-white shadow-xs' : 'text-slate-600'}`; });
+      document.querySelectorAll('.size-btn').forEach(btn => { btn.className = `size-btn press-scale py-1.5 rounded-lg text-[11px] font-semibold ${btn.dataset.size === state.size ? 'bg-[#0B57D0] text-white shadow-xs' : 'text-slate-600'}`; });
+      document.querySelectorAll('.sim-btn').forEach(btn => { btn.className = `sim-btn press-scale py-1 rounded-lg text-[10px] font-bold ${btn.dataset.val === state.resolveScenario ? 'bg-[#0B57D0] text-white shadow-xs' : 'text-slate-600'}`; });
+      document.querySelectorAll('.store-btn').forEach(btn => { btn.className = `store-btn press-scale py-1 rounded-lg text-[10px] font-bold ${btn.dataset.val === state.storePlatform ? 'bg-[#0B57D0] text-white shadow-xs' : 'text-slate-600'}`; });
+
+      const sr = document.getElementById('size-readout'); if (sr) sr.textContent = sz.label;
+      const ms = document.getElementById('mobile-size-btn'); if (ms) ms.textContent = sz.short;
+      const cur = SCREENS.find(s => s.id === state.screen);
+      document.getElementById('mobile-bar-screen').textContent = cur ? `${cur.step}. ${cur.name}` : '';
+      document.getElementById('mobile-lang-btn').textContent = state.lang === 'en' ? 'සිංහල' : state.lang === 'si' ? 'தமிழ்' : 'EN';
+      document.getElementById('mobile-mode-btn').textContent = state.mode === 'light' ? 'Light' : state.mode === 'dark' ? 'Dark' : 'Wire';
+      document.getElementById('ux-note-title').textContent = cur ? `Step ${cur.step}: ${cur.name}` : 'Design & Flow Note';
+      document.getElementById('ux-note-body').textContent = UX_NOTES[state.screen] || '';
+      syncSharedBrand();
+    }
+
+    function render() {
+      applyThemeClasses();
+      const map = {
+        onboarding: renderOnboarding, owner_signup_1: renderOwnerSignup1, owner_signup_2: renderOwnerSignup2,
+        workspace_ready: renderWorkspaceReady, login: renderLogin, forgot_password: renderForgotPassword,
+        owner_home: renderOwnerHome, employees: renderEmployees, join_requests: renderJoinRequests,
+        company_qr: renderCompanyQr, owner_profile: renderOwnerProfile, subscription: renderSubscription
+      };
+      const vp = document.getElementById('screen-viewport');
+      vp.innerHTML = (map[state.screen] || renderOnboarding)();
+      vp.scrollTop = 0;
+      renderBottomBar();
+      renderStudioNav();
+      renderAdOverlay();
+    }
+
+    function openCompanySwitcherModal() {
+      openModal(`${t('myBusinessesTitle')} (${state.businesses.length})`, `
+        <div class="space-y-2.5">
+          <div class="space-y-1.5">
+            ${state.businesses.map(biz => {
+              const isAct = biz.id === state.activeBizId;
+              return `
+                <button type="button" data-action="switch-business" data-id="${biz.id}" class="press-scale w-full p-3 rounded-2xl bg-subtle flex items-center gap-2.5 text-left" style="${isAct ? `box-shadow: 0 0 0 2px ${biz.primaryColor} inset;` : ''}">
+                  ${renderBizLogo(biz, 'w-10 h-10 rounded-xl', 'text-xs')}
+                  <div class="flex-1 min-w-0">
+                    <p class="text-[13px] font-bold text-t1 truncate">${biz.companyName}</p>
+                    <p class="text-[10.5px] text-t2 truncate">${biz.industry} · ${extractTown(biz.address)} · #${bizCode(biz)}</p>
+                  </div>
+                  ${isAct ? `<span class="px-2 py-0.5 rounded-full badge-ok text-[9.5px] font-bold shrink-0">Active</span>` : iconSvg('chevron_right', 15, 'text-t3')}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <button type="button" data-action="start-add-business" class="press-scale w-full h-[44px] rounded-[13px] bg-brand text-white font-semibold text-[12.5px] shadow-sm flex items-center justify-center gap-1.5">
+            ${iconSvg('plus', 15)}<span>${t('addBusinessBtn').replace(/^\+\s*/, '')}</span>
+          </button>
+        </div>
+      `);
+    }
+
+    function openStoreCheckoutModal() {
+      const m = state.billingCycle === 'monthly';
+      const isApple = state.storePlatform === 'apple';
+      const storeName = isApple ? 'App Store' : 'Google Play';
+      const priceText = m ? 'Rs. 2,900 / month' : 'Rs. 27,840 / year';
+      const paymentMethod = isApple ? 'Apple ID · Face ID / Card' : 'Google Play · Card or Dialog / Mobitel Billing';
+      openModal(`${storeName} Subscription`, `
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-subtle">
+            <button type="button" data-action="switch-store-modal" data-val="play" class="py-1.5 rounded-lg text-[11px] font-bold ${!isApple ? 'solid-tile text-t1' : 'text-t2'}">Google Play</button>
+            <button type="button" data-action="switch-store-modal" data-val="apple" class="py-1.5 rounded-lg text-[11px] font-bold ${isApple ? 'solid-tile text-t1' : 'text-t2'}">App Store</button>
+          </div>
+          <div class="p-3 rounded-2xl bg-brand-tint flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shrink-0">${iconSvg('building', 18)}</div>
+            <div class="min-w-0 flex-1">
+              <p class="text-[13px] font-bold text-t1 truncate">DigiTally HR · ${t('starterPlan')}</p>
+              <p class="text-[11px] text-t2">14-day free trial, then ${priceText}</p>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-subtle p-3 space-y-1.5 text-[11.5px]">
+            <div class="flex justify-between gap-2"><span class="text-t2">Account</span><span class="font-semibold text-t1 truncate">${state.ownerEmail}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-t2">Payment</span><span class="font-semibold text-t1 text-right">${paymentMethod}</span></div>
+            <div class="flex justify-between gap-2"><span class="text-t2">Today’s charge</span><span class="font-bold text-emerald-600">Rs. 0 (14 days free)</span></div>
+          </div>
+          <p class="text-[10px] text-t3 leading-relaxed">Auto-renews after 14 days unless cancelled at least 24 hours before renewal in your ${storeName} subscription settings.</p>
+          <button type="button" data-action="confirm-pro" class="press-scale w-full h-[46px] rounded-[13px] bg-brand text-white font-semibold text-[13px] shadow-md">Subscribe with ${storeName}</button>
+        </div>
+      `);
+    }
+
+    function openAddBusinessModal() {
+      openModal('Add New Business', `
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-t2 mb-1">Business / Branch Name *</label>
+            <input id="new-biz-name" type="text" placeholder="e.g. Saman Auto Parts" class="w-full h-[42px] px-3 rounded-[12px] bg-subtle text-[13px] font-medium text-t1 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-t2 mb-1">Town / Address</label>
+            <input id="new-biz-addr" type="text" placeholder="e.g. High Level Road, Maharagama" class="w-full h-[42px] px-3 rounded-[12px] bg-subtle text-[13px] text-t1 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-t2 mb-1.5">Business Color Theme</label>
+            <div class="flex items-center gap-2" id="new-biz-colors">
+              ${BRAND_SWATCHES.map((hex, i) => `<button type="button" data-action="pick-new-biz-color" data-color="${hex}" class="new-biz-swatch press-scale w-7 h-7 rounded-full flex items-center justify-center text-white ${i === 4 ? 'ring-2 ring-offset-2 ring-slate-900/40 scale-110' : ''}" style="background:${hex};">${i === 4 ? iconSvg('check', 13) : ''}</button>`).join('')}
+            </div>
+          </div>
+          <button type="button" data-action="confirm-add-business" class="press-scale w-full h-[46px] rounded-[13px] bg-brand text-white font-semibold text-[13px] shadow-md">Create Business &amp; Get QR</button>
+        </div>
+      `);
+      state._newBizColor = BRAND_SWATCHES[4];
+    }
+
+    // Real image upload + resize so it fits in localStorage and syncs cleanly to Staff App
+    document.getElementById('logo-file-input').addEventListener('change', (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const sz = 160;
+          const canvas = document.createElement('canvas');
+          canvas.width = sz; canvas.height = sz;
+          const ctx = canvas.getContext('2d');
+          const scale = Math.max(sz / img.width, sz / img.height);
+          const w = img.width * scale, h = img.height * scale;
+          ctx.drawImage(img, (sz - w) / 2, (sz - h) / 2, w, h);
+          activeBiz().logoDataUrl = canvas.toDataURL('image/png', 0.9);
+          syncSharedBrand();
+          showToast('App Logo uploaded & synced to Staff App!');
+          render();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      ev.target.value = '';
+    });
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]'); if (!btn) return;
+      const a = btn.dataset.action;
+      const b = activeBiz();
+      if (a === 'nav') { closeModal(); closeAdOverlay(); document.getElementById('screen-drawer').classList.add('hidden'); state.screen = btn.dataset.screen; render(); }
+      else if (a === 'open-employee-flow') { syncSharedBrand(); window.location.href = `employee_wireframe.html?screen=join_company&mode=${encodeURIComponent(state.mode)}&lang=${encodeURIComponent(state.lang)}&size=${encodeURIComponent(state.size)}&brand=${encodeURIComponent(b.primaryColor)}`; }
+      else if (a === 'open-staff-preview') { syncSharedBrand(); window.location.href = `employee_wireframe.html?screen=hr_home&mode=${encodeURIComponent(state.mode)}&lang=${encodeURIComponent(state.lang)}&size=${encodeURIComponent(state.size)}&brand=${encodeURIComponent(b.primaryColor)}`; }
+      else if (a === 'trigger-ad') { closeModal(); document.getElementById('screen-drawer').classList.add('hidden'); startAdPlay(); }
+      else if (a === 'close-ad') { closeAdOverlay(); }
+      else if (a === 'ad-go-pro') { closeAdOverlay(); state.screen = 'subscription'; render(); }
+      else if (a === 'set-mode') { state.mode = btn.dataset.mode; render(); }
+      else if (a === 'cycle-mode') { const o = ['light', 'dark', 'wireframe']; state.mode = o[(o.indexOf(state.mode) + 1) % o.length]; render(); }
+      else if (a === 'set-lang') { state.lang = btn.dataset.lang; render(); }
+      else if (a === 'cycle-language') { const o = ['en', 'si', 'ta']; state.lang = o[(o.indexOf(state.lang) + 1) % o.length]; render(); }
+      else if (a === 'set-size') { state.size = btn.dataset.size; render(); }
+      else if (a === 'cycle-size') { const o = ['sm', 'md', 'lg', 'tablet']; state.size = o[(o.indexOf(state.size) + 1) % o.length]; render(); }
+      else if (a === 'set-industry') { b.industry = btn.dataset.val; render(); }
+      else if (a === 'set-emp-range') { b.employeeCountRange = btn.dataset.val; render(); }
+      else if (a === 'set-brand-color') { b.primaryColor = btn.dataset.color; syncSharedBrand(); showToast('Color theme synced to Staff App!'); render(); }
+      else if (a === 'trigger-logo-upload') { document.getElementById('logo-file-input').click(); }
+      else if (a === 'remove-logo') { b.logoDataUrl = ''; syncSharedBrand(); showToast('Logo removed'); render(); }
+      else if (a === 'open-company-switcher') { openCompanySwitcherModal(); }
+      else if (a === 'switch-business') { state.activeBizId = btn.dataset.id; closeModal(); syncSharedBrand(); showToast(`Switched to ${activeBiz().companyName}`); render(); }
+      else if (a === 'start-add-business') { closeModal(); openAddBusinessModal(); }
+      else if (a === 'pick-new-biz-color') {
+        state._newBizColor = btn.dataset.color;
+        document.querySelectorAll('.new-biz-swatch').forEach(el => {
+          const on = el.dataset.color === state._newBizColor;
+          el.className = `new-biz-swatch press-scale w-7 h-7 rounded-full flex items-center justify-center text-white ${on ? 'ring-2 ring-offset-2 ring-slate-900/40 scale-110' : ''}`;
+          el.innerHTML = on ? iconSvg('check', 13) : '';
+        });
+      }
+      else if (a === 'confirm-add-business') {
+        const nameEl = document.getElementById('new-biz-name');
+        const addrEl = document.getElementById('new-biz-addr');
+        const newName = (nameEl && nameEl.value.trim()) || `My Business ${state.businesses.length + 1}`;
+        const newAddr = (addrEl && addrEl.value.trim()) || 'Main Street, Colombo';
+        const suffix = String(Math.floor(1000 + Math.random() * 8999));
+        const newBiz = {
+          id: 'biz-' + Date.now(), companyName: newName, codeSuffix: suffix,
+          industry: 'Shop / Retail', employeeCountRange: '1-10', address: newAddr, website: '',
+          primaryColor: state._newBizColor || '#7C3AED', logoDataUrl: '',
+          leaveRequests: [],
+          joinRequests: [], staff: [{ id: 's-' + Date.now(), name: state.ownerName, role: 'Owner', phone: '+94 ' + state.ownerPhone, inTime: '08:30 AM', status: 'present' }],
+        };
+        state.businesses.push(newBiz);
+        state.activeBizId = newBiz.id;
+        closeModal();
+        syncSharedBrand();
+        state.screen = 'workspace_ready';
+        showToast(`${newName} created!`);
+        render();
+      }
+      else if (a === 'save-profile') { syncSharedBrand(); showToast('Profile & business changes saved!'); render(); }
+      else if (a === 'set-store-platform') { state.storePlatform = btn.dataset.val; render(); }
+      else if (a === 'switch-store-modal') { state.storePlatform = btn.dataset.val; applyThemeClasses(); openStoreCheckoutModal(); }
+      else if (a === 'submit-signup') { state.addingNewBusiness = false; syncSharedBrand(); state.screen = 'workspace_ready'; showToast('Your business is ready! 14-day free trial started'); render(); }
+      else if (a === 'copy-code') { showToast(`Copied #${bizCode(b)}`); }
+      else if (a === 'set-resolve-sim') { state.resolveScenario = btn.dataset.val; state.resolvedBusiness = null; render(); }
+      else if (a === 'clear-resolved') { state.resolvedBusiness = null; render(); }
+      else if (a === 'set-login-method') { state.loginMethod = btn.dataset.val; render(); }
+      else if (a === 'resend-sms') { showToast('New 6-digit SMS code sent'); }
+      else if (a === 'resolve-tenant') {
+        const town = extractTown(b.address);
+        if (state.resolveScenario === 'single') {
+          state.resolvedBusiness = { name: b.companyName, sub: `${b.industry} · ${town}` };
+          showToast(`Found ${b.companyName}`);
+          render();
+        } else if (state.resolveScenario === 'multi') {
+          openModal('Choose Your Business', `
+            <div class="space-y-2">
+              <p class="text-[11.5px] text-t2 mb-2">Your number is linked to ${state.businesses.length} businesses:</p>
+              ${state.businesses.map(biz => `
+                <button type="button" data-action="pick-tenant" data-id="${biz.id}" data-name="${biz.companyName}" data-sub="${biz.industry} · ${extractTown(biz.address)}" class="press-scale w-full p-3 rounded-2xl bg-subtle flex items-center gap-2.5 text-left">
+                  ${renderBizLogo(biz, 'w-9 h-9 rounded-xl', 'text-xs')}
+                  <div class="flex-1 min-w-0"><p class="text-[13px] font-bold text-t1 truncate">${biz.companyName}</p><p class="text-[10.5px] text-t2">Owner · ${extractTown(biz.address)}</p></div>
+                  ${iconSvg('chevron_right', 15, 'text-t3')}
+                </button>
+              `).join('')}
+            </div>
+          `);
+        } else {
+          openModal('Account Not Found', `
+            <div class="space-y-3">
+              <p class="text-[12px] text-t2 leading-relaxed">We couldn’t find an account for <strong>${state.loginIdentifier}</strong>. Register your business or join with a staff code.</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-action="nav" data-screen="owner_signup_1" class="press-scale h-[42px] rounded-xl bg-brand text-white text-[12px] font-bold">New Business</button>
+                <button type="button" data-action="open-employee-flow" class="press-scale h-[42px] rounded-xl bg-sec-tint text-[12px] font-bold">Join as Staff</button>
+              </div>
+            </div>
+          `);
+        }
+      }
+      else if (a === 'pick-tenant') { if (btn.dataset.id) state.activeBizId = btn.dataset.id; state.resolvedBusiness = { name: btn.dataset.name, sub: btn.dataset.sub }; closeModal(); render(); }
+      else if (a === 'send-reset') { showToast('6-digit reset code sent'); state.screen = 'login'; render(); }
+      else if (a === 'set-billing') { state.billingCycle = btn.dataset.cycle; render(); }
+      else if (a === 'open-leave-requests') { state.reqCategory = 'leave'; state.joinTab = 'pending'; state.screen = 'join_requests'; render(); }
+      else if (a === 'open-join-requests') { state.reqCategory = 'join'; state.joinTab = 'pending'; state.screen = 'join_requests'; render(); }
+      else if (a === 'set-req-cat') { state.reqCategory = btn.dataset.cat; state.joinTab = 'pending'; render(); }
+      else if (a === 'set-join-tab') { state.joinTab = btn.dataset.tab; render(); }
+      else if (a === 'approve-leave') {
+        const lv = (b.leaveRequests || []).find(r => r.id === btn.dataset.id);
+        if (lv) { lv.status = 'approved'; showToast(`Leave approved for ${firstName(lv.name)}`); render(); }
+      }
+      else if (a === 'reject-leave') {
+        const lv = (b.leaveRequests || []).find(r => r.id === btn.dataset.id);
+        if (lv) { lv.status = 'rejected'; showToast(`Leave rejected for ${firstName(lv.name)}`); render(); }
+      }
+      else if (a === 'approve-req') { const req = b.joinRequests.find(r => r.id === btn.dataset.id); if (req) { req.status = 'approved'; b.staff.unshift({ id: 's-' + Date.now(), name: req.name, role: req.role, phone: req.phone, inTime: 'Just joined', status: 'present' }); showToast(`${req.name} accepted`); render(); } }
+      else if (a === 'reject-req') { b.joinRequests = b.joinRequests.filter(r => r.id !== btn.dataset.id); showToast('Request rejected'); render(); }
+      else if (a === 'filter-staff-go') { state.staffFilter = btn.dataset.filter; state.screen = 'employees'; render(); }
+      else if (a === 'set-staff-filter') { state.staffFilter = btn.dataset.filter; render(); }
+      else if (a === 'open-staff-detail') {
+        const emp = b.staff.find(s => s.id === btn.dataset.id);
+        if (emp) openModal(emp.name, `<div class="space-y-3"><div class="flex items-center justify-between"><span class="text-xs text-t2">${emp.role}</span>${statusBadge(emp.status)}</div><div class="rounded-2xl bg-subtle p-3 space-y-1.5 text-xs"><div class="flex justify-between"><span class="text-t2">Phone</span><span class="font-mono font-bold text-t1">${emp.phone}</span></div><div class="flex justify-between"><span class="text-t2">Check-in</span><span class="font-bold text-t1 tabular-nums">${emp.inTime}</span></div></div><button type="button" data-action="close-modal" class="press-scale w-full h-[44px] rounded-[13px] bg-brand text-white font-semibold text-xs flex items-center justify-center gap-1.5">${iconSvg('phone', 14)}<span>Call ${emp.name.split(' ')[0]}</span></button></div>`);
+      }
+      else if (a === 'download-qr') {
+        const c = bizCode(b);
+        const safeName = (b.companyName || 'Shop').replace(/[<>&"]/g, '');
+        const safeAddr = (b.address || 'Sri Lanka').replace(/[<>&"]/g, '');
+        const qrInner = renderQrSvg(c, 220).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+        const posterSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="440" viewBox="0 0 360 440"><rect width="360" height="440" rx="24" fill="#FFFFFF"/><rect x="16" y="16" width="328" height="408" rx="18" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/><text x="180" y="60" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="800" fill="#0F172A">${safeName}</text><text x="180" y="82" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="12" fill="#475569">${safeAddr}</text><rect x="60" y="100" width="240" height="240" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/><g transform="translate(70,110)">${qrInner}</g><text x="180" y="372" text-anchor="middle" font-family="monospace" font-size="22" font-weight="800" fill="${b.primaryColor || '#0B57D0'}">#${c}</text><text x="180" y="398" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="11" fill="#64748B">Scan with DigiTally HR to join &amp; mark attendance</text></svg>`;
+        try {
+          const blob = new Blob([posterSvg], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url; link.download = `${c}-shop-qr.svg`;
+          document.body.appendChild(link); link.click(); link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (_) {}
+        showToast(`Shop QR (#${c}) downloaded!`);
+      }
+      else if (a === 'share-qr') { showToast(`WhatsApp invite #${bizCode(b)} ready`); }
+      else if (a === 'enlarge-qr') { const c = bizCode(b); openModal(b.companyName, `<div class="text-center space-y-2.5"><div class="inline-block p-3 rounded-2xl bg-white border border-slate-200">${renderQrSvg(c, 196)}</div><p class="font-mono text-xl font-extrabold text-t1 tracking-widest">#${c}</p><div class="grid grid-cols-2 gap-2"><button type="button" data-action="download-qr" class="press-scale h-[44px] rounded-[13px] bg-brand-tint font-semibold text-xs flex items-center justify-center gap-1.5">${iconSvg('download', 14)}<span>${t('downloadQrBtn')}</span></button><button type="button" data-action="close-modal" class="press-scale h-[44px] rounded-[13px] bg-brand text-white font-semibold text-xs">Done</button></div></div>`); }
+      else if (a === 'open-quick-actions') {
+        openModal(t('quickActions'), `
+          <div class="space-y-2">
+            <button type="button" data-action="open-company-switcher" class="press-scale w-full p-3 rounded-2xl bg-subtle flex items-center gap-2.5 text-left"><div class="w-9 h-9 rounded-xl bg-brand-tint flex items-center justify-center shrink-0">${iconSvg('building', 17)}</div><div class="flex-1 min-w-0"><p class="text-[13px] font-bold text-t1">Switch / Add Business</p><p class="text-[11px] text-t2 truncate">${state.businesses.length} businesses linked</p></div>${iconSvg('chevron_right', 15, 'text-t3')}</button>
+            <button type="button" data-action="nav" data-screen="owner_profile" class="press-scale w-full p-3 rounded-2xl bg-subtle flex items-center gap-2.5 text-left"><div class="w-9 h-9 rounded-xl bg-sec-tint flex items-center justify-center shrink-0">${iconSvg('edit', 16)}</div><div class="flex-1 min-w-0"><p class="text-[13px] font-bold text-t1">My Profile, Logo &amp; Theme</p><p class="text-[11px] text-t2 truncate">Edit details &amp; sync Staff App</p></div>${iconSvg('chevron_right', 15, 'text-t3')}</button>
+            <button type="button" data-action="nav" data-screen="company_qr" class="press-scale w-full p-3 rounded-2xl bg-subtle flex items-center gap-2.5 text-left"><div class="w-9 h-9 rounded-xl bg-brand-tint flex items-center justify-center shrink-0">${iconSvg('qr', 17)}</div><div class="flex-1 min-w-0"><p class="text-[13px] font-bold text-t1">Shop QR &amp; Logo</p><p class="text-[11px] text-t2 truncate">Download #${bizCode(b)} or share</p></div>${iconSvg('chevron_right', 15, 'text-t3')}</button>
+            <button type="button" data-action="trigger-ad" class="press-scale w-full p-3 rounded-2xl bg-subtle flex items-center gap-2.5 text-left"><div class="w-9 h-9 rounded-xl badge-warn flex items-center justify-center shrink-0">${iconSvg('play', 16)}</div><div class="flex-1 min-w-0"><p class="text-[13px] font-bold text-t1">Preview Ad Popup Overlay</p><p class="text-[11px] text-t2 truncate">In-place 5s dialog over current screen</p></div>${iconSvg('chevron_right', 15, 'text-t3')}</button>
+            <button type="button" data-action="nav" data-screen="subscription" class="press-scale w-full p-3 rounded-2xl bg-subtle flex items-center gap-2.5 text-left"><div class="w-9 h-9 rounded-xl badge-ok flex items-center justify-center shrink-0">${iconSvg('store', 16)}</div><div class="flex-1 min-w-0"><p class="text-[13px] font-bold text-t1">App Store / Play Plan</p><p class="text-[11px] text-t2 truncate">Remove ads &amp; manage subscription</p></div>${iconSvg('chevron_right', 15, 'text-t3')}</button>
+          </div>
+        `);
+      }
+      else if (a === 'open-checkout-sheet') { openStoreCheckoutModal(); }
+      else if (a === 'restore-purchase') { state.isSubscribed = true; showToast('Store subscription restored — Ads removed!'); render(); }
+      else if (a === 'confirm-pro') { state.isSubscribed = true; closeModal(); showToast(`Subscribed via ${state.storePlatform === 'apple' ? 'App Store' : 'Google Play'} — Ads removed!`); render(); }
+      else if (a === 'open-screen-drawer') { document.getElementById('screen-drawer').classList.remove('hidden'); }
+      else if (a === 'close-screen-drawer') { document.getElementById('screen-drawer').classList.add('hidden'); }
+      else if (a === 'close-modal') { closeModal(); }
+      else if (a === 'reset-demo') { stopAdTimer(); const m = state.mode, l = state.lang, sz = state.size; state = createInitialState(); state.mode = m; state.lang = l; state.size = sz; syncSharedBrand(); showToast('Owner demo reset'); render(); }
+    });
+
+    document.addEventListener('input', (e) => {
+      const id = e.target.id;
+      const b = activeBiz();
+      if (id === 'staff-search') { state.staffSearch = e.target.value; render(); const el = document.getElementById('staff-search'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+      else if (id === 'inp-company' || id === 'prof-biz-name') b.companyName = e.target.value;
+      else if (id === 'inp-owner-name' || id === 'prof-owner-name') state.ownerName = e.target.value;
+      else if (id === 'inp-owner-email' || id === 'prof-owner-email') state.ownerEmail = e.target.value;
+      else if (id === 'inp-owner-phone' || id === 'prof-owner-phone') state.ownerPhone = e.target.value;
+      else if (id === 'inp-owner-pass') { state.ownerPassword = e.target.value; render(); const el = document.getElementById('inp-owner-pass'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+      else if (id === 'inp-address' || id === 'prof-biz-address') b.address = e.target.value;
+      else if (id === 'inp-website' || id === 'prof-biz-website') b.website = e.target.value;
+      else if (id === 'inp-login-id') state.loginIdentifier = e.target.value;
+    });
+
+    (function initFromQuery() {
+      const p = new URLSearchParams(window.location.search);
+      if (['light', 'dark', 'wireframe'].includes(p.get('mode'))) state.mode = p.get('mode');
+      if (['en', 'si', 'ta'].includes(p.get('lang'))) state.lang = p.get('lang');
+      if (DEVICE_SIZES[p.get('size')]) state.size = p.get('size');
+      if (p.get('screen') && SCREENS.some(s => s.id === p.get('screen'))) state.screen = p.get('screen');
+    })();
+
+    upgradeStaticIcons();
+    render();
+  </script>
+</body>
+</html>

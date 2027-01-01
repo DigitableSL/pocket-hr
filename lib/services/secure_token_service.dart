@@ -22,10 +22,12 @@ class SecureTokenService {
   static const String _kAccessToken = 'access_token';
   static const String _kRefreshToken = 'refresh_token';
   static const String _kOauthToken = 'token';
+  static const String _kAuthMode = 'auth_mode';
 
   static String? _cachedAccessToken;
   static String? _cachedRefreshToken;
   static String? _cachedOauthToken;
+  static String? _cachedAuthMode;
   static bool _initialized = false;
 
   /// Initializes the in-memory token cache from [FlutterSecureStorage] and
@@ -39,12 +41,14 @@ class SecureTokenService {
     String? secureAccess;
     String? secureRefresh;
     String? secureOauth;
+    String? secureAuthMode;
     bool pluginAvailable = true;
 
     try {
       secureAccess = await _secureStorage.read(key: _kAccessToken);
       secureRefresh = await _secureStorage.read(key: _kRefreshToken);
       secureOauth = await _secureStorage.read(key: _kOauthToken);
+      secureAuthMode = await _secureStorage.read(key: _kAuthMode);
     } on MissingPluginException {
       pluginAvailable = false;
     } catch (e) {
@@ -55,6 +59,7 @@ class SecureTokenService {
     final legacyAccess = _legacyStorage.getItem(_kAccessToken)?.toString();
     final legacyRefresh = _legacyStorage.getItem(_kRefreshToken)?.toString();
     final legacyOauth = _legacyStorage.getItem(_kOauthToken)?.toString();
+    final legacyAuthMode = _legacyStorage.getItem(_kAuthMode)?.toString();
 
     if ((secureAccess == null || secureAccess.isEmpty) &&
         legacyAccess != null &&
@@ -89,18 +94,31 @@ class SecureTokenService {
       }
     }
 
+    if ((secureAuthMode == null || secureAuthMode.isEmpty) &&
+        legacyAuthMode != null &&
+        legacyAuthMode.isNotEmpty) {
+      secureAuthMode = legacyAuthMode;
+      if (pluginAvailable) {
+        try {
+          await _secureStorage.write(key: _kAuthMode, value: legacyAuthMode);
+        } catch (_) {}
+      }
+    }
+
     // Scrub plaintext tokens from LocalStorage on disk once migrated to SecureStorage
     if (pluginAvailable) {
       try {
         if (legacyAccess != null) await _legacyStorage.deleteItem(_kAccessToken);
         if (legacyRefresh != null) await _legacyStorage.deleteItem(_kRefreshToken);
         if (legacyOauth != null) await _legacyStorage.deleteItem(_kOauthToken);
+        if (legacyAuthMode != null) await _legacyStorage.deleteItem(_kAuthMode);
       } catch (_) {}
     }
 
     _cachedAccessToken = secureAccess;
     _cachedRefreshToken = secureRefresh;
     _cachedOauthToken = secureOauth;
+    _cachedAuthMode = secureAuthMode;
     _initialized = true;
   }
 
@@ -188,12 +206,41 @@ class SecureTokenService {
     return getOauthTokenSync();
   }
 
+  /// Synchronous getter for auth mode ('standard' or 'sso').
+  static String getAuthModeSync() {
+    if (_cachedAuthMode != null && _cachedAuthMode!.isNotEmpty) {
+      return _cachedAuthMode!;
+    }
+    try {
+      return _legacyStorage.getItem(_kAuthMode)?.toString() ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /// Async getter for auth mode ('standard' or 'sso').
+  static Future<String> getAuthMode() async {
+    await ensureInitialized();
+    if (_cachedAuthMode != null && _cachedAuthMode!.isNotEmpty) {
+      return _cachedAuthMode!;
+    }
+    try {
+      final s = await _secureStorage.read(key: _kAuthMode);
+      if (s != null && s.isNotEmpty) {
+        _cachedAuthMode = s;
+        return s;
+      }
+    } catch (_) {}
+    return getAuthModeSync();
+  }
+
   /// Saves tokens into encrypted storage and updates the in-memory cache,
   /// scrubbing any plaintext copies from `LocalStorage`.
   static Future<void> saveTokens({
     String? accessToken,
     String? refreshToken,
     String? oauthToken,
+    String? authMode,
   }) async {
     _initialized = true;
     bool pluginAvailable = true;
@@ -237,17 +284,32 @@ class SecureTokenService {
       } catch (_) {}
     }
 
+    if (authMode != null) {
+      _cachedAuthMode = authMode;
+      try {
+        if (authMode.isEmpty) {
+          await _secureStorage.delete(key: _kAuthMode);
+        } else {
+          await _secureStorage.write(key: _kAuthMode, value: authMode);
+        }
+      } on MissingPluginException {
+        pluginAvailable = false;
+      } catch (_) {}
+    }
+
     try {
       await _legacyStorage.ready;
       if (pluginAvailable) {
         if (accessToken != null) await _legacyStorage.deleteItem(_kAccessToken);
         if (refreshToken != null) await _legacyStorage.deleteItem(_kRefreshToken);
         if (oauthToken != null) await _legacyStorage.deleteItem(_kOauthToken);
+        if (authMode != null) await _legacyStorage.deleteItem(_kAuthMode);
       } else {
         // Fallback only in headless unit test environments without native plugins
         if (accessToken != null) await _legacyStorage.setItem(_kAccessToken, accessToken);
         if (refreshToken != null) await _legacyStorage.setItem(_kRefreshToken, refreshToken);
         if (oauthToken != null) await _legacyStorage.setItem(_kOauthToken, oauthToken);
+        if (authMode != null) await _legacyStorage.setItem(_kAuthMode, authMode);
       }
     } catch (_) {}
   }
@@ -257,16 +319,19 @@ class SecureTokenService {
     _cachedAccessToken = null;
     _cachedRefreshToken = null;
     _cachedOauthToken = null;
+    _cachedAuthMode = null;
     try {
       await _secureStorage.delete(key: _kAccessToken);
       await _secureStorage.delete(key: _kRefreshToken);
       await _secureStorage.delete(key: _kOauthToken);
+      await _secureStorage.delete(key: _kAuthMode);
     } catch (_) {}
     try {
       await _legacyStorage.ready;
       await _legacyStorage.deleteItem(_kAccessToken);
       await _legacyStorage.deleteItem(_kRefreshToken);
       await _legacyStorage.deleteItem(_kOauthToken);
+      await _legacyStorage.deleteItem(_kAuthMode);
     } catch (_) {}
   }
 }

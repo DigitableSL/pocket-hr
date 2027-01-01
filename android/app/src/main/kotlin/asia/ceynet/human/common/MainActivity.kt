@@ -1,4 +1,4 @@
-package asia.ceynet.human.pocket
+package asia.ceynet.human.common
 
 import android.content.Context
 import android.content.pm.ApplicationInfo

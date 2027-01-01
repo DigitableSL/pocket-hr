@@ -3,14 +3,16 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as origin_http;
 import 'package:localstorage/localstorage.dart';
+import 'package:cn_pocket_hr/config/flavor_config.dart';
 import 'package:cn_pocket_hr/helpers/session_validator.dart';
 import 'package:cn_pocket_hr/services/secure_token_service.dart';
 
 /// Process-wide singleton token refresh coordinator.
 ///
 /// Guarantees that concurrent expired-token requests across all [APIService]
-/// instances and HTTP callers share a single `/token` exchange, preventing
-/// rotating-refresh-token race conditions.
+/// instances and HTTP callers share a single token exchange, preventing
+/// rotating-refresh-token race conditions. Supports both standard non-SSO
+/// sessions (`/auth/refresh`) and legacy SSO sessions (`accounts.go.digitable.io/token`).
 class TokenRefreshService {
   TokenRefreshService._();
 
@@ -108,42 +110,63 @@ class TokenRefreshService {
         return false;
       }
 
-      // Extract client_id from current access token JWT payload, with stored fallback.
-      String clientId = '';
-      final currentToken = await SecureTokenService.getAccessToken();
-      if (currentToken.isNotEmpty) {
-        clientId =
-            decodeJwtPayload(currentToken)?['client_id']?.toString().trim() ??
-                '';
-      }
-      if (clientId.isNotEmpty) {
-        try {
-          await _storage.setItem(_clientIdStorageKey, clientId);
-        } catch (_) {}
+      final authMode = await SecureTokenService.getAuthMode();
+      final isStandardAuth = authMode == 'standard';
+
+      Uri tokenUri;
+      Map<String, dynamic> requestBody;
+
+      if (isStandardAuth) {
+        // Non-SSO standard JWT refresh via HR API
+        final baseUrl = FlavorConfig.isInitialized
+            ? FlavorConfig.instance.apiBaseUrl
+            : 'https://api.human.go.digitable.io/human/v2/api';
+        final tenant = _storage.getItem('tenant')?.toString().trim() ?? '';
+        tokenUri = Uri.parse('$baseUrl/auth/refresh');
+        requestBody = {
+          'refresh_token': refreshToken,
+          if (tenant.isNotEmpty) 'tenant': tenant,
+        };
       } else {
-        try {
+        // Legacy SSO OAuth refresh requiring client_id
+        String clientId = '';
+        final currentToken = await SecureTokenService.getAccessToken();
+        if (currentToken.isNotEmpty) {
           clientId =
-              _storage.getItem(_clientIdStorageKey)?.toString().trim() ?? '';
-        } catch (_) {}
+              decodeJwtPayload(currentToken)?['client_id']?.toString().trim() ??
+                  '';
+        }
+        if (clientId.isNotEmpty) {
+          try {
+            await _storage.setItem(_clientIdStorageKey, clientId);
+          } catch (_) {}
+        } else {
+          try {
+            clientId =
+                _storage.getItem(_clientIdStorageKey)?.toString().trim() ?? '';
+          } catch (_) {}
+        }
+
+        if (clientId.isEmpty) {
+          debugPrint('[TokenRefresh] No client_id available — cannot refresh.');
+          finish(false);
+          return false;
+        }
+
+        tokenUri = Uri.parse('https://accounts.go.digitable.io/token');
+        requestBody = {
+          'grant_type': 'refresh_token',
+          'refresh_token': refreshToken,
+          'client_id': clientId,
+        };
       }
 
-      if (clientId.isEmpty) {
-        debugPrint('[TokenRefresh] No client_id available — cannot refresh.');
-        finish(false);
-        return false;
-      }
-
-      debugPrint('[TokenRefresh] Refreshing access token...');
-      final tokenUri = Uri.parse('https://accounts.go.digitable.io/token');
+      debugPrint('[TokenRefresh] Refreshing access token (mode=$authMode)...');
       final res = await origin_http
           .post(
             tokenUri,
             headers: const {'Content-Type': 'application/json'},
-            body: jsonEncode({
-              'grant_type': 'refresh_token',
-              'refresh_token': refreshToken,
-              'client_id': clientId,
-            }),
+            body: jsonEncode(requestBody),
           )
           .timeout(const Duration(seconds: 8));
 
@@ -167,18 +190,21 @@ class TokenRefreshService {
         return false;
       }
 
-      // Persist client_id from the fresh token as well.
-      final freshClientId =
-          decodeJwtPayload(newAccess)?['client_id']?.toString().trim() ?? '';
-      if (freshClientId.isNotEmpty) {
-        try {
-          await _storage.setItem(_clientIdStorageKey, freshClientId);
-        } catch (_) {}
+      if (!isStandardAuth) {
+        // Persist client_id from the fresh SSO token as well.
+        final freshClientId =
+            decodeJwtPayload(newAccess)?['client_id']?.toString().trim() ?? '';
+        if (freshClientId.isNotEmpty) {
+          try {
+            await _storage.setItem(_clientIdStorageKey, freshClientId);
+          } catch (_) {}
+        }
       }
 
       await SecureTokenService.saveTokens(
         accessToken: newAccess,
         refreshToken: newRefresh,
+        authMode: authMode.isNotEmpty ? authMode : null,
       );
 
       debugPrint('[TokenRefresh] Tokens refreshed and stored securely.');

@@ -10,9 +10,24 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:cn_pocket_hr/helpers/time_validator.dart';
 import 'package:cn_pocket_hr/services/security_service.dart';
 import 'package:cn_pocket_hr/services/secure_token_service.dart';
+import 'package:provider/provider.dart';
 import 'package:cn_pocket_hr/helpers/session_validator.dart';
+import 'package:cn_pocket_hr/providers/auth_provider.dart';
+import 'package:cn_pocket_hr/providers/tenant_theme_provider.dart';
 
 class LogoutHelper {
+  static Future<void> _resetTenantState(BuildContext? context) async {
+    try {
+      final ctx = context ?? FCMService.navigatorKey.currentContext;
+      if (ctx != null && ctx.mounted) {
+        await TenantThemeProvider.of(ctx, listen: false).resetToCommonHr();
+        try {
+          await ctx.read<AuthProvider>().clearSession();
+        } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
   static Future<void> logout(BuildContext context) async {
     showDialog(
       context: context,
@@ -54,6 +69,9 @@ class LogoutHelper {
                 const secure = FlutterSecureStorage();
                 await secure.deleteAll();
               } catch (_) {}
+
+              // 🔥 RESET IN-MEMORY TENANT THEME & ROLE
+              await _resetTenantState(context);
 
               // 🔥 STOP CONTINUOUS SECURITY TIMER
               SecurityService.stopContinuousMonitoring();
@@ -99,6 +117,9 @@ class LogoutHelper {
       const secure = FlutterSecureStorage();
       await secure.deleteAll();
     } catch (_) {}
+
+    // 🔥 RESET IN-MEMORY TENANT THEME & ROLE
+    await _resetTenantState(null);
 
     // 🔥 STOP CONTINUOUS SECURITY TIMER
     SecurityService.stopContinuousMonitoring();

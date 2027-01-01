@@ -23,7 +23,7 @@
 ## 3. Architecture Quick Map (Avoid Broad Searches)
 - **API Reference (`docs/API_REFERENCE.md`)**: Complete endpoint, header (`X-App-Version`, `X-Platform`, update headers), auth, and payload map (read this first instead of scanning `lib/api/api_service.dart`; live PII-free schemas in `docs/api_schemas_live.json`, refreshed via `tooling/probe_apis.py`).
 - **Native MethodChannel (`asia.ceynet.pocket/security`)**:
-  - Android: `android/app/src/main/kotlin/asia/ceynet/human/pocket/MainActivity.kt` (`isDevModeEnabled`, `isMockLocation`, `isAutoTimeEnabled`, `playScanTone`, `getAndroidId`)
+  - Android: `android/app/src/main/kotlin/asia/ceynet/human/common/MainActivity.kt` (`isDevModeEnabled`, `isMockLocation`, `isAutoTimeEnabled`, `playScanTone`, `getAndroidId`)
   - iOS: `ios/Runner/AppDelegate.swift`
 - **Core Services (`lib/services/`)**:
   - `security_service.dart`: Device security & anti-spoofing (`verifyDeviceSecurity`, `verifyPosition`, `startContinuousMonitoring`).
@@ -42,3 +42,9 @@
 ## 4. Learning & Industry Terminology Preference (ALWAYS FOLLOW)
 - When proposing designs, explaining architecture, or making code changes, **explicitly name and briefly explain the standard industry terms** for the UI elements, Flutter widgets/patterns, and Android/iOS platform concepts involved (e.g. *Modal Bottom Sheet*, *Progressive Disclosure / Expandable Card*, *BFF (Backend-for-Frontend) endpoint*, *Single-Flight Token Refresh*, *HTTP Interceptor*, *SafeArea / Edge-to-Edge Insets*, *MethodChannel*, *Provisioning Profile*, *Staged Rollout*, *Schema Migration*).
 - Keep explanations concise (1–2 lines per concept) so the user steadily builds practical **Flutter, Android, and iOS** engineering vocabulary alongside every change.
+
+## 5. Common HR Design System & Workflow-First UI Rule (CRITICAL)
+- **Single Source of Truth**: Always follow `design.md` and import tokens/widgets from `package:cn_pocket_hr/design_system/design_system.dart`.
+- **Light-First Default + Dark Parity**: Default `ThemeMode` is `ThemeMode.light` (daylight-legible Sri Lankan HR palette) with full `ThemeMode.dark` parity via `HrAppTheme` (`lib/design_system/theme/app_theme.dart`) and `TenantThemeProvider`. **Never** use the legacy dark-cyber `CommonHrTheme` (`#060B13` / `#00D2FF` neon) or hardcode hex colors in feature screens; always read `context.hrColors`, `context.hrSurfaces`, `context.hrTypography`, `context.hrRadii`, and `context.hrMotion`.
+- **Sri Lanka Trilingual UX**: Support Sinhala (`si`), Tamil (`ta`), and English (`en`) with `HrLanguageSwitcher` on Screen 1, Icon + Label clarity, `>= 48dp` touch targets, `Expanded`/`Flexible` row text, and `FittedBox` for KPI numbers.
+- **Wireframes Before Code**: For new screens or redesigns, confirm the exact user workflows and get wireframe approval before writing Flutter screen layouts.

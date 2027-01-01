@@ -145,7 +145,15 @@ bool _isAuthEndpoint(Uri url) {
   return urlStr.contains('/token') ||
       urlStr.contains('accounts.') ||
       urlStr.contains('/sso/mobile-start') ||
-      urlStr.contains('/sso/mobile-callback');
+      urlStr.contains('/sso/mobile-callback') ||
+      urlStr.contains('/auth/login') ||
+      urlStr.contains('/auth/register') ||
+      urlStr.contains('/auth/verify-otp') ||
+      urlStr.contains('/auth/resend-otp') ||
+      urlStr.contains('/auth/forgot-password') ||
+      urlStr.contains('/auth/reset-password') ||
+      urlStr.contains('/auth/refresh') ||
+      urlStr.contains('/tenants/resolve-invite');
 }
 
 Future<origin_http.Response> _sendWithAuthRetry(
